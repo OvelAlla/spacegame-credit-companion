@@ -1401,6 +1401,11 @@ code {
 .hud-footer a:hover {
   text-decoration: underline;
 }
+.footer-visits {
+  color: var(--muted);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Portrait / Overlay Mode Single-Column Rules */
 body.overlay-mode .grid-2col,

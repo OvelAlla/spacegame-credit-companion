@@ -1105,6 +1105,36 @@
     });
   }
 
+  function initVisitorCounter() {
+    const el = document.getElementById('footer-visits');
+    const host = window.location.hostname || '';
+    const isOnlineHosted =
+      window.location.protocol === 'https:' &&
+      host !== '' &&
+      host !== 'localhost' &&
+      host !== '127.0.0.1' &&
+      host !== 'appassets.example';
+    if (!isOnlineHosted) return;
+
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://quiq.goatcounter.com/count');
+    document.head.appendChild(s);
+
+    if (!el) return;
+    fetch('https://quiq.goatcounter.com/counter/TOTAL.json', { mode: 'cors' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.count) return;
+        const num = parseInt(String(data.count).replace(/[^0-9]/g, ''), 10);
+        if (!num || num < 1) return;
+        el.textContent = ' · Aufrufe: ' + num.toLocaleString('de-DE');
+        el.hidden = false;
+      })
+      .catch(() => {});
+  }
+
   function boot() {
     initLayoutMode();
     populateSelectors();
@@ -1123,6 +1153,7 @@
     bindEvents();
     renderAll();
     Extra.startClockTick(ctx);
+    initVisitorCounter();
   }
 
   if (document.readyState === 'loading') {

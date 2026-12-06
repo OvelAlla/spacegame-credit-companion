@@ -12,7 +12,7 @@
   </p>
   <p>
     100 % Offline-WebApp, Windows-Overlay &amp; OBS-Widget für <strong>SPACE GAME</strong>.<br />
-    Kein Server, keine Telemetrie, kein Eingriff in den Spielclient – alle Daten bleiben lokal in deinem Browser.
+    Kein Eingriff in den Spielclient – alle Spieldaten, Loadouts &amp; Einstellungen bleiben lokal in deinem Browser.
   </p>
   <p>
     <a href="https://ovelalla.github.io/spacegame-credit-companion/">
@@ -85,6 +85,7 @@
 
 * **Inoffizielles Community- / Fan-Tool** von [**Quiq Aerospace**](https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw).
 * Dieses Tool liest **keinen** Arbeitsspeicher aus, manipuliert keine Netzwerkdaten und greift in keiner Weise in den laufenden Spielclient ein. Alle Berechnungen basieren auf statischen Katalog- und Community-Daten.
+* **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal in deinem Browser. Die Online-Version auf GitHub Pages nutzt lediglich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)); lokal und im Overlay bleibt die App vollständig offline.
 * **SPACE GAME** wird entwickelt von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
 
