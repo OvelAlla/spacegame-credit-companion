@@ -9,22 +9,22 @@
     100 % Offline-WebApp, Windows-Overlay &amp; OBS-Widget für <strong>SPACE GAME</strong>.<br />
     Kein Server, keine Telemetrie, kein Eingriff in den Spielclient – alle Daten bleiben lokal in deinem Browser.
   </p>
+  <p>
+    <strong><a href="https://ovelalla.github.io/spacegame-credit-companion/">🚀 Live-WebApp direkt im Browser öffnen → https://ovelalla.github.io/spacegame-credit-companion/</a></strong>
+  </p>
 </div>
 
 ---
 
-## Nutzung & Schnellstart
+## So nutzt du die App
 
-### 1. Direkt im Browser (GitHub Pages / Online-WebApp)
-Aktiviere in deinen GitHub-Repository-Einstellungen **Settings → Pages → Build and deployment → Branch: `main` / `/ (root)`**.  
-Durch die Weiterleitung in `index.html` startet `companion/index.html` sofort unter deiner GitHub-Pages-URL (`https://<dein-github-name>.github.io/<repo-name>/`) – ohne Download und auf jedem Gerät.
+### 1. Direkt im Browser (empfohlen – ohne Download)
+Öffne einfach **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** – die App läuft sofort auf dem PC, Zweitmonitor oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.
 
-### 2. Lokal im Browser
-* Doppelklick auf **`Start-WebApp.bat`** (oder direkt `companion/index.html` im Browser öffnen).
-
-### 3. Windows-Overlay (Always-on-Top über dem Spiel)
-* Doppelklick auf **`Start-Overlay.bat`** (nutzt Microsoft Edge oder Google Chrome im App-Fenster-Modus).
-* **Hotkeys im Overlay & in der App:**
+### 2. Als Windows-Overlay über dem Spiel (Always-on-Top)
+* Klicke oben rechts auf dieser Seite auf **Code → Download ZIP** und entpacke den Ordner.
+* Starte **`Start-Overlay.bat`** per Doppelklick *(nutzt Microsoft Edge oder Google Chrome im kompakten App-Fenster)*.
+* *(Wer die App lieber lokal im normalen Browser öffnet, startet einfach `Start-WebApp.bat`.)*
 
 | Tastenkombination | Funktion |
 | :--- | :--- |
@@ -33,18 +33,15 @@ Durch die Weiterleitung in `index.html` startet `companion/index.html` sofort un
 | **`Alt + F10`** | Immer im Vordergrund (Always-on-Top) an / aus |
 | **`Strg + K`** | Globale Schnellsuche (Items, Schiffe, Module, Systeme, Guides) |
 
-### 4. OBS-Widget für Streams & Aufnahmen
-* **`Start-OBS-Widget.bat`** starten oder `companion/obs-widget.html` als **Browser-Quelle** in OBS einbinden.
-* Unterstützt optionale URL-Parameter zur direkten Steuerung:
-  `companion/obs-widget.html?title=ROAD%20TO%20WEASEL&current=25000&target=120000&rate=18500`
-
-### 5. Optional: Desktop-App als `.exe` bauen (.NET 8 + WebView2)
-Im Ordner `desktop/` liegt ein passendes WinForms-WebView2-Projekt. Mit installiertem **.NET 8 SDK** unter Windows:
-* **`Build-Exe.bat`** ausführen → erzeugt eine portable `SpaceGameCompanion.exe`.
+### 3. OBS-Widget für Streamer
+* Direkt online als **Browser-Quelle** in OBS einbinden:
+  `https://ovelalla.github.io/spacegame-credit-companion/companion/obs-widget.html` *(oder lokal via `Start-OBS-Widget.bat`)*.
+* Optional direkt per URL-Parameter steuerbar:
+  `?title=ROAD%20TO%20WEASEL&current=25000&target=120000&rate=18500`
 
 ---
 
-## Module & Features (Navigation)
+## Module & Features
 
 1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (inkl. Wiki-Combat-Preset), *Erste Schritte & Steuerung*, *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
 2. **Beste Wege** – Ranking profitabler Aktivitäten pro Stunde inkl. exakter Berücksichtigung von Abbau-Zyklen und übrigem Frachtraum-Restplatz (verhindert unnötige Leerfahrten).
@@ -58,16 +55,6 @@ Im Ordner `desktop/` liegt ein passendes WinForms-WebView2-Projekt. Mit installi
 
 ---
 
-## Tests ausführen
-
-Für die Berechnungslogik liegt eine Node.js-Testsuite bei:
-
-```powershell
-node companion/test-calculator.js
-```
-
----
-
 ## Hinweis & Credits
 
 * **Inoffizielles Community- / Fan-Tool** von [**Quiq Aerospace**](https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw).
@@ -76,3 +63,16 @@ node companion/test-calculator.js
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
 
 Lizenziert unter der [MIT License](LICENSE).
+
+---
+
+<details>
+<summary>Für Entwickler: Desktop-EXE selbst bauen &amp; Tests ausführen</summary>
+
+* **Desktop-App (`.NET 8` + WebView2) bauen:** Im Ordner `desktop/` liegt das WinForms-WebView2-Projekt. Mit installiertem **.NET 8 SDK** unter Windows einfach `Build-Exe.bat` ausführen → erzeugt eine portable `SpaceGameCompanion.exe`.
+* **Berechnungs-Tests ausführen:**
+  ```powershell
+  node companion/test-calculator.js
+  ```
+
+</details>
