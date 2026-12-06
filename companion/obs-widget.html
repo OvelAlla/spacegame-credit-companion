@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACE GAME OBS Widget — Quiq Aerospace</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #eaf2ff;
+      overflow: hidden;
+    }
+    .widget-wrap {
+      width: 440px;
+      margin: 8px;
+      padding: 12px 14px;
+      background: linear-gradient(145deg, rgba(7, 13, 24, 0.92), rgba(14, 24, 43, 0.90));
+      border: 1px solid rgba(77, 200, 255, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(77, 200, 255, 0.08);
+      position: relative;
+    }
+    .corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: #4dc8ff;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .c-tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+    .c-tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .goal-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #4dc8ff;
+      text-shadow: 0 0 8px rgba(77, 200, 255, 0.35);
+    }
+    .creator-tag {
+      font-size: 10.5px;
+      color: #93aacb;
+      letter-spacing: 0.4px;
+    }
+    .creator-tag strong {
+      color: #ff9924;
+    }
+    .mid-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .amounts {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .amounts .slash { color: #6e86aa; font-weight: 600; margin: 0 4px; }
+    .amounts .target { color: #ff9924; font-size: 15px; }
+    .pct-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: #22d3a6;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(5, 10, 19, 0.9);
+      border: 1px solid rgba(77, 200, 255, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38b6ff 0%, #22d3a6 75%, #ff9924 100%);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9db2d1;
+      font-variant-numeric: tabular-nums;
+    }
+    .rate-pill {
+      color: #22d3a6;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-wrap">
+    <div class="corner c-tl"></div>
+    <div class="corner c-tr"></div>
+    <div class="corner c-bl"></div>
+    <div class="corner c-br"></div>
+
+    <div class="top-row">
+      <div id="w-title" class="goal-title">ROAD TO WEASEL</div>
+      <div class="creator-tag">SPACE GAME · <strong>Quiq Aerospace</strong></div>
+    </div>
+
+    <div class="mid-row">
+      <div class="amounts">
+        <span id="w-current">72.000</span>
+        <span class="slash">/</span>
+        <span id="w-target" class="target">120.000 Cr</span>
+      </div>
+      <div id="w-pct" class="pct-badge">60,0 %</div>
+    </div>
+
+    <div class="bar-track">
+      <div id="w-bar" class="bar-fill"></div>
+    </div>
+
+    <div class="bottom-row">
+      <span id="w-remaining">Noch 48.000 Cr</span>
+      <span id="w-rate" class="rate-pill"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function fmt(n) {
+        return Math.round(n || 0).toLocaleString('de-DE');
+      }
+
+      function updateFromParamsAndStorage() {
+        const params = new URLSearchParams(window.location.search);
+        let stored = null;
+        try {
+          const raw = localStorage.getItem('sg_companion_v1');
+          if (raw) stored = JSON.parse(raw);
+        } catch {}
+
+        const title = params.get('title') || (stored && stored.obsTitle) || 'ROAD TO WEASEL';
+        const current = params.has('current')
+          ? Number(params.get('current'))
+          : (stored && stored.credits != null ? Number(stored.credits) : 0);
+        const target = params.has('target')
+          ? Math.max(1, Number(params.get('target')))
+          : (stored && stored.obsTarget ? Math.max(1, Number(stored.obsTarget)) : 120000);
+        const rate = params.has('rate')
+          ? Number(params.get('rate'))
+          : (stored && stored.obsRate != null ? Number(stored.obsRate) : 0);
+
+        const pct = Math.min(100, Math.max(0, (current / target) * 100));
+        const rem = Math.max(0, target - current);
+
+        document.getElementById('w-title').textContent = title;
+        document.getElementById('w-current').textContent = fmt(current);
+        document.getElementById('w-target').textContent = fmt(target) + ' Cr';
+        document.getElementById('w-pct').textContent = pct.toFixed(1).replace('.', ',') + ' %';
+        document.getElementById('w-bar').style.width = pct.toFixed(1) + '%';
+        document.getElementById('w-remaining').textContent = rem > 0 ? ('Noch ' + fmt(rem) + ' Cr') : 'Ziel erreicht!';
+        document.getElementById('w-rate').textContent = rate > 0 ? ('Ø ' + fmt(rate) + ' Cr/h') : '';
+      }
+
+      updateFromParamsAndStorage();
+      setInterval(updateFromParamsAndStorage, 1500);
+    })();
+  </script>
+</body>
+</html>

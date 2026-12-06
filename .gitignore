@@ -1,0 +1,25 @@
+# .NET / C# build outputs & IDE files
+desktop/bin/
+desktop/obj/
+desktop/publish/
+.vs/
+*.user
+*.suo
+
+# Compiled Windows binaries (belong in GitHub Releases, not Git)
+*.exe
+SpaceGameCompanion.exe
+
+# Personal YouTube / local media assets
+fuer-immer-kostenlos-greenscreen.png
+
+# Local-only patch sync scripts
+companion/sync-game-data.ps1
+companion/build-data.js
+
+# OS / Editor / Node artifacts
+node_modules/
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log

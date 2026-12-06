@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACE GAME Credit Companion</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Slide-Out Navigation Drawer -->
+    <div id="nav-drawer-backdrop" class="nav-drawer-backdrop" aria-hidden="true"></div>
+    <aside id="nav-drawer" class="nav-drawer" aria-label="Hauptnavigation" aria-hidden="true">
+      <div class="nav-drawer-head">
+        <div class="nav-drawer-title">
+          <img src="logo.png" alt="" class="drawer-logo" aria-hidden="true" />
+          <span>MODULE</span>
+        </div>
+        <button id="btn-nav-drawer-close" class="icon-btn-dark" type="button" aria-label="Menü schließen">✕</button>
+      </div>
+      <nav class="drawer-nav" role="tablist">
+        <button class="tab-btn" data-tab="guide" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="tab-label">Einsteiger</span>
+        </button>
+        <button class="tab-btn active" data-tab="paths" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="tab-label">Beste Wege</span>
+        </button>
+        <button class="tab-btn" data-tab="optimizer" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="tab-label">Optimierer</span>
+        </button>
+        <button class="tab-btn" data-tab="market" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span class="tab-label">Markt &amp; Routen</span>
+        </button>
+        <button class="tab-btn" data-tab="fitting" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="tab-label">Fitting-Sim</span>
+        </button>
+        <button class="tab-btn" data-tab="goal" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span class="tab-label">Ziel-Rechner</span>
+        </button>
+        <button class="tab-btn" data-tab="timers" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="tab-label">Timer &amp; OBS</span>
+        </button>
+        <button class="tab-btn" data-tab="colony" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9"/><path d="M15.14 8.86a4.5 4.5 0 0 1 5.66 5.66l-5.66-5.66z"/><path d="M12 13a5 5 0 0 0-5-5H3v1a5 5 0 0 0 5 5h4"/><path d="M12 13a5 5 0 0 1 5-5h4v1a5 5 0 0 1-5 5h-4"/></svg>
+          <span class="tab-label">Kolonie</span>
+        </button>
+        <button class="tab-btn" data-tab="combat" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="tab-label">PvE-Kampf</span>
+        </button>
+      </nav>
+      <div class="nav-drawer-foot">
+        <div>SPACE GAME <strong id="drawer-version">0.6.1-alpha</strong></div>
+        <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">Community-Wiki öffnen ↗</a>
+      </div>
+    </aside>
+
+    <!-- Compact Top Header (on Industrial Amber gradient) -->
+    <header class="hud-header">
+      <div class="header-left">
+        <button id="btn-nav-drawer" class="header-icon-btn" type="button" title="Module öffnen" aria-label="Menü öffnen" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <img src="logo.png" alt="SPACE GAME Credit Companion" class="brand-logo" />
+        <div class="brand-block">
+          <h1 class="brand-title">CREDIT COMPANION</h1>
+          <div class="brand-sub">by <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw" target="_blank" rel="noopener noreferrer">Quiq Aerospace</a> · <span id="meta-version">0.6.1-alpha</span></div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-header-timer" class="header-icon-btn header-timer-btn" type="button" title="Route-Timer starten / verwalten" aria-label="Route-Timer" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+          <span id="header-timer-badge" class="header-timer-badge"></span>
+        </button>
+        <button id="btn-global-search" class="header-icon-btn" type="button" title="Suche (Strg+K)" aria-label="Suche öffnen (Strg+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <span id="status-pill" class="header-status-icon" title="Offline-Rechner · Nur statische Spieldaten — kein Eingriff in den Spielclient" aria-label="Offline-Rechner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="status-dot" aria-hidden="true"></span>
+        </span>
+        <button id="btn-layout-toggle" class="header-icon-btn" type="button" title="Zwischen Kompakt-Overlay und Dashboard wechseln" aria-label="Ansicht wechseln">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Narrow Timer Info Line -->
+    <div class="timer-info-bar">
+      <span id="cd-weekly" class="timer-info-item" title="Wöchentlicher Marktwechsel: Jeden Dienstag 11:00 Uhr">Marktwechsel: --</span>
+      <span class="timer-info-sep" aria-hidden="true">|</span>
+      <span id="cd-season2" class="timer-info-item" title="Do. 17.12.2026 19:45 CET: Kampf um Luytens Stern &amp; Staffel 2">Staffel 2: --</span>
+    </div>
+
+    <!-- Collapsible Parameter Status Bar (System, Credits, Stock Level) -->
+    <section id="param-bar-wrap" class="param-bar-wrap">
+      <button id="btn-param-toggle" class="param-summary-bar" type="button" aria-expanded="false" aria-controls="param-editor-panel">
+        <span class="param-summary-values">
+          <span id="summary-system">S1: tau Ceti</span>
+          <span class="param-sep" aria-hidden="true">|</span>
+          <span id="summary-credits" class="param-accent">0 Cr</span>
+          <span class="param-sep" aria-hidden="true">|</span>
+          <span id="summary-stock">Lager: 100 %</span>
+          <span id="lbl-flags-count" class="param-flags"></span>
+        </span>
+        <span class="param-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div id="param-editor-panel" class="param-editor-panel">
+        <div class="quick-strip">
+          <label class="field compact">
+            <span>System</span>
+            <select id="cfg-system"></select>
+          </label>
+          <label class="field compact">
+            <span>Credits</span>
+            <input id="cfg-credits" type="number" min="0" step="1000" />
+          </label>
+          <label class="field compact slider-field">
+            <span>Marktlager: <strong id="lbl-stock-ratio">100 %</strong></span>
+            <input id="cfg-stock-ratio" type="range" min="25" max="180" step="5" value="100" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Route Timer & Loadout Quick-Track Bar -->
+    <section id="quick-route-bar" class="quick-route-bar" aria-hidden="true">
+      <div class="rt-bar-head">
+        <div class="rt-title-wrap">
+          <span class="active-module-dot" aria-hidden="true"></span>
+          <span class="rt-title">ROUTE-TIMER</span>
+          <span id="rt-clock" class="rt-clock-display">00:00</span>
+        </div>
+        <button id="btn-rt-open-stats" class="btn-mini accent-btn" type="button">Alle Stats →</button>
+      </div>
+
+      <div class="form-row">
+        <label class="field">
+          <span>Aktives Loadout</span>
+          <div class="cargo-input-group">
+            <select id="rt-loadout-select"></select>
+            <button id="btn-rt-new-loadout" class="btn-mini" type="button" title="Neues Loadout im Fitting-Sim erstellen">+ Neu</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Route / Aktivität</span>
+          <input id="rt-route-name" type="text" list="rt-route-suggestions" placeholder="Route / Aktivität (z. B. Silikat → Raffinerie)" />
+          <datalist id="rt-route-suggestions"></datalist>
+        </label>
+      </div>
+
+      <div class="btn-group rt-actions-row">
+        <button id="btn-rt-start" class="btn-primary" type="button">▶ Starten</button>
+        <button id="btn-rt-pause" class="btn-ghost" type="button">❚❚ Pause</button>
+        <button id="btn-rt-finish" class="btn-primary" type="button">■ Stopp &amp; Eintragen</button>
+        <button id="btn-rt-cancel" class="btn-mini danger" type="button">Abbrechen</button>
+      </div>
+
+      <div id="rt-finish-box" class="rt-finish-box" style="display:none;">
+        <div class="form-row" style="align-items:flex-end;">
+          <label class="field">
+            <span>Verdiente Credits</span>
+            <div class="cargo-input-group">
+              <input id="rt-earned-credits" type="number" min="0" step="500" value="0" />
+              <button id="btn-rt-calc-delta" class="btn-mini" type="button" title="Differenz zum Kontostand bei Timer-Start berechnen">Aus Kontostand-Diff.</button>
+            </div>
+          </label>
+          <div class="field">
+            <label class="check-chip">
+              <input id="rt-add-to-credits" type="checkbox" checked />
+              <span>Zu meinen Credits addieren</span>
+            </label>
+          </div>
+        </div>
+        <div id="rt-finish-preview" class="muted" style="margin:4px 0 8px;">Dauer: 0s → 0 Cr/h</div>
+        <div class="btn-group">
+          <button id="btn-rt-save-run" class="btn-primary" type="button">Run speichern</button>
+          <button id="btn-rt-resume-edit" class="btn-ghost" type="button">Weiterlaufen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Module Trigger Bar -->
+    <div class="active-module-bar">
+      <button id="btn-active-module-trigger" class="active-module-trigger" type="button" title="Anderes Modul wählen">
+        <span class="active-module-dot" aria-hidden="true"></span>
+        <span id="active-module-title">Beste Wege</span>
+        <span class="active-module-caret" aria-hidden="true">▾</span>
+      </button>
+      <span class="active-module-hint">Strg+K Suche</span>
+    </div>
+
+    <!-- Main Panels -->
+    <main class="hud-main">
+      <!-- TAB 1: BESTE WEGE -->
+      <section id="tab-paths" class="tab-panel active">
+        <div class="grid-2col">
+          <div class="panel ship-config-panel">
+            <div class="panel-head">
+              <h2>Mein Schiff &amp; Fitting</h2>
+              <span id="ship-role-badge" class="badge">Starter</span>
+            </div>
+
+            <div class="form-row">
+              <label class="field">
+                <span>Schiff</span>
+                <select id="cfg-ship"></select>
+              </label>
+              <label class="field">
+                <span>Frachtraum (m³)</span>
+                <div class="cargo-input-group">
+                  <input id="cfg-cargo" type="number" min="10" step="1" />
+                  <button id="btn-fe1" class="btn-mini" title="+33 % Frachtraumerweiterung I">+FE1</button>
+                  <button id="btn-fe2" class="btn-mini" title="+50 % Frachtraumerweiterung II">+FE2</button>
+                  <button id="btn-cargo-reset" class="btn-mini" title="Basis-Frachtraum des Schiffs">Basis</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="form-row triple">
+              <label class="field">
+                <span>Laser-Anzahl</span>
+                <select id="cfg-laser-count">
+                  <option value="1">1× Laser</option>
+                  <option value="2">2× Laser</option>
+                  <option value="3">3× Laser</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Laser-Stufe</span>
+                <select id="cfg-laser-tier">
+                  <option value="1">Stufe I (15 m³/30s)</option>
+                  <option value="2">Stufe II (25 m³/30s)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fokuslinse</span>
+                <select id="cfg-lens">
+                  <option value="part_focus_lens">Fokuslinse (1,0×)</option>
+                  <option value="part_focus_lens_hard">Harte Linse (1,0× / 30 Z.)</option>
+                  <option value="part_focus_lens_precision">Präzisionslinse (1,35×)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label class="field">
+                <span>Beifracht / Reserve (Linsen, Sprit)</span>
+                <div class="cargo-input-group">
+                  <input id="cfg-cargo-reserve" type="number" min="0" step="1" value="5" />
+                  <button class="btn-mini" data-res-preset="0" title="0 m³ Reserve">0</button>
+                  <button class="btn-mini" data-res-preset="2" title="2 m³ (nur Linsen)">2</button>
+                  <button class="btn-mini" data-res-preset="5" title="5 m³ (Linsen + Sprit/Paste)">5</button>
+                  <button class="btn-mini" data-res-preset="10" title="10 m³ Reserve">10</button>
+                </div>
+              </label>
+              <div class="field" style="justify-content:flex-end;">
+                <span>Nutzbarer Frachtraum</span>
+                <div id="lbl-net-cargo" class="net-cargo-pill">Frei für Erz: 155 m³</div>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label class="check-chip">
+                <input id="cfg-smelter" type="checkbox" checked />
+                <span>Bord-Schmelze I</span>
+              </label>
+              <label class="check-chip">
+                <input id="cfg-cutter" type="checkbox" />
+                <span>Schrottschneider</span>
+              </label>
+              <label class="check-chip">
+                <input id="cfg-solar" type="checkbox" />
+                <span>Solarzelle I</span>
+              </label>
+            </div>
+
+            <div class="step-block" style="margin-top:8px;">
+              <h3>Frachtraum- &amp; Chargen-Check (30s-Zyklen)</h3>
+              <div id="cargo-fit-overview" class="fit-check-grid"></div>
+            </div>
+          </div>
+
+          <div id="top-recommendation" class="panel hero-rec-panel"></div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Aktivitäten-Ranking (<span id="lbl-sys-name">tau Ceti</span>)</h2>
+              <span class="muted">inkl. Warp-Verschleiß, Sprit &amp; Linsen</span>
+            </div>
+            <div id="activities-list" class="card-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Nächste Meilensteine</h2>
+              <span class="muted">geschätzt mit #1 Cr/h</span>
+            </div>
+            <div id="roadmap-list" class="roadmap-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVENTAR-OPTIMIERER -->
+      <section id="tab-optimizer" class="tab-panel">
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Aktueller Frachtraum / Lager</h2>
+              <div class="btn-group">
+                <button id="btn-preset-iron" class="btn-mini accent-btn">Beispiel: 175 Eisen, 49 Nickel</button>
+                <button id="btn-preset-silicate" class="btn-mini">160 Silikat</button>
+                <button id="btn-preset-scrap" class="btn-mini">60 Schrott groß</button>
+                <button id="btn-clear-inv" class="btn-mini danger">Leeren</button>
+              </div>
+            </div>
+
+            <div class="quick-chips-section">
+              <div class="chips-label">Schnell hinzufügen:</div>
+              <div id="quick-item-chips" class="chips-wrap"></div>
+            </div>
+
+            <div class="add-custom-row">
+              <select id="opt-add-select"></select>
+              <input id="opt-add-qty" type="number" min="1" value="20" />
+              <button id="btn-opt-add" class="btn-primary">+ Hinzufügen</button>
+            </div>
+
+            <div id="inv-items-list" class="inv-list"></div>
+
+            <div class="toggle-row opt-toggles">
+              <label class="check-chip">
+                <input id="opt-use-refinery" type="checkbox" checked />
+                <span>Raffinerie nutzen (90% / 10% Gebühr)</span>
+              </label>
+              <label class="check-chip">
+                <input id="opt-smelt" type="checkbox" checked />
+                <span>Erze/Schrott schmelzen</span>
+              </label>
+              <label class="check-chip">
+                <input id="opt-credit-recipes" type="checkbox" />
+                <span>Module mit Credit-Gebühr einbeziehen</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Optimaler Verarbeitungsplan</h2>
+              <span id="opt-cargo-badge" class="badge">0 / 160 m³</span>
+            </div>
+            <div id="opt-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FITTING-SIMULATOR, MODULVERGLEICH & WARP-RECHNER -->
+      <section id="tab-fitting" class="tab-panel">
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-fit-subtab="config">Schiffs-Fitting</button>
+          <button class="btn-ghost" data-fit-subtab="modules">Modulvergleich</button>
+          <button class="btn-ghost" data-fit-subtab="warp">Warp &amp; Sprung-Rechner</button>
+        </div>
+
+        <div id="fit-subtab-config" class="fit-subtab-panel active">
+          <div class="grid-2col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Schiffs-Fitting &amp; Presets</h2>
+                <div class="btn-group">
+                  <button id="btn-fit-factory" class="btn-mini" title="Werksausstattung des Rumpfs laden">Werksausstattung</button>
+                  <button id="btn-fit-clear" class="btn-mini danger" title="Alle High/Mid/Low-Slots leeren">Slots leeren</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="field">
+                  <span>Schiffs-Rumpf</span>
+                  <select id="fit-ship"></select>
+                </label>
+                <label class="field">
+                  <span>Sonnen-Abstand: <strong id="lbl-fit-au">1,5 AU</strong></span>
+                  <input id="fit-au" type="range" min="0.8" max="18.0" step="0.2" value="1.5" />
+                </label>
+              </div>
+              <div class="quick-chips-section">
+                <div class="chips-label">Bewährte Presets laden:</div>
+                <div id="fit-presets-wrap" class="chips-wrap"></div>
+              </div>
+              <div class="step-block">
+                <h3>Loadout speichern (Lokal)</h3>
+                <div class="form-row">
+                  <label class="field">
+                    <span>Loadout-Name</span>
+                    <input id="fit-loadout-name" type="text" placeholder="Loadout-Name (z. B. Matsushima 160m³)" />
+                  </label>
+                  <label class="field">
+                    <span>Rolle / Einsatz</span>
+                    <select id="fit-loadout-role">
+                      <option value="mining">Bergbau</option>
+                      <option value="scrap">Schrott</option>
+                      <option value="trade">Handel</option>
+                      <option value="combat">Kampf</option>
+                      <option value="allround">Allround</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="btn-group">
+                  <button id="btn-fit-save-loadout" class="btn-primary" type="button">Speichern</button>
+                  <button id="btn-fit-export-loadouts" class="btn-mini" type="button">Export JSON</button>
+                  <button id="btn-fit-import-loadouts" class="btn-mini" type="button">Import JSON</button>
+                  <input id="fit-import-file" type="file" accept=".json" style="display:none;" />
+                </div>
+              </div>
+              <div id="fit-saved-loadouts-wrap" class="step-block">
+                <h3>Meine gespeicherten Loadouts</h3>
+                <div id="fit-saved-loadouts" class="card-list"></div>
+              </div>
+              <div id="fit-slots-container" class="fit-slots" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Auswertung: Energie, Kampf &amp; Kosten</h2>
+                <button id="btn-fit-to-goal" class="btn-primary">In Ziel-Rechner laden →</button>
+              </div>
+              <div id="fit-stats-panel"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fit-subtab-modules" class="fit-subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Alle Schiffsmodule im Direktvergleich</h2>
+              <span class="muted">Werte aus 0.6.1-alpha (Klick auf Bauen öffnet Ziel-Rechner)</span>
+            </div>
+            <div class="filter-bar">
+              <input id="mod-comp-search" type="search" placeholder="Suche nach Modul, Bonus oder Waffe..." />
+              <select id="mod-comp-slot">
+                <option value="all">Alle Slots</option>
+                <option value="high">High-Slots (Waffen &amp; Laser)</option>
+                <option value="mid">Mid-Slots (Schild, Solar, Schmelze, Aktiv)</option>
+                <option value="low">Low-Slots (Fracht, Akku, Verstärker)</option>
+                <option value="drive">Antriebe &amp; Sprungantrieb</option>
+                <option value="harness">Kabelbäume (S / M / L)</option>
+              </select>
+            </div>
+            <div id="mod-comp-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <div id="fit-subtab-warp" class="fit-subtab-panel">
+          <div class="panel" style="margin-bottom:12px;">
+            <div class="panel-head">
+              <h2>Warp-, Treibstoff- &amp; Sprungantrieb-Rechner</h2>
+              <span class="muted">inkl. Warp-Socket-Verschleiß &amp; Werft-Reparatur</span>
+            </div>
+            <div class="form-row triple">
+              <label class="field">
+                <span>Schiff (Tank, CPU/PG)</span>
+                <select id="warp-ship"></select>
+              </label>
+              <label class="field">
+                <span>Warp-Distanz: <strong id="lbl-warp-dist">2,5 AU</strong></span>
+                <input id="warp-dist-au" type="range" min="0.5" max="18.0" step="0.1" value="2.5" />
+                <div class="btn-group" style="margin-top:4px;">
+                  <button class="btn-mini" data-warp-au="1.5">1,5 AU</button>
+                  <button class="btn-mini" data-warp-au="3.2">3,2 AU</button>
+                  <button class="btn-mini" data-warp-au="8.0">8,0 AU</button>
+                  <button class="btn-mini" data-warp-au="14.0">14,0 AU</button>
+                </div>
+              </label>
+              <label class="field">
+                <span>Interstellare Sprünge (0–10)</span>
+                <div class="cargo-input-group">
+                  <input id="warp-jumps" type="number" min="0" max="10" step="1" value="0" />
+                </div>
+                <label class="check-chip" style="margin-top:4px;">
+                  <input id="warp-roundtrip" type="checkbox" checked />
+                  <span>Hin &amp; Rückflug (2× Warp)</span>
+                </label>
+              </label>
+            </div>
+          </div>
+          <div id="warp-compare-grid" class="warp-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ZIEL-RECHNER (RÜCKWÄRTS) -->
+      <section id="tab-goal" class="tab-panel">
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Ziel-Item &amp; Optionen</h2>
+              <span class="muted">rekursiv bis zum Roherz</span>
+            </div>
+            <div class="quick-chips-section">
+              <div class="chips-label">Beliebte Ziele:</div>
+              <div id="goal-quick-chips" class="chips-wrap"></div>
+            </div>
+            <div class="add-custom-row">
+              <select id="goal-item-select"></select>
+              <input id="goal-qty" type="number" min="1" value="1" />
+              <div class="btn-group">
+                <button id="btn-goal-add-batch" class="btn-primary" title="Zur Multi-Ziel-Liste hinzufügen">+ Zur Liste</button>
+                <button id="btn-goal-clear-checks" class="btn-mini danger" title="Checkliste zurücksetzen">Reset ✓</button>
+              </div>
+            </div>
+            <div id="goal-batch-list" class="chips-wrap" style="margin-bottom:8px;"></div>
+            <div class="toggle-row">
+              <label class="check-chip">
+                <input id="goal-use-refinery" type="checkbox" checked />
+                <span>Raffinerie (90%) statt Bord-Schmelze (70%)</span>
+              </label>
+              <label class="check-chip">
+                <input id="goal-alu-cond" type="checkbox" />
+                <span>Leiterkabel aus Aluminium</span>
+              </label>
+              <label class="check-chip">
+                <input id="goal-hemp-plates" type="checkbox" />
+                <span>Strukturplatten aus Hanf</span>
+              </label>
+            </div>
+            <div id="goal-summary-boxes" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Farming-Checkliste &amp; Bauplan</h2>
+              <span id="goal-trips-badge" class="badge">0 Flüge</span>
+            </div>
+            <div id="goal-tree-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TIMER, ROUTE-STATS, SESSION & OBS -->
+      <section id="tab-timers" class="tab-panel">
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-timer-subtab="routes">Route-Tracker &amp; Stats</button>
+          <button class="btn-ghost" data-timer-subtab="countdowns">Countdown-Timer</button>
+          <button class="btn-ghost" data-timer-subtab="session">Session &amp; OBS</button>
+        </div>
+
+        <div id="timer-subtab-routes" class="timer-subtab-panel active">
+          <div class="grid-2col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Loadout-Leistungsvergleich</h2>
+                <span class="muted">lokal gesammelte Daten je Fitting</span>
+              </div>
+              <div id="rt-loadout-stats-panel"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Aufgezeichnete Routen-Runs</h2>
+                <div class="btn-group">
+                  <button id="btn-rt-export-runs" class="btn-mini" type="button">Export JSON</button>
+                  <button id="btn-rt-clear-runs" class="btn-mini danger" type="button">Runs löschen</button>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <select id="rt-stats-filter"></select>
+              </div>
+              <div id="rt-runs-history" class="card-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="timer-subtab-countdowns" class="timer-subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Overlay-Timer (mit Audio-Ping)</h2>
+              <label class="check-chip">
+                <input id="timer-sound" type="checkbox" checked />
+                <span>Signalton aktiv</span>
+              </label>
+            </div>
+            <div class="quick-chips-section">
+              <div class="chips-wrap">
+                <button class="item-chip" data-timer-preset="Schrottfeld Respawn" data-timer-min="60">+ Schrottfeld (60 Min)</button>
+                <button class="item-chip" data-timer-preset="Piloten-Booster" data-timer-min="30">+ Booster (30 Min)</button>
+                <button class="item-chip" data-timer-preset="Fabrik / Raffinerie" data-timer-min="5">+ Fabrik (5 Min)</button>
+                <button class="item-chip" data-timer-preset="Fabrik (10 Min)" data-timer-min="10">+ Fabrik (10 Min)</button>
+              </div>
+            </div>
+            <div class="add-custom-row">
+              <input id="timer-custom-name" type="text" placeholder="Timer-Name (z. B. Linie 1)" />
+              <input id="timer-custom-min" type="number" min="0.5" step="0.5" value="3" />
+              <button id="btn-timer-add" class="btn-primary">+ Starten</button>
+            </div>
+            <div id="timers-list" class="card-list"></div>
+          </div>
+        </div>
+
+        <div id="timer-subtab-session" class="timer-subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Live Session-Tracker</h2>
+              <div class="btn-group">
+                <button id="btn-sess-start" class="btn-mini accent-btn">Session jetzt starten</button>
+                <button id="btn-sess-reset" class="btn-mini danger">Reset</button>
+              </div>
+            </div>
+            <div id="session-tracker-panel"></div>
+
+            <div class="step-block" style="margin-top: 12px;">
+              <h3>OBS Stream- / Video-Widget</h3>
+              <div class="form-row">
+                <label class="field">
+                  <span>Widget-Titel</span>
+                  <input id="obs-title" type="text" value="ROAD TO WEASEL" />
+                </label>
+                <label class="field">
+                  <span>Ziel-Credits</span>
+                  <input id="obs-target" type="number" min="1000" step="1000" value="120000" />
+                </label>
+              </div>
+              <div class="btn-group" style="margin-top:6px;">
+                <button id="btn-obs-open" class="btn-primary">OBS-Widget öffnen</button>
+                <button id="btn-obs-copy" class="btn-ghost">OBS-URL kopieren</button>
+              </div>
+              <div id="obs-copy-status" class="muted" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AGRARKOLONIE -->
+      <section id="tab-colony" class="tab-panel">
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Agrarkolonie-Planer</h2>
+              <span id="col-limit-badge" class="badge">0 / 35 Gebäude</span>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                <span>Kolonie-System</span>
+                <select id="col-system">
+                  <option value="system_1">System 1 (tau Ceti h)</option>
+                  <option value="system_3">System 3 (Procyon)</option>
+                </select>
+              </label>
+              <div class="field" style="justify-content:flex-end;">
+                <label class="check-chip">
+                  <input id="col-boost" type="checkbox" />
+                  <span>Genussmittel-Boost (1,1× Tempo)</span>
+                </label>
+              </div>
+            </div>
+            <div class="quick-chips-section">
+              <div class="chips-label">Kolonie-Presets:</div>
+              <div class="chips-wrap">
+                <button class="item-chip" data-col-preset="booster">Booster-Setup (Heilkraut)</button>
+                <button class="item-chip" data-col-preset="whisky">Whisky-Setup (Weizen)</button>
+                <button class="item-chip" data-col-preset="hemp">Hanf-Industrie (Platten)</button>
+                <button class="item-chip" data-col-preset="clear">Alle auf 0</button>
+              </div>
+            </div>
+            <div id="col-buildings-grid" class="col-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Bilanz, Engpässe &amp; Ertrag</h2>
+              <span id="col-eff-badge" class="badge green">100 % Auslastung</span>
+            </div>
+            <div id="col-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: PVE-KAMPF -->
+      <section id="tab-combat" class="tab-panel">
+        <div class="panel" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <h2>PvE-Kampfgebiete &amp; Wellen-Guide</h2>
+            <span class="muted">Daten aus alien_waves.yaml &amp; Gegner-Rümpfen</span>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Kampfgebiet auswählen</span>
+              <select id="combat-site-select"></select>
+            </label>
+            <div class="field">
+              <span>Schadensarten-Matrix</span>
+              <div id="combat-dmg-legend" class="tag-row" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+        <div id="combat-site-details"></div>
+      </section>
+
+      <!-- TAB 8: MARKT & ROUTEN -->
+      <section id="tab-market" class="tab-panel">
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-subtab="recipes">Rezepte &amp; Marktcheck</button>
+          <button class="btn-ghost" data-subtab="routes">Handelsrouten (S1–S4)</button>
+          <button class="btn-ghost" data-subtab="flags">Eigene Marktlage-Flags</button>
+        </div>
+
+        <div id="subtab-recipes" class="subtab-panel active">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Rezept- &amp; Markt-Check</h2>
+              <span class="muted">Werte passen sich live an System, Marktlager &amp; Flags an</span>
+            </div>
+            <div class="filter-bar">
+              <input id="rec-search" type="search" placeholder="Suche nach Rezept oder Item..." />
+              <select id="rec-facility">
+                <option value="all">Alle Anlagen</option>
+                <option value="factory">Fabrik (100%)</option>
+                <option value="refinery">Raffinerie (90%)</option>
+                <option value="ship_smelter">Schmelze an Bord (70%)</option>
+                <option value="lab">Labor / Kolonie (100%)</option>
+                <option value="shipyard">Werft</option>
+              </select>
+              <label class="check-chip">
+                <input id="rec-only-profit" type="checkbox" checked />
+                <span>Nur Gewinn (&gt; 0 Cr)</span>
+              </label>
+            </div>
+            <div id="recipes-table-wrap" class="table-wrap"></div>
+          </div>
+
+          <div class="panel" style="margin-top: 12px;">
+            <div class="panel-head">
+              <h2>Marktpreis-Abfrage (Alle 4 Systeme)</h2>
+              <span class="muted">inkl. Sprung-Aufschlag &amp; 15% Spread</span>
+            </div>
+            <div class="add-custom-row">
+              <select id="mkt-item-select"></select>
+              <input id="mkt-item-qty" type="number" min="1" value="10" />
+            </div>
+            <div id="mkt-compare-grid" class="mkt-grid"></div>
+          </div>
+        </div>
+
+        <div id="subtab-routes" class="subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Interstellare Handelsrouten (S1–S4)</h2>
+              <span id="routes-jump-badge" class="badge">Sprung: ~25.562 Cr</span>
+            </div>
+            <div id="routes-ship-warning" class="alert-banner" style="display:none;"></div>
+            <div class="filter-bar">
+              <label class="check-chip">
+                <input id="routes-no-pvp" type="checkbox" />
+                <span>Ohne PvP-System (kein epsilon Eridani / S4)</span>
+              </label>
+            </div>
+            <div id="routes-list" class="card-list"></div>
+          </div>
+
+          <div class="panel" style="margin-top: 12px;">
+            <div class="panel-head">
+              <h2>Wöchentlicher Bonus-Bedarf (Dienstag 11 Uhr Rotation)</h2>
+              <span class="muted">pro System wird 1 Item pro Woche besonders stark nachgefragt</span>
+            </div>
+            <div id="weekly-demand-grid" class="weekly-grid"></div>
+          </div>
+        </div>
+
+        <div id="subtab-flags" class="subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Eigene Marktlage-Flags pro Item</h2>
+              <button id="btn-flags-reset" class="btn-mini danger">Alle Flags zurücksetzen</button>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">
+              Ist ein Händler-Lager im Spiel gerade voll oder leer gekauft? Setze hier pro Item deinen beobachteten Lagerstand – Optimierer &amp; Beste Wege rechnen sofort darum herum!
+            </div>
+            <div class="add-custom-row">
+              <select id="flag-item-select"></select>
+              <select id="flag-ratio-select">
+                <option value="0.35">Sehr knapp (35 %)</option>
+                <option value="0.65">Knapp (65 %)</option>
+                <option value="1.6">Voll (160 %)</option>
+                <option value="2.5">Überflutet (250 %)</option>
+              </select>
+              <button id="btn-flag-add" class="btn-primary">+ Flag setzen</button>
+            </div>
+            <div id="flags-list" class="card-list"></div>
+          </div>
+        </div>
+      </section>
+      <!-- TAB 9: EINSTEIGERHILFE & WIKI-GUIDE -->
+      <section id="tab-guide" class="tab-panel">
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-guide-subtab="weasel">Road to Weasel</button>
+          <button class="btn-ghost" data-guide-subtab="basics">Erste Schritte &amp; Steuerung</button>
+          <button class="btn-ghost" data-guide-subtab="energy">Energie &amp; Notfall</button>
+          <button class="btn-ghost" data-guide-subtab="atlas">Systeme &amp; Schiffe</button>
+        </div>
+
+        <div id="guide-subtab-weasel" class="guide-subtab-panel active">
+          <div id="guide-weasel-content"></div>
+        </div>
+        <div id="guide-subtab-basics" class="guide-subtab-panel">
+          <div id="guide-basics-content"></div>
+        </div>
+        <div id="guide-subtab-energy" class="guide-subtab-panel">
+          <div id="guide-energy-content"></div>
+        </div>
+        <div id="guide-subtab-atlas" class="guide-subtab-panel">
+          <div id="guide-atlas-content"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hud-footer">
+      <span>Datenstand: SPACE GAME <strong id="footer-version">0.6.1-alpha</strong> · Guides: <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">spacegame-wiki.lomengrace.de</a></span>
+      <span>Overlay: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Strg+K</code> Suche</span>
+    </footer>
+  </div>
+
+  <!-- Global Quick Search Modal (Strg+K) -->
+  <div id="global-search-modal" class="search-modal-backdrop" aria-hidden="true">
+    <div class="search-modal" role="dialog" aria-label="Globale Schnellsuche">
+      <div class="search-modal-head">
+        <input id="global-search-input" type="search" placeholder="Suche nach Item, Modul, Schiff, Rezept, Kampfgebiet oder Wiki-Hilfe..." autocomplete="off" />
+        <button id="btn-global-search-close" class="btn-mini danger">Esc</button>
+      </div>
+      <div id="global-search-results" class="search-results-list"></div>
+    </div>
+  </div>
+
+  <script src="game-data.js"></script>
+  <script src="calculator.js"></script>
+  <script src="ui-extra.js"></script>
+  <script src="ui-guide.js"></script>
+  <script src="ui-loadouts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

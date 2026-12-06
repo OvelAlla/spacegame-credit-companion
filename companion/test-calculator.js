@@ -1,0 +1,309 @@
+'use strict';
+
+const assert = require('assert');
+const DATA = require('./game-data.js');
+const Calc = require('./calculator.js');
+
+console.log('Running SPACE GAME Credit Companion tests...');
+
+// 1. Game Data completeness
+assert.strictEqual(Object.keys(DATA.systems).length, 4, 'Should have 4 systems');
+assert.strictEqual(DATA.ships.length, 6, 'Should have 6 player ships');
+assert.ok(DATA.recipes.length >= 130, 'Should have >= 130 recipes');
+assert.strictEqual(DATA.items.hull_luxus.name, 'Märzbach', 'Placeholder ship_luxury must resolve to Märzbach');
+assert.strictEqual(DATA.systems.system_1.name, 'tau Ceti', 'System 1 must resolve to tau Ceti');
+assert.strictEqual(DATA.systems.system_1.warpRepairPerPercent, 130, 'S1 warp repair cost must be 130');
+assert.strictEqual(DATA.systems.system_2.warpRepairPerPercent, 100, 'S2 warp repair cost must be 100');
+assert.strictEqual(DATA.systems.system_3.warpRepairPerPercent, 140, 'S3 warp repair cost must be 140');
+assert.strictEqual(DATA.systems.system_4.warpRepairPerPercent, 120, 'S4 warp repair cost must be 120');
+
+// 2. Market pricing curve behavior
+const sellIron1 = Calc.simulateMarketSell('mat_iron', 1, 'system_1', 1.0);
+assert.ok(Math.abs(sellIron1.totalCredits - 185 * 0.85) < 1.0, 'First unit at target stock should sell at ~0.85 * basePrice');
+const sellIron200 = Calc.simulateMarketSell('mat_iron', 200, 'system_1', 1.0);
+assert.ok(sellIron200.endUnitPrice < sellIron200.startUnitPrice, 'Unit sell price must decrease as stock rises');
+const buyIron1 = Calc.simulateMarketBuy('mat_iron', 1, 'system_1', 1.0);
+assert.ok(Math.abs(buyIron1.totalCredits - 185 * 1.15) < 1.0, 'First unit buy at target stock should cost ~1.15 * basePrice');
+
+// Fixed-price jump fuel must ignore stock/markup and not be bought by NPCs
+assert.strictEqual(Calc.simulateMarketSell('fuel_jump_tank', 5, 'system_1', 1.0).totalCredits, 0, 'fuel_jump_tank cannot be sold to trader');
+assert.strictEqual(Calc.getSystemBasePrice('fuel_jump_tank', 'system_4', DATA), DATA.items.fuel_jump_tank.basePrice, 'fuel_jump_tank has fixed basePrice');
+
+// 3. Optimize user's exact example inventory: 175 Eisen, 49 Nickel, 20 Eisen-Nickel-Erz
+const optRes = Calc.optimizeInventory(
+  { mat_iron: 175, mat_nickel: 49, ore_iron_nickel: 20 },
+  { systemId: 'system_1', stockRatio: 1.0, useRefinery: true, includeSmelting: true, cargoCapacity: 160 }
+);
+
+console.log('  Sample optimize (175 Iron, 49 Nickel, 20 Ore):');
+console.log('    Raw sell:', optRes.rawSellTotal, 'Cr');
+console.log('    Optimized net:', optRes.netAfterFees, 'Cr (+' + optRes.netGainCredits + ' Cr / +' + optRes.netGainPercent + '%)');
+console.log('    Factory steps:', optRes.factorySteps.map((s) => `${s.batches}x ${s.name}`).join(', '));
+console.log('    Total volume:', optRes.totalVolume, 'm3');
+
+assert.ok(optRes.netGainCredits > 10000, 'Factory optimization must add > 10.000 Cr net over raw sell');
+assert.ok(optRes.fitsInCargo, 'Resulting items must fit into 160 m³ cargo');
+assert.ok(optRes.factorySteps.length >= 2, 'Optimizer must diversify across multiple factory recipes due to market curve');
+const craftedIds = new Set(optRes.factorySteps.map((s) => s.recipeId));
+assert.ok(craftedIds.has('make_barrels') || craftedIds.has('make_conductors'), 'Must craft barrels and/or conductors');
+
+// Ensure no negative quantities anywhere in final sell items
+for (const item of optRes.sellItems) {
+  assert.ok(item.qty > 0, `Sell item ${item.id} must have positive qty`);
+}
+
+// 4. Activity ranking for Matsushima (160 m³, System 1, with 5 m³ reserve -> 155 m³ free)
+const ranked = Calc.rankActivities({
+  shipId: 'hull_starter_utility',
+  cargoCapacity: 160,
+  cargoReserve: 5,
+  systemId: 'system_1',
+  laserCount: 1,
+  laserTier: 1,
+  lensType: 'part_focus_lens',
+  hasSmelter: true,
+  hasScrapCutter: false,
+  hasSolar: false,
+  stockRatio: 1.0
+});
+
+console.log('  Top activities for Matsushima 160 m3 (5 m3 Reserve -> 155 m3 frei):');
+for (const a of ranked.slice(0, 4)) {
+  console.log(`    - ${a.title}: ${a.crPerHour.toLocaleString('de-DE')} Cr/h (${a.crPerTrip.toLocaleString('de-DE')} Cr/Trip, ${a.tripMinutes} min)`);
+}
+assert.ok(ranked.length >= 4, 'Should rank >= 4 activities in System 1');
+assert.ok(ranked.every((a) => a.crPerHour > 0), 'All ranked activities should yield positive Cr/h');
+const ironRef = ranked.find((a) => a.id === 'mine_ref_ore_iron_nickel');
+assert.strictEqual(ironRef.cargoFit.fullBatches, 3, 'With 155 m3 free, only 3 full 40er batches (120 m3) fit');
+assert.strictEqual(ironRef.cargoFit.cyclesForFullBatches, 8, '120 m3 at 15 m3/cycle takes exactly 8 cycles');
+assert.ok(ironRef.cargoWarning && ironRef.cargoWarning.includes('Chargen-Falle'), 'Must warn about 35 m3 unused / missing 5 m3');
+
+// 5. Inter-system trade routes for Weasel (250 m³)
+const trade = Calc.rankInterSystemTradeRoutes({ shipId: 'hull_allrounder', cargoCapacity: 250, stockRatio: 1.0 });
+console.log('  Top Weasel trade routes (jump cost=' + trade.costPerJump + ' Cr):');
+for (const r of trade.routes.slice(0, 3)) {
+  console.log(`    - ${r.itemName}: ${r.fromName} -> ${r.toName} (${r.jumps} Sprung/Sprünge): +${r.netProfit.toLocaleString('de-DE')} Cr`);
+}
+assert.strictEqual(trade.shipSupportsJump, true, 'Weasel (114 CPU / 175 PG) supports Jump Drive I');
+assert.ok(trade.routes.length > 0 && trade.routes[0].netProfit > 50000, 'Should find highly profitable inter-system routes');
+
+// 6. Upgrade roadmap
+const road = Calc.getUpgradeRoadmap(72000, ranked[0].crPerHour, 'hull_starter_utility');
+const weaselStep = road.find((m) => m.id === 'hull_allrounder');
+assert.strictEqual(weaselStep.remaining, 48000, 'Remaining Credits to Weasel from 72.000 must be 48.000');
+
+// 7. New game-data datasets
+assert.ok(DATA.damageTypes && DATA.damageTypes.ion, 'Must have damageTypes');
+assert.ok(DATA.enemyHulls && DATA.enemyHulls.npc_dreadnought, 'Must have enemyHulls including Dreadnought');
+assert.ok(DATA.waveSets && DATA.waveSets.waves_alien_group, 'Must have waveSets');
+assert.ok(Array.isArray(DATA.combatSites) && DATA.combatSites.length === 13, 'Must have all 13 combatSites');
+assert.ok(DATA.colonyConfig && DATA.colonyConfig.maxBuildings === 35, 'Must have colonyConfig');
+
+// 8. Fitting Simulator
+const presets = Calc.getFittingPresets();
+assert.ok(presets.length >= 5, 'Should have >= 5 fitting presets');
+const mMiner = presets.find((p) => p.id === 'matsushima_miner');
+const fitM = Calc.evaluateFitting(mMiner.shipId, mMiner.fitting, { auDistance: 1.5 });
+assert.strictEqual(fitM.cpuUsed, 37, 'Matsushima Dauer-Miner must use exactly 37 CPU');
+assert.strictEqual(fitM.pgUsed, 52, 'Matsushima Dauer-Miner must use exactly 52 PG');
+assert.strictEqual(fitM.fitsCpu, true);
+assert.strictEqual(fitM.fitsPg, true);
+assert.strictEqual(fitM.fitsHarnessSize, true);
+assert.strictEqual(fitM.powerStableMoving, true, 'Matsushima Dauer-Miner with Solar I must be power stable while moving');
+
+const overloadFit = Calc.evaluateFitting('hull_starter_utility', {
+  drive: 'mod_drive_1',
+  harness: 'mod_harness_1',
+  high: ['mod_mining_laser_1', 'mod_mining_laser_1'],
+  mid: ['mod_smelter_1', null],
+  low: ['mod_battery_1', null]
+}, { auDistance: 1.5 });
+assert.strictEqual(overloadFit.harnessOk, false, '2x Laser I + Smelter on Starter Harness I must exceed 175 kW throughput');
+
+// 9. Backward Crafting Tree
+const jumpTree = Calc.calculateCraftingTree('mod_jump_drive_1', { qty: 1, cargoCapacity: 250 });
+const oreIdsJump = jumpTree.rawOres.map((o) => o.id);
+assert.ok(oreIdsJump.includes('ore_iron_nickel'), 'Jump drive tree needs Eisen-Nickel-Erz');
+assert.ok(oreIdsJump.includes('ore_silicate'), 'Jump drive tree needs Silikatgestein');
+assert.ok(oreIdsJump.includes('ore_helium3_ice'), 'Jump drive tree needs Helium-3-Eis');
+assert.ok(jumpTree.otherRaw.some((x) => x.id === 'blueprint_jump_drive'), 'Jump drive tree needs blueprint_jump_drive');
+
+const luxTree = Calc.calculateCraftingTree('hull_luxus', { qty: 1, cargoCapacity: 800 });
+const oreIdsLux = luxTree.rawOres.map((o) => o.id);
+assert.ok(oreIdsLux.includes('ore_comet_ice') && oreIdsLux.includes('ore_helium3_ice'), 'Märzbach tree must include comet ice and helium-3 ice');
+assert.ok(luxTree.totalTrips > 5, 'Märzbach raw ore volume must require > 5 trips');
+
+// 10. Agrarkolonie Simulator
+const colRes = Calc.simulateColony({
+  admin: 1,
+  bluedome: 2,
+  clonecenter: 1,
+  clonepod: 2,
+  greenhouse_herb: 2,
+  insects: 1,
+  pump: 1,
+  mixer: 1,
+  excavator: 1,
+  solar: 2,
+  hub: 2,
+  corridor: 5
+}, { boostActive: true, systemId: 'system_1' });
+assert.ok(colRes.totalBuildings <= 35, 'Balanced colony must stay within 35 buildings');
+assert.ok(colRes.powerNetKw >= 0, 'Balanced colony must have positive net power');
+assert.ok(colRes.refinedHourly > 0, 'Balanced colony must produce positive refined Credits/h');
+
+const overCol = Calc.simulateColony({ solar: 40 }, {});
+assert.ok(overCol.warnings.some((w) => w.includes('Gebäudelimit')), 'Over 35 buildings must trigger warning');
+
+// 11. Combat Site Evaluator
+const s1Site = Calc.evaluateCombatSite('loc_alien_ship');
+const s3Group = Calc.evaluateCombatSite('loc_group_site_s3');
+const s4Temple = Calc.evaluateCombatSite('loc_alien_temple_4');
+assert.strictEqual(s1Site.waves.length, 3, 'S1 light site has 3 waves');
+assert.ok(s3Group.waves[4].enemies.some((e) => e.id === 'npc_dreadnought'), 'S3 group site W5 must have Dreadnought');
+assert.ok(s3Group.roundLoot.some((r) => r.item === 'blueprint_luxus'), 'S3 group site drops blueprint_luxus');
+assert.ok(s4Temple.totalBounty > s3Group.totalBounty, 'S4 PvP temple has 2x bounty factor');
+
+// 12. Per-item stock ratio override shifts optimizer
+const floodedConductors = Calc.optimizeInventory(
+  { mat_iron: 175, mat_nickel: 49 },
+  { systemId: 'system_1', stockRatio: 1.0, itemStockRatios: { part_conductors: 2.8, part_coils: 2.8 }, cargoCapacity: 160 }
+);
+const normalCondStep = optRes.factorySteps.find((s) => s.recipeId === 'make_conductors')?.batches || 0;
+const floodedCondStep = floodedConductors.factorySteps.find((s) => s.recipeId === 'make_conductors')?.batches || 0;
+assert.ok(floodedCondStep < normalCondStep, 'Overstocked part_conductors must shift optimizer away from making conductors');
+
+// 13. Cargo & Cycle trap analysis across ships
+const fitMatsushimaFe1 = Calc.analyzeCargoFit(155, 40, 15, 30);
+assert.strictEqual(fitMatsushimaFe1.fullBatches, 3);
+assert.strictEqual(fitMatsushimaFe1.oreForFullBatches, 120);
+assert.strictEqual(fitMatsushimaFe1.leftoverM3, 35);
+assert.strictEqual(fitMatsushimaFe1.missingForNextBatch, 5);
+assert.strictEqual(fitMatsushimaFe1.hasBatchTrap, true);
+
+const fitWeaselBase = Calc.analyzeCargoFit(245, 40, 15, 30);
+assert.strictEqual(fitWeaselBase.fullBatches, 6, 'Weasel Basis (250 - 5 = 245 m3) fits 6x 40 = 240 m3 cleanly');
+assert.strictEqual(fitWeaselBase.cyclesForFullBatches, 16, '240 m3 at 15 m3/cycle = 16 exact cycles');
+assert.strictEqual(fitWeaselBase.lastCycleFill, 15);
+assert.strictEqual(fitWeaselBase.hasBatchTrap, false);
+assert.strictEqual(fitWeaselBase.hasCycleWaste, false);
+
+const fitArmadilloBase = Calc.analyzeCargoFit(798, 40, 31.25, 30);
+assert.strictEqual(fitArmadilloBase.fullBatches, 19, 'Armadillo Basis (800 - 2 = 798 m3) only fits 19x 40 = 760 m3');
+assert.strictEqual(fitArmadilloBase.missingForNextBatch, 2);
+assert.strictEqual(fitArmadilloBase.hasBatchTrap, true);
+
+const overview = Calc.getCargoFitOverview(155, 15);
+assert.strictEqual(overview.length, 4, 'Cargo overview covers 40/60/20/120 batch sizes');
+
+// 14. Warp & Jump Calculator
+const warpMat = Calc.calculateWarpAndJump({
+  shipId: 'hull_starter_utility',
+  systemId: 'system_1',
+  distAu: 2.5,
+  roundTrip: true,
+  jumps: 0
+});
+const d1Mat = warpMat.drives.find((d) => d.id === 'mod_drive_1');
+const spMat = warpMat.drives.find((d) => d.id === 'mod_jump_drive_1');
+assert.strictEqual(d1Mat.warpFuel, 18, 'Matsushima Drive I 2.5 AU round-trip must take 18 E fuel');
+assert.strictEqual(d1Mat.warpWearPct, 11.5, 'Matsushima Drive I 2.5 AU round-trip wear must be 11.5%');
+assert.strictEqual(d1Mat.repairCostCr, 1495, 'tau Ceti repair at 130 Cr/% for 11.5% must equal 1495 Cr');
+assert.strictEqual(d1Mat.fitsShip, true);
+assert.strictEqual(spMat.fitsShip, false, 'Jump Drive I (45 CPU / 90 PG) must not fit Matsushima');
+
+const warpWeasel = Calc.calculateWarpAndJump({
+  shipId: 'hull_allrounder',
+  systemId: 'system_1',
+  distAu: 2.5,
+  roundTrip: true,
+  jumps: 2
+});
+const spWeasel = warpWeasel.drives.find((d) => d.id === 'mod_jump_drive_1');
+assert.strictEqual(spWeasel.fitsShip, true, 'Jump Drive I must fit Weasel');
+assert.strictEqual(spWeasel.jumpWearPct, 40, '2 interstellar jumps must cause 40% jump wear');
+assert.strictEqual(spWeasel.jumpTanksNeeded, 2, '2 interstellar jumps must require 2 jump tanks');
+assert.ok(spWeasel.jumpCostCr > 35000, '2 interstellar jumps cost jump tanks + repair mats');
+
+// 15. Fitting idleDraw metrics + Weasel Wiki combat preset
+assert.strictEqual(fitM.idleDrawKw, 8, 'Matsushima idle draw without passive power modules is 8 kW');
+assert.strictEqual(fitM.harnessLossPct, 8, 'Starter harness I loss is 8%');
+assert.ok(Math.abs(fitM.idleDrawWithLossKw - 8.6) < 0.2, 'Matsushima idle draw with 8% loss is ~8.6 kW');
+
+const weaselStarterPreset = presets.find((p) => p.id === 'weasel_combat_starter');
+assert.ok(weaselStarterPreset, 'Must expose weasel_combat_starter Wiki preset');
+const fitWStarter = Calc.evaluateFitting(weaselStarterPreset.shipId, weaselStarterPreset.fitting, { auDistance: 1.5 });
+assert.strictEqual(fitWStarter.cpuUsed, 72, 'Wiki Weasel combat fit uses exactly 72 CPU');
+assert.strictEqual(fitWStarter.pgUsed, 154, 'Wiki Weasel combat fit uses exactly 154 PG');
+assert.strictEqual(fitWStarter.fitsCpu, true);
+assert.strictEqual(fitWStarter.fitsPg, true);
+assert.strictEqual(fitWStarter.harnessOk, true);
+
+// 16. Crafting tree 1 vs 3 lines duration, rawOres sourceSystems & multi-target
+const solarTree = Calc.calculateCraftingTree('mod_solar_1', { qty: 1, cargoCapacity: 160 });
+assert.ok(solarTree.singleDurationSec >= solarTree.parallelDurationSec, '1-line build time must be >= 3-line parallel time');
+assert.ok(solarTree.rawOres.length > 0 && solarTree.rawOres.every((o) => Array.isArray(o.sourceSystems) && o.sourceSystems.length > 0), 'Raw ores must include sourceSystems');
+const multiTree = Calc.calculateCraftingTree([
+  { itemId: 'mod_solar_1', qty: 1 },
+  { itemId: 'mod_cargo_expander_1', qty: 1 }
+], { cargoCapacity: 160 });
+assert.strictEqual(multiTree.targets.length, 2, 'Multi-target tree must keep both targets');
+
+// 17. Module Comparison List
+const allMods = Calc.getModuleComparisonList('all');
+const drivesList = Calc.getModuleComparisonList('drive');
+const harnessesList = Calc.getModuleComparisonList('harness');
+assert.strictEqual(allMods.length, 64, 'All modules list must contain all 64 modules');
+assert.strictEqual(drivesList.length, 3, 'Drive filter must return 3 drives');
+assert.strictEqual(harnessesList.length, 6, 'Harness filter must return 6 harnesses');
+assert.ok(allMods.every((m) => typeof m.summary === 'string' && m.summary.length > 0), 'Every module must have a non-empty summary');
+
+// 18. Item Price Range
+const ironRange = Calc.getItemPriceRange('mat_iron', 'system_1');
+assert.ok(ironRange.minSellPrice > 0 && ironRange.minSellPrice < ironRange.basePrice && ironRange.basePrice < ironRange.maxBuyPrice, 'Iron minSellPrice < basePrice < maxBuyPrice');
+
+// 19. Loadout Statistics Aggregation
+const sampleLoadouts = [
+  { id: 'lo_1', name: 'Matsushima Miner 160', shipId: 'hull_starter_utility', roleTag: 'mining', source: 'local', verified: false },
+  { id: 'lo_2', name: 'Weasel Doppel-Miner', shipId: 'hull_allrounder', roleTag: 'mining', source: 'local', verified: false },
+  { id: 'lo_unused', name: 'Armadillo Neu', shipId: 'hull_miner', roleTag: 'mining', source: 'local', verified: false }
+];
+const sampleRuns = [
+  { id: 'r1', loadoutId: 'lo_1', routeName: 'Silikat → Raffinerie', durationSec: 600, earnedCredits: 15000, crPerHour: 90000 },
+  { id: 'r2', loadoutId: 'lo_1', routeName: 'Eisen → Raffinerie', durationSec: 600, earnedCredits: 17000, crPerHour: 102000 },
+  { id: 'r3', loadoutId: 'lo_2', routeName: 'Silikat → Raffinerie', durationSec: 900, earnedCredits: 35000, crPerHour: 140000 }
+];
+const loStats = Calc.computeLoadoutStats(sampleRuns, sampleLoadouts);
+assert.strictEqual(loStats.totalRuns, 3, 'Total runs must equal 3');
+assert.strictEqual(loStats.totalCredits, 67000, 'Total credits must sum to 67.000');
+assert.strictEqual(loStats.overallCrPerHour, Math.round((67000 / 2100) * 3600), 'Overall Cr/h must aggregate across total duration');
+assert.strictEqual(loStats.byLoadout[0].loadoutId, 'lo_2', 'Highest avgCrPerHour loadout must rank first');
+assert.strictEqual(loStats.byLoadout[0].avgCrPerHour, 140000);
+assert.strictEqual(loStats.byLoadout[0].topRoute, 'Silikat → Raffinerie');
+assert.strictEqual(loStats.byLoadout[1].loadoutId, 'lo_1');
+assert.strictEqual(loStats.byLoadout[1].avgCrPerHour, 96000);
+assert.strictEqual(loStats.byLoadout[1].bestCrPerHour, 102000);
+assert.strictEqual(loStats.byLoadout[1].topRoute, 'Eisen → Raffinerie');
+assert.strictEqual(loStats.byLoadout[2].loadoutId, 'lo_unused', 'Loadout with 0 runs must appear after ranked active loadouts');
+assert.strictEqual(loStats.byLoadout[2].runCount, 0);
+
+// 20. Extract Ship Config From Fitting
+const armPreset = presets.find((p) => p.id === 'armadillo_miner');
+const matCfg = Calc.extractShipConfigFromFitting(mMiner.shipId, mMiner.fitting);
+assert.strictEqual(matCfg.shipId, 'hull_starter_utility');
+assert.strictEqual(matCfg.cargoCapacity, 161, 'Matsushima + FE1 cargo resolves to 161 m3');
+assert.strictEqual(matCfg.laserCount, 1);
+assert.strictEqual(matCfg.laserTier, 1);
+assert.strictEqual(matCfg.hasSmelter, true);
+assert.strictEqual(matCfg.hasScrapCutter, false);
+assert.strictEqual(matCfg.hasSolar, true);
+
+const armCfg = Calc.extractShipConfigFromFitting(armPreset.shipId, armPreset.fitting);
+assert.strictEqual(armCfg.shipId, 'hull_miner');
+assert.strictEqual(armCfg.cargoCapacity, 1600, 'Armadillo + 2x FE2 cargo resolves to 1600 m3');
+assert.strictEqual(armCfg.laserCount, 3);
+assert.strictEqual(armCfg.laserTier, 2);
+assert.strictEqual(armCfg.hasSmelter, true);
+assert.strictEqual(armCfg.hasSolar, true);
+
+console.log('ALL TESTS PASSED!');

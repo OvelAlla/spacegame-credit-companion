@@ -1,0 +1,2420 @@
+// Calculation engine for SPACE GAME Credit Companion (0.6.1-alpha formulas)
+// Works both in browser (window.SpaceGameCalc) and Node.js (module.exports).
+
+(function (root) {
+  'use strict';
+
+  function getData(customData) {
+    if (customData) return customData;
+    if (typeof root.SPACE_GAME_DATA !== 'undefined') return root.SPACE_GAME_DATA;
+    if (typeof require === 'function') {
+      return require('./game-data.js');
+    }
+    throw new Error('SPACE_GAME_DATA ist nicht geladen.');
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function getJumpDistance(fromSystem, toSystem, data) {
+    const D = getData(data);
+    if (fromSystem === toSystem) return 0;
+    const row = D.jumpDistances && D.jumpDistances[fromSystem];
+    if (row && row[toSystem] != null) return row[toSystem];
+    return 99;
+  }
+
+  function wildcardMatch(pattern, str) {
+    if (!pattern.includes('*')) return pattern === str;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    return new RegExp('^' + escaped + '$').test(str);
+  }
+
+  function isItemSoldAtSystem(itemId, systemId, data) {
+    const D = getData(data);
+    const sys = D.systems[systemId];
+    if (!sys) return false;
+    const item = D.items[itemId];
+    if (!item || item.basePrice <= 0) return false;
+    for (const pat of sys.notSold || []) {
+      if (wildcardMatch(pat, itemId)) return false;
+    }
+    return true;
+  }
+
+  function getEffectiveTargetStock(itemId, systemId, data) {
+    const D = getData(data);
+    const item = typeof itemId === 'string' ? D.items[itemId] : itemId;
+    if (!item) return 100;
+    const ov = item.marketOverrides && item.marketOverrides[systemId];
+    if (ov && ov.target_stock != null) {
+      return ov.target_stock;
+    }
+    return (item.targetStock || 100) * (item.coreDepth || 1);
+  }
+
+  function getEffectiveMaxStock(itemId, systemId, data) {
+    const D = getData(data);
+    const item = typeof itemId === 'string' ? D.items[itemId] : itemId;
+    if (!item) return 500;
+    const ov = item.marketOverrides && item.marketOverrides[systemId];
+    if (ov && ov.max_stock != null) {
+      return ov.max_stock;
+    }
+    const effTarget = getEffectiveTargetStock(item, systemId, D);
+    const baseMax = (item.maxStock || 500) * (item.coreDepth || 1);
+    return Math.max(baseMax, effTarget * 2);
+  }
+
+  function getSystemBasePrice(itemId, systemId, data) {
+    const D = getData(data);
+    const item = typeof itemId === 'string' ? D.items[itemId] : itemId;
+    if (!item || !item.basePrice) return 0;
+    if (item.fixedPrice) return item.basePrice;
+
+    const ov = item.marketOverrides && item.marketOverrides[systemId];
+    if (ov && ov.markup != null) {
+      return item.basePrice * (1 + ov.markup);
+    }
+
+    if (Array.isArray(item.originSystems) && item.originSystems.length > 0) {
+      if (item.originSystems.includes(systemId)) {
+        return item.basePrice;
+      }
+      let minDist = Infinity;
+      for (const origSys of item.originSystems) {
+        const d = getJumpDistance(systemId, origSys, D);
+        if (d < minDist) minDist = d;
+      }
+      if (minDist > 0 && minDist < 99) {
+        const rate = item.originGood
+          ? D.marketConfig.originGoodsMarkupPerJump
+          : D.marketConfig.markupPerJump;
+        return item.basePrice * Math.pow(1 + rate, minDist);
+      }
+    }
+
+    return item.basePrice;
+  }
+
+  function getStartStock(itemId, systemId, stockRatio, customStartStock, data) {
+    const D = getData(data);
+    const item = typeof itemId === 'string' ? D.items[itemId] : itemId;
+    const effTarget = getEffectiveTargetStock(item, systemId, D);
+    const maxStock = getEffectiveMaxStock(item, systemId, D);
+    if (customStartStock != null) {
+      return clamp(Math.round(customStartStock), 0, maxStock);
+    }
+    const r = stockRatio != null ? stockRatio : 1.0;
+    return clamp(Math.round(effTarget * r), 0, maxStock);
+  }
+
+  function getUnitPriceFactor(effTarget, stock, data) {
+    const D = getData(data);
+    const ratio = (effTarget + 3) / (Math.max(0, stock) + 3);
+    const raw = Math.pow(ratio, D.marketConfig.elasticity);
+    return clamp(raw, D.marketConfig.minFactor, D.marketConfig.maxFactor);
+  }
+
+  function simulateMarketSell(itemId, qty, systemId, stockRatio, customStartStock, data) {
+    const D = getData(data);
+    const item = D.items[itemId];
+    const count = Math.floor(qty || 0);
+    if (!item || count <= 0 || item.notBought || item.basePrice <= 0) {
+      return { totalCredits: 0, avgUnitPrice: 0, startUnitPrice: 0, endUnitPrice: 0, endStock: customStartStock || 0 };
+    }
+
+    const effTarget = getEffectiveTargetStock(item, systemId, D);
+    const maxStock = getEffectiveMaxStock(item, systemId, D);
+    const sysBase = getSystemBasePrice(item, systemId, D);
+    const spreadSell = 1 - D.marketConfig.spread / 2;
+
+    let stock = getStartStock(item, systemId, stockRatio, customStartStock, D);
+    let total = 0;
+    let startUnit = 0;
+    let endUnit = 0;
+
+    for (let i = 0; i < count; i++) {
+      const f = getUnitPriceFactor(effTarget, stock, D);
+      const unitPrice = sysBase * f * spreadSell;
+      if (i === 0) startUnit = unitPrice;
+      endUnit = unitPrice;
+      total += unitPrice;
+      stock = Math.min(maxStock, stock + 1);
+    }
+
+    return {
+      totalCredits: total,
+      avgUnitPrice: total / count,
+      startUnitPrice: startUnit,
+      endUnitPrice: endUnit,
+      endStock: stock
+    };
+  }
+
+  function simulateMarketBuy(itemId, qty, systemId, stockRatio, customStartStock, data) {
+    const D = getData(data);
+    const item = D.items[itemId];
+    const count = Math.floor(qty || 0);
+    if (!item || count <= 0 || item.basePrice <= 0) {
+      return { totalCredits: 0, avgUnitPrice: 0, startUnitPrice: 0, endUnitPrice: 0, endStock: customStartStock || 0 };
+    }
+
+    const spreadBuy = 1 + D.marketConfig.spread / 2;
+    if (item.fixedPrice) {
+      const unit = Math.round(item.basePrice * spreadBuy);
+      return {
+        totalCredits: unit * count,
+        avgUnitPrice: unit,
+        startUnitPrice: unit,
+        endUnitPrice: unit,
+        endStock: customStartStock != null ? customStartStock : getEffectiveTargetStock(item, systemId, D)
+      };
+    }
+
+    const effTarget = getEffectiveTargetStock(item, systemId, D);
+    const sysBase = getSystemBasePrice(item, systemId, D);
+    let stock = getStartStock(item, systemId, stockRatio, customStartStock, D);
+    let total = 0;
+    let startUnit = 0;
+    let endUnit = 0;
+
+    for (let i = 0; i < count; i++) {
+      const f = getUnitPriceFactor(effTarget, stock, D);
+      const unitPrice = sysBase * f * spreadBuy;
+      if (i === 0) startUnit = unitPrice;
+      endUnit = unitPrice;
+      total += unitPrice;
+      if (stock > 0) stock -= 1;
+    }
+
+    return {
+      totalCredits: total,
+      avgUnitPrice: total / count,
+      startUnitPrice: startUnit,
+      endUnitPrice: endUnit,
+      endStock: stock
+    };
+  }
+
+  function getRecipeOutputs(recipe, batches, facilityId, data) {
+    const D = getData(data);
+    const fac = D.facilities[facilityId];
+    const eff = recipe.fullYield ? 1.0 : (fac ? fac.efficiency : 1.0);
+    const outs = {};
+    let refineryFeePerBatch = 0;
+
+    for (const [outId, rawQty] of Object.entries(recipe.outputs || {})) {
+      const perBatch = Math.floor(rawQty * eff);
+      if (perBatch > 0) {
+        outs[outId] = perBatch * batches;
+        if (facilityId === 'refinery' && fac && fac.fee) {
+          const bp = D.items[outId]?.basePrice || 0;
+          refineryFeePerBatch += perBatch * bp * fac.fee;
+        }
+      }
+    }
+
+    const creditFeePerBatch = recipe.inputs?.credits || 0;
+    return {
+      outputs: outs,
+      refineryFee: Math.round(refineryFeePerBatch * batches),
+      creditFee: creditFeePerBatch * batches
+    };
+  }
+
+  function resolveStockForItem(itemId, systemId, stockRatio, itemStockRatios, data) {
+    const specific = itemStockRatios && itemStockRatios[itemId] != null ? itemStockRatios[itemId] : null;
+    const r = specific != null ? specific : stockRatio;
+    return getStartStock(itemId, systemId, r, null, data);
+  }
+
+  function evaluateRecipe(recipeId, batches, facilityId, systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const bCount = Math.max(1, Math.floor(batches || 1));
+
+    const recipe = D.recipes.find((r) => r.id === recipeId);
+    if (!recipe) return null;
+
+    const chosenFac = facilityId || recipe.facilities[0] || 'factory';
+    const fac = D.facilities[chosenFac] || D.facilities.factory;
+    const { outputs, refineryFee, creditFee } = getRecipeOutputs(recipe, bCount, chosenFac, D);
+
+    let inputSellValue = 0;
+    let inputVolume = 0;
+    for (const [inId, q] of Object.entries(recipe.inputs || {})) {
+      if (inId === 'credits') continue;
+      const totalQ = q * bCount;
+      const startSt = resolveStockForItem(inId, sysId, stockRatio, itemStockRatios, D);
+      inputSellValue += simulateMarketSell(inId, totalQ, sysId, null, startSt, D).totalCredits;
+      inputVolume += totalQ * (D.items[inId]?.volume || 0);
+    }
+
+    let outputSellValue = 0;
+    let outputVolume = 0;
+    for (const [outId, totalQ] of Object.entries(outputs)) {
+      const startSt = resolveStockForItem(outId, sysId, stockRatio, itemStockRatios, D);
+      outputSellValue += simulateMarketSell(outId, totalQ, sysId, null, startSt, D).totalCredits;
+      outputVolume += totalQ * (D.items[outId]?.volume || 0);
+    }
+
+    const totalFees = refineryFee + creditFee;
+    const netGain = outputSellValue - totalFees - inputSellValue;
+    const costBase = inputSellValue + totalFees;
+    const marginPct = costBase > 0 ? (netGain / costBase) * 100 : 0;
+
+    const singleSec = Math.round(recipe.duration * (fac.durationFactor || 1) * bCount);
+    const lines = fac.lines || 1;
+    const parallelBatches = Math.ceil(bCount / lines);
+    const parallelSec = Math.round(recipe.duration * (fac.durationFactor || 1) * parallelBatches);
+
+    return {
+      recipeId: recipe.id,
+      name: recipe.name,
+      facilityId: chosenFac,
+      facilityName: fac.name,
+      batches: bCount,
+      inputs: recipe.inputs,
+      outputs,
+      inputVolume: Number(inputVolume.toFixed(2)),
+      outputVolume: Number(outputVolume.toFixed(2)),
+      inputSellValue: Math.round(inputSellValue),
+      outputSellValue: Math.round(outputSellValue),
+      refineryFee,
+      creditFee,
+      totalFees,
+      netGain: Math.round(netGain),
+      marginPct: Number(marginPct.toFixed(1)),
+      durationSingleSec: singleSec,
+      durationParallelSec: parallelSec,
+      crPerMin: parallelSec > 0 ? Math.round((netGain / parallelSec) * 60) : 0
+    };
+  }
+
+  function scheduleParallelLines(steps, lineCount) {
+    const n = Math.max(1, lineCount || 1);
+    const lineLoads = new Array(n).fill(0);
+    // Expand batches into individual jobs sorted longest-first for accurate LPT wall-clock time
+    const jobs = [];
+    for (const s of steps) {
+      for (let i = 0; i < s.batches; i++) {
+        jobs.push(s.durationPerBatch);
+      }
+    }
+    jobs.sort((a, b) => b - a);
+    for (const dur of jobs) {
+      let minIdx = 0;
+      for (let i = 1; i < n; i++) {
+        if (lineLoads[i] < lineLoads[minIdx]) minIdx = i;
+      }
+      lineLoads[minIdx] += dur;
+    }
+    return Math.round(Math.max(0, ...lineLoads));
+  }
+
+  const SMELTING_RECIPE_IDS = new Set([
+    'smelt_silicate',
+    'smelt_scrap_raw',
+    'smelt_scrap_large',
+    'smelt_iron_nickel',
+    'smelt_carbon',
+    'melt_comet_ice',
+    'extract_helium3',
+    'sort_alien_shards'
+  ]);
+
+  function optimizeInventory(inventoryMap, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const systemId = opts.systemId || 'system_1';
+    const sys = D.systems[systemId] || D.systems.system_1;
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const useRefinery = opts.useRefinery !== false && sys.facilitiesAvailable.includes('refinery');
+    const includeSmelting = opts.includeSmelting !== false;
+    const allowCreditFeeRecipes = Boolean(opts.allowCreditFeeRecipes);
+    const cargoCapacity = opts.cargoCapacity || 160;
+
+    // Clean starting inventory
+    const initialInv = {};
+    for (const [id, rawQty] of Object.entries(inventoryMap || {})) {
+      if (id === 'credits' || !D.items[id]) continue;
+      const q = Math.floor(Number(rawQty) || 0);
+      if (q > 0) initialInv[id] = q;
+    }
+
+    // Raw sell value (selling input items directly without processing)
+    let rawSellTotal = 0;
+    let rawVolume = 0;
+    for (const [id, q] of Object.entries(initialInv)) {
+      const startSt = resolveStockForItem(id, systemId, stockRatio, itemStockRatios, D);
+      rawSellTotal += simulateMarketSell(id, q, systemId, null, startSt, D).totalCredits;
+      rawVolume += q * (D.items[id]?.volume || 0);
+    }
+
+    const workingInv = { ...initialInv };
+    const smeltingSteps = [];
+    let refineryFees = 0;
+    let creditFees = 0;
+
+    // Step 1: Smelting / Refining / Shard-sorting
+    if (includeSmelting) {
+      for (const r of D.recipes) {
+        if (!SMELTING_RECIPE_IDS.has(r.id)) continue;
+        const inputEntries = Object.entries(r.inputs || {}).filter(([k]) => k !== 'credits');
+        if (inputEntries.length !== 1) continue;
+        const [inId, inQty] = inputEntries[0];
+        const avail = workingInv[inId] || 0;
+        const batches = Math.floor(avail / inQty);
+        if (batches <= 0) continue;
+
+        let facId = null;
+        if (r.facilities.includes('refinery') && useRefinery) {
+          facId = 'refinery';
+        } else if (r.facilities.includes('ship_smelter')) {
+          facId = 'ship_smelter';
+        } else if (r.facilities.includes('factory') && sys.facilitiesAvailable.includes('factory')) {
+          facId = 'factory';
+        }
+        if (!facId) continue;
+
+        const ev = evaluateRecipe(r.id, batches, facId, systemId, { stockRatio, itemStockRatios }, D);
+        if (!ev || ev.netGain <= 0) continue;
+
+        workingInv[inId] -= inQty * batches;
+        if (workingInv[inId] <= 0) delete workingInv[inId];
+
+        for (const [outId, outQty] of Object.entries(ev.outputs)) {
+          workingInv[outId] = (workingInv[outId] || 0) + outQty;
+        }
+        refineryFees += ev.refineryFee;
+        creditFees += ev.creditFee;
+
+        const fac = D.facilities[facId];
+        smeltingSteps.push({
+          recipeId: r.id,
+          name: r.name,
+          facilityId: facId,
+          facilityName: fac.name,
+          batches,
+          inputs: { [inId]: inQty * batches },
+          outputs: ev.outputs,
+          fee: ev.refineryFee + ev.creditFee,
+          durationPerBatch: Math.round(r.duration * (fac.durationFactor || 1))
+        });
+      }
+    }
+
+    // Initialize simulated market stock to exact final basket stock levels:
+    // simStock[id] = baseStartStock[id] + workingInv[id]
+    const baseStartStock = {};
+    const simStock = {};
+    for (const id of Object.keys(D.items)) {
+      const st = resolveStockForItem(id, systemId, stockRatio, itemStockRatios, D);
+      baseStartStock[id] = st;
+      simStock[id] = st + (workingInv[id] || 0);
+    }
+
+    // Eligible crafting recipes for Step 2 (Factory / Lab / Refinery secondary)
+    const craftRecipes = D.recipes.filter((r) => {
+      if (SMELTING_RECIPE_IDS.has(r.id)) return false;
+      if (r.id === 'open_seed_vault' || r.id === 'fill_jump_tank' || r.id === 'melt_alien_metal') return false;
+      if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) return false;
+      if (Array.isArray(r.systems) && !r.systems.includes(systemId)) return false;
+
+      const hasFac = r.facilities.some((f) => {
+        if (f === 'refinery') return useRefinery;
+        if (f === 'ship_smelter') return !useRefinery;
+        return sys.facilitiesAvailable.includes(f);
+      });
+      if (!hasFac) return false;
+      if (!allowCreditFeeRecipes && (r.inputs?.credits || 0) > 0) return false;
+      return true;
+    });
+
+    const factoryCounts = {}; // key: recipeId|facId -> { recipe, facId, batches }
+    let iter = 0;
+    const MAX_ITER = 2000;
+
+    while (iter++ < MAX_ITER) {
+      let bestMove = null;
+      let bestScore = 0;
+
+      for (const r of craftRecipes) {
+        // Check resource availability
+        let canCraft = true;
+        for (const [inId, inQty] of Object.entries(r.inputs || {})) {
+          if (inId === 'credits') continue;
+          if ((workingInv[inId] || 0) < inQty) {
+            canCraft = false;
+            break;
+          }
+        }
+        if (!canCraft) continue;
+
+        // Pick best facility available for this recipe
+        let chosenFac = null;
+        if (r.facilities.includes('factory') && sys.facilitiesAvailable.includes('factory')) chosenFac = 'factory';
+        else if (r.facilities.includes('lab') && sys.facilitiesAvailable.includes('lab')) chosenFac = 'lab';
+        else if (r.facilities.includes('refinery') && useRefinery) chosenFac = 'refinery';
+        else if (r.facilities.includes('ship_smelter')) chosenFac = 'ship_smelter';
+        if (!chosenFac) continue;
+
+        const { outputs, refineryFee, creditFee } = getRecipeOutputs(r, 1, chosenFac, D);
+        const totalFee = refineryFee + creditFee;
+
+        // Exact telescoping marginal revenue delta on the market curve
+        let removedInputRev = 0;
+        for (const [inId, inQty] of Object.entries(r.inputs || {})) {
+          if (inId === 'credits') continue;
+          const prevStart = Math.max(baseStartStock[inId], simStock[inId] - inQty);
+          removedInputRev += simulateMarketSell(inId, inQty, systemId, null, prevStart, D).totalCredits;
+        }
+
+        let addedOutputRev = 0;
+        for (const [outId, outQty] of Object.entries(outputs)) {
+          addedOutputRev += simulateMarketSell(outId, outQty, systemId, null, simStock[outId], D).totalCredits;
+        }
+
+        const deltaNet = addedOutputRev - removedInputRev - totalFee;
+        if (deltaNet <= 0.5) continue;
+
+        // Score by marginal ROI on input value (tie-break by absolute gain) so smaller efficient steps beat bloated recipes
+        const denom = Math.max(100, removedInputRev + totalFee);
+        const score = deltaNet / denom + deltaNet * 1e-6;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = { recipe: r, facId: chosenFac, outputs, refineryFee, creditFee, deltaNet };
+        }
+      }
+
+      if (!bestMove) break;
+
+      const { recipe, facId, outputs, refineryFee, creditFee } = bestMove;
+      for (const [inId, inQty] of Object.entries(recipe.inputs || {})) {
+        if (inId === 'credits') continue;
+        workingInv[inId] -= inQty;
+        if (workingInv[inId] <= 0) delete workingInv[inId];
+        simStock[inId] -= inQty;
+      }
+      for (const [outId, outQty] of Object.entries(outputs)) {
+        workingInv[outId] = (workingInv[outId] || 0) + outQty;
+        simStock[outId] += outQty;
+      }
+
+      refineryFees += refineryFee;
+      creditFees += creditFee;
+
+      const key = recipe.id + '|' + facId;
+      if (!factoryCounts[key]) {
+        factoryCounts[key] = { recipe, facId, batches: 0 };
+      }
+      factoryCounts[key].batches += 1;
+    }
+
+    const factorySteps = Object.values(factoryCounts).map(({ recipe, facId, batches }) => {
+      const fac = D.facilities[facId];
+      const { outputs, refineryFee, creditFee } = getRecipeOutputs(recipe, batches, facId, D);
+      const inputsScaled = {};
+      for (const [k, v] of Object.entries(recipe.inputs || {})) {
+        if (k === 'credits') continue;
+        inputsScaled[k] = v * batches;
+      }
+      return {
+        recipeId: recipe.id,
+        name: recipe.name,
+        facilityId: facId,
+        facilityName: fac.name,
+        batches,
+        inputs: inputsScaled,
+        outputs,
+        fee: refineryFee + creditFee,
+        durationPerBatch: Math.round(recipe.duration * (fac.durationFactor || 1))
+      };
+    });
+
+    // Final itemized sell summary (selling final workingInv at starting market stocks)
+    let optimizedSellTotal = 0;
+    let totalVolume = 0;
+    const sellItems = [];
+
+    for (const [id, q] of Object.entries(workingInv)) {
+      if (q <= 0) continue;
+      const item = D.items[id];
+      const startSt = baseStartStock[id];
+      const sellRes = simulateMarketSell(id, q, systemId, null, startSt, D);
+      const vol = q * (item?.volume || 0);
+      optimizedSellTotal += sellRes.totalCredits;
+      totalVolume += vol;
+      sellItems.push({
+        id,
+        name: item?.name || id,
+        qty: q,
+        volume: Number(vol.toFixed(2)),
+        credits: Math.round(sellRes.totalCredits),
+        avgUnitPrice: Math.round(sellRes.avgUnitPrice)
+      });
+    }
+    sellItems.sort((a, b) => b.credits - a.credits);
+
+    const netAfterFees = optimizedSellTotal - refineryFees - creditFees;
+    const netGainCredits = netAfterFees - rawSellTotal;
+    const netGainPercent = rawSellTotal > 0 ? (netGainCredits / rawSellTotal) * 100 : 0;
+
+    // Wall-clock durations per facility type
+    const smeltRefSteps = smeltingSteps.filter((s) => s.facilityId === 'refinery');
+    const smeltShipSteps = smeltingSteps.filter((s) => s.facilityId === 'ship_smelter');
+    const facStepsOnly = factorySteps.filter((s) => s.facilityId === 'factory');
+    const labStepsOnly = factorySteps.filter((s) => s.facilityId === 'lab');
+    const refExtraSteps = factorySteps.filter((s) => s.facilityId === 'refinery');
+
+    const refineryDurationSec = scheduleParallelLines([...smeltRefSteps, ...refExtraSteps], D.facilities.refinery.lines);
+    const shipSmelterDurationSec = scheduleParallelLines(smeltShipSteps, 1);
+    const factoryDurationSec = scheduleParallelLines(facStepsOnly, D.facilities.factory.lines);
+    const labDurationSec = scheduleParallelLines(labStepsOnly, D.facilities.lab.lines);
+
+    return {
+      systemId,
+      initialInv,
+      rawSellTotal: Math.round(rawSellTotal),
+      rawVolume: Number(rawVolume.toFixed(2)),
+      optimizedSellTotal: Math.round(optimizedSellTotal),
+      refineryFees: Math.round(refineryFees),
+      creditFees: Math.round(creditFees),
+      netAfterFees: Math.round(netAfterFees),
+      netGainCredits: Math.round(netGainCredits),
+      netGainPercent: Number(netGainPercent.toFixed(1)),
+      totalVolume: Number(totalVolume.toFixed(2)),
+      fitsInCargo: totalVolume <= cargoCapacity,
+      cargoCapacity,
+      smeltingSteps,
+      factorySteps,
+      sellItems,
+      durationsSec: {
+        refinery: refineryDurationSec,
+        shipSmelter: shipSmelterDurationSec,
+        factory: factoryDurationSec,
+        lab: labDurationSec,
+        totalProcessing: refineryDurationSec + shipSmelterDurationSec + factoryDurationSec + labDurationSec
+      }
+    };
+  }
+
+  function calcTravelCost(distAu, systemId, hasSolar, data) {
+    const D = getData(data);
+    const sys = D.systems[systemId] || D.systems.system_1;
+    // Standard Drive I/II averages: ~1.5 + 3 * AU fuel and ~2 + 1.5 * AU % wear per one-way warp
+    const oneWayFuel = 1.5 + 3.0 * distAu;
+    const roundTripFuel = oneWayFuel * 2;
+    const fuelPrice = D.items.fuel_co_o2 ? D.items.fuel_co_o2.basePrice * 1.15 : 115;
+    const fuelCost = roundTripFuel * fuelPrice;
+
+    const oneWayWearPct = 2.0 + 1.5 * distAu;
+    const roundTripWearPct = oneWayWearPct * 2;
+    const repairCost = roundTripWearPct * (sys.warpRepairPerPercent || 130);
+
+    // One-way warp time: calc (6 s) + dist / (2 AU/s) + approach/dock (~45 s)
+    const roundTripSec = 2 * (6 + distAu / 2 + 45);
+    return {
+      roundTripFuel: Number(roundTripFuel.toFixed(1)),
+      roundTripWearPct: Number(roundTripWearPct.toFixed(1)),
+      totalCost: Math.round(fuelCost + repairCost),
+      roundTripSec: Math.round(roundTripSec),
+      solarBonusNote: hasSolar ? 'Solarzelle deckt Bord-Schmelze/Laser im inneren Gürtel' : null
+    };
+  }
+
+  function analyzeCargoFit(netCargo, batchSize, yieldPerCycle, cycleSec) {
+    const cSec = cycleSec || 30;
+    const free = Math.max(0, Number(netCargo || 0));
+    const bSize = Math.max(1, Number(batchSize || 40));
+    const ypc = Math.max(0.1, Number(yieldPerCycle || 15));
+
+    const fullBatches = Math.floor(free / bSize);
+    const oreForFullBatches = fullBatches * bSize;
+    const leftoverM3 = Number((free - oreForFullBatches).toFixed(2));
+    const cyclesForFullBatches = oreForFullBatches > 0 ? Math.ceil(oreForFullBatches / ypc) : 0;
+    const mineSecForFullBatches = cyclesForFullBatches * cSec;
+    const lastCycleFill = oreForFullBatches > 0
+      ? Number((oreForFullBatches - (cyclesForFullBatches - 1) * ypc).toFixed(2))
+      : 0;
+    const lastCycleEfficiencyPct = oreForFullBatches > 0
+      ? Math.min(100, Math.round((lastCycleFill / ypc) * 100))
+      : 100;
+    const missingForNextBatch = Number(((fullBatches + 1) * bSize - free).toFixed(2));
+
+    const fullCyclesInCargo = Math.floor(free / ypc);
+    const oreByFullCycles = Number((fullCyclesInCargo * ypc).toFixed(2));
+    const partialExtraM3 = Number((free - oreByFullCycles).toFixed(2));
+
+    const hasBatchTrap = fullBatches === 0 || missingForNextBatch <= 10 || leftoverM3 >= bSize * 0.55;
+    const hasCycleWaste = oreForFullBatches > 0 && lastCycleEfficiencyPct < 75;
+
+    let warning = null;
+    if (fullBatches === 0) {
+      warning = `Zu wenig Platz: Bei ${free} m³ frei passt keine volle ${bSize}er-Charge (fehlen ${missingForNextBatch} m³).`;
+    } else if (hasBatchTrap) {
+      warning = `Chargen-Falle: Bei ${free} m³ frei passen nur ${fullBatches}× ${bSize}er-Chargen (${oreForFullBatches} m³ = ${cyclesForFullBatches} Zyklen). ${leftoverM3} m³ bleiben ungenutzt – für Charge ${fullBatches + 1} fehlen nur ${missingForNextBatch} m³!`;
+    } else if (hasCycleWaste) {
+      warning = `Zyklus-Rest: ${oreForFullBatches} m³ brauchen ${cyclesForFullBatches} Zyklen (letzter Zyklus lädt nur ${lastCycleFill} / ${Number(ypc.toFixed(2))} m³ = ${lastCycleEfficiencyPct} %).`;
+    }
+
+    return {
+      netCargo: Number(free.toFixed(2)),
+      batchSize: bSize,
+      yieldPerCycle: Number(ypc.toFixed(2)),
+      fullBatches,
+      oreForFullBatches,
+      leftoverM3,
+      cyclesForFullBatches,
+      mineSecForFullBatches,
+      lastCycleFill,
+      lastCycleEfficiencyPct,
+      missingForNextBatch,
+      fullCyclesInCargo,
+      oreByFullCycles,
+      partialExtraM3,
+      hasBatchTrap,
+      hasCycleWaste,
+      warning
+    };
+  }
+
+  function getCargoFitOverview(netCargo, yieldPerCycle) {
+    const groups = [
+      { key: 'ore_40', label: 'Eisen-Nickel / Kohle (40er)', batchSize: 40 },
+      { key: 'ore_60', label: 'Silikat / Helium-3 (60er)', batchSize: 60 },
+      { key: 'ore_20', label: 'Kometeneis (20er)', batchSize: 20 },
+      { key: 'scrap_120', label: 'Rohschrott (120er)', batchSize: 120 }
+    ];
+    return groups.map((g) => ({
+      ...g,
+      ...analyzeCargoFit(netCargo, g.batchSize, yieldPerCycle, 30)
+    }));
+  }
+
+  function rankActivities(config, data) {
+    const D = getData(data);
+    const cfg = config || {};
+    const ship = D.ships.find((s) => s.id === (cfg.shipId || 'hull_starter_utility')) || D.ships[0];
+    const systemId = cfg.systemId || 'system_1';
+    const sys = D.systems[systemId] || D.systems.system_1;
+    const cargo = Math.max(10, Number(cfg.cargoCapacity || ship.cargoCapacity));
+    const cargoReserve = cfg.cargoReserve != null ? Math.max(0, Number(cfg.cargoReserve)) : 5;
+    const netCargo = Math.max(10, Number((cargo - cargoReserve).toFixed(2)));
+    const laserCount = Math.max(1, Math.min(3, Number(cfg.laserCount || 1)));
+    const laserTier = Number(cfg.laserTier || 1);
+    const lensId = cfg.lensType || 'part_focus_lens';
+    const lensItem = D.items[lensId] || D.items.part_focus_lens;
+    const hasSmelter = cfg.hasSmelter !== false;
+    const hasScrapCutter = Boolean(cfg.hasScrapCutter);
+    const hasSolar = Boolean(cfg.hasSolar);
+    const stockRatio = cfg.stockRatio != null ? cfg.stockRatio : 1.0;
+    const itemStockRatios = cfg.itemStockRatios || {};
+
+    const yieldPerCycle = (laserTier === 2 ? 25 : 15) * laserCount * (1 + (ship.miningYieldBonus || 0)) * (lensItem.lensYield || 1.0);
+    const cycleSec = 30;
+
+    // Lens wear cost per discrete mining cycle across all active lasers
+    const lensPrice = (lensItem.basePrice || 580) * 1.15;
+    const lensCostPerCycleAllLasers = (lensPrice / (lensItem.lensCycles || 10)) * laserCount;
+
+    const activities = [];
+
+    // 1. Evaluate Mining options for each ore site in the system
+    for (const site of sys.oreSites || []) {
+      const oreId = site.oreId;
+      const oreRecipe = D.recipes.find((r) => r.inputs && r.inputs[oreId] != null);
+      if (!oreRecipe) continue;
+
+      const batchSize = oreRecipe.inputs[oreId];
+      const travel = calcTravelCost(site.avgAu, systemId, hasSolar, D);
+      const hasRefinery = sys.facilitiesAvailable.includes('refinery');
+      const hasFactory = sys.facilitiesAvailable.includes('factory');
+
+      // Mode A: Refinery (+ optional Factory)
+      if (hasRefinery) {
+        const fit = analyzeCargoFit(netCargo, batchSize, yieldPerCycle, cycleSec);
+        if (fit.fullBatches >= 1) {
+          const usableCargo = fit.oreForFullBatches;
+          const opt = optimizeInventory({ [oreId]: usableCargo }, {
+            systemId,
+            stockRatio,
+            itemStockRatios,
+            useRefinery: true,
+            includeSmelting: true,
+            cargoCapacity: netCargo
+          }, D);
+
+          const mineSec = fit.mineSecForFullBatches;
+          const refineryStopSec = Math.max(30, opt.durationsSec.refinery);
+          const factoryStopSec = hasFactory ? opt.durationsSec.factory + 45 : 0;
+          const totalSec = travel.roundTripSec + mineSec + refineryStopSec + factoryStopSec;
+          const lensCost = fit.cyclesForFullBatches * lensCostPerCycleAllLasers;
+          const netProfit = opt.netAfterFees - travel.totalCost - lensCost;
+          const crPerHour = totalSec > 0 ? Math.round((netProfit / totalSec) * 3600) : 0;
+
+          activities.push({
+            id: `mine_ref_${oreId}`,
+            type: 'mining',
+            title: `${site.oreName} → Raffinerie${hasFactory ? ' + Fabrik' : ''}`,
+            subtitle: `${site.placeName} (~${site.avgAu} AU) · ${fit.fullBatches}× ${batchSize} = ${usableCargo} m³ (${fit.cyclesForFullBatches} Zyklen)`,
+            crPerHour,
+            crPerTrip: Math.round(netProfit),
+            tripMinutes: Number((totalSec / 60).toFixed(1)),
+            travelCost: Math.round(travel.totalCost + lensCost),
+            recommended: true,
+            cargoFit: fit,
+            cargoWarning: fit.warning,
+            tags: [
+              hasFactory ? 'Fabrik-Veredelung' : 'Raffinerie',
+              `${fit.fullBatches}× ${batchSize}er`,
+              `${fit.cyclesForFullBatches} Zyklen`,
+              `${site.avgAu} AU`
+            ],
+            advice: opt.factorySteps.length > 0
+              ? `Schmelzen in Raffinerie, dann in der Fabrik verarbeiten: ${opt.factorySteps.slice(0, 3).map((s) => `${s.batches}× ${s.name}`).join(', ')}.`
+              : `In der Raffinerie veredeln (${opt.refineryFees.toLocaleString('de-DE')} Cr Gebühr) und am Stationsmarkt verkaufen.`,
+            details: opt
+          });
+        }
+      }
+
+      // Mode B: On-board Smelter compression loop (only if recipe supports ship_smelter)
+      if (hasSmelter && oreRecipe.facilities.includes('ship_smelter') && netCargo >= batchSize) {
+        const smeltedRes = getRecipeOutputs(oreRecipe, 1, 'ship_smelter', D);
+        let compressedVol = 0;
+        for (const [outId, q] of Object.entries(smeltedRes.outputs)) {
+          if (outId === 'mat_slag') continue; // discard slag in belt!
+          compressedVol += q * (D.items[outId]?.volume || 0);
+        }
+        const workingSpace = Math.max(compressedVol, netCargo - batchSize * 0.5);
+        const batchesToFillCargo = Math.max(1, Math.floor(workingSpace / Math.max(0.5, compressedVol)));
+        const cappedBatches = Math.min(batchesToFillCargo, 18); // realistic ~30 min max session per trip
+        const rawMined = cappedBatches * batchSize;
+
+        // Calculate compressed inventory (without slag)
+        const compressedInv = {};
+        for (const [outId, q] of Object.entries(smeltedRes.outputs)) {
+          if (outId === 'mat_slag') continue;
+          compressedInv[outId] = q * cappedBatches;
+        }
+
+        const postOpt = optimizeInventory(compressedInv, {
+          systemId,
+          stockRatio,
+          itemStockRatios,
+          useRefinery: false,
+          includeSmelting: false,
+          cargoCapacity: netCargo
+        }, D);
+
+        const smeltCycles = Math.ceil(rawMined / yieldPerCycle);
+        const mineSec = smeltCycles * cycleSec;
+        const smeltDuration = Math.round(oreRecipe.duration * 1.5 * cappedBatches);
+        // Ship smelter runs largely in parallel with mining
+        const activeWaitSec = Math.max(mineSec, smeltDuration * 0.65);
+        const factoryStopSec = hasFactory ? postOpt.durationsSec.factory + 45 : 0;
+        const totalSec = travel.roundTripSec + activeWaitSec + factoryStopSec;
+        const lensCost = smeltCycles * lensCostPerCycleAllLasers;
+        const netProfit = postOpt.netAfterFees - travel.totalCost - lensCost;
+        const crPerHour = totalSec > 0 ? Math.round((netProfit / totalSec) * 3600) : 0;
+
+        activities.push({
+          id: `mine_ship_${oreId}`,
+          type: 'mining_smelt',
+          title: `${site.oreName} (Bord-Schmelze im Gürtel)${hasFactory ? ' + Fabrik' : ''}`,
+          subtitle: `${site.placeName} (~${site.avgAu} AU) · ${cappedBatches}× schmelzen (${rawMined} m³ Erz → ${Math.round(cappedBatches * compressedVol)} m³, ${smeltCycles} Zyklen)`,
+          crPerHour,
+          crPerTrip: Math.round(netProfit),
+          tripMinutes: Number((totalSec / 60).toFixed(1)),
+          travelCost: Math.round(travel.totalCost + lensCost),
+          recommended: true,
+          tags: [
+            'Kein Raffinerie-Stopp',
+            'Schlacke abwerfen',
+            `${cappedBatches}× Charge`
+          ],
+          advice: `Direkt im Gürtel schmelzen (Schlacke ins All werfen!). Spart Warp-Kosten – ${hasFactory && postOpt.factorySteps.length ? 'danach in der Fabrik zu ' + postOpt.factorySteps[0].name + ' weiterverarbeiten.' : 'danach direkt verkaufen.'}`,
+          details: postOpt
+        });
+      }
+    }
+
+    // 2. Scrap Field loops (if system has scrap fields)
+    if (sys.scrapFieldsCount > 0) {
+      const scrapTravel = calcTravelCost(2.1, systemId, hasSolar, D);
+      const hasRefinery = sys.facilitiesAvailable.includes('refinery');
+      const hasFactory = sys.facilitiesAvailable.includes('factory');
+
+      // 2a: Large scrap parts (Schrottschneider)
+      const largePerPart = D.scrapStats.totalLargePerPart; // 6 units = 12 m³
+      const maxPartsInCargo = Math.floor(netCargo / (largePerPart * 2));
+      if (maxPartsInCargo >= 1) {
+        const partsThisTrip = Math.min(10, maxPartsInCargo); // 10 parts per field max
+        const largeUnits = partsThisTrip * largePerPart;
+        const optLarge = optimizeInventory({ scrap_large: largeUnits }, {
+          systemId,
+          stockRatio,
+          itemStockRatios,
+          useRefinery: hasRefinery,
+          includeSmelting: true,
+          cargoCapacity: netCargo
+        }, D);
+
+        const boxEv = partsThisTrip * D.scrapStats.partBoxExpectedSell;
+        const cutSecPerPart = 95;
+        const totalSecLarge = scrapTravel.roundTripSec + partsThisTrip * cutSecPerPart + optLarge.durationsSec.totalProcessing + 45;
+        const netLarge = optLarge.netAfterFees + boxEv - scrapTravel.totalCost;
+        const crPerHourLarge = totalSecLarge > 0 ? Math.round((netLarge / totalSecLarge) * 3600) : 0;
+
+        activities.push({
+          id: 'scrap_large_hunt',
+          type: 'scrap',
+          title: `Große Schrottteile + Lootkisten${hasScrapCutter ? '' : ' (benötigt Schrottschneider)'}`,
+          subtitle: `${partsThisTrip} Teile (${largeUnits * 2} m³) in ${sys.scrapFieldsCount} Schrottfeld(ern) · inkl. Ø ${Math.round(boxEv).toLocaleString('de-DE')} Cr Loot`,
+          crPerHour: crPerHourLarge,
+          crPerTrip: Math.round(netLarge),
+          tripMinutes: Number((totalSecLarge / 60).toFixed(1)),
+          travelCost: scrapTravel.totalCost,
+          recommended: hasScrapCutter,
+          requiresModule: !hasScrapCutter ? 'Schrottschneider (~20.700 Cr)' : null,
+          tags: [
+            hasScrapCutter ? 'Schrottschneider aktiv' : 'Upgrade-Empfehlung',
+            'Keine Linsen nötig',
+            '60 Min Respawn'
+          ],
+          advice: `Große Teile aufschneiden & Lootkisten einsammeln (10 % Chance auf Startkultur, bis 8.000 Cr Kapsel), dann ${hasRefinery ? 'in Raffinerie schmelzen' : 'an Bord schmelzen'}${hasFactory ? ' + Fabrik' : ''}.`,
+          details: optLarge
+        });
+      }
+
+      // 2b: Raw scrap nests (no cutter needed!)
+      const batchRaw = 120;
+      const rawFit = analyzeCargoFit(netCargo, batchRaw, 6, 14);
+      const usableRaw = rawFit.oreForFullBatches;
+      if (usableRaw >= batchRaw) {
+        const optRaw = optimizeInventory({ scrap_raw: usableRaw }, {
+          systemId,
+          stockRatio,
+          itemStockRatios,
+          useRefinery: hasRefinery,
+          includeSmelting: true,
+          cargoCapacity: netCargo
+        }, D);
+        const nestsCount = usableRaw / 6;
+        const nestLootEv = nestsCount * D.scrapStats.nestExtraExpectedSell;
+        const vacuumSec = nestsCount * 14;
+        const totalSecRaw = scrapTravel.roundTripSec + vacuumSec + optRaw.durationsSec.totalProcessing + 45;
+        const netRaw = optRaw.netAfterFees + nestLootEv - scrapTravel.totalCost;
+
+        activities.push({
+          id: 'scrap_raw_vacuum',
+          type: 'scrap_raw',
+          title: 'Rohschrott-Häufchen einsaugen (ohne Laser/Schneider)',
+          subtitle: `${usableRaw} Rohschrott (${Math.round(nestsCount)} Häufchen) · inkl. kleiner Fundchance`,
+          crPerHour: totalSecRaw > 0 ? Math.round((netRaw / totalSecRaw) * 3600) : 0,
+          crPerTrip: Math.round(netRaw),
+          tripMinutes: Number((totalSecRaw / 60).toFixed(1)),
+          travelCost: scrapTravel.totalCost,
+          recommended: true,
+          cargoFit: rawFit,
+          cargoWarning: rawFit.warning,
+          tags: ['0 Munitions-/Linsenkosten', 'Sehr entspannt'],
+          advice: 'Schrott-Häufchen abfliegen und einsaugen (ideal mit Großem Sammler), anschließend schmelzen & in der Fabrik veredeln.'
+        });
+      }
+    }
+
+    activities.sort((a, b) => {
+      // Slightly prioritize actually executable activities if user does not own Schrottschneider, while still showing Schrottschneider clearly
+      return b.crPerHour - a.crPerHour;
+    });
+
+    return activities;
+  }
+
+  function getCostPerJump(data) {
+    const D = getData(data);
+    // 1 jump costs: 1 filled jump tank (~18.880 Cr) - empty tank refund (~793 Cr) + repair (~5 circuits + 10 alu)
+    const jumpTankBuy = D.marketConfig.jumpTankFixedBuyPrice || 18880;
+    const emptyRefund = simulateMarketSell('part_jump_tank', 1, 'system_1', 1.0, null, D).totalCredits;
+    const repairMatCost =
+      simulateMarketBuy('part_circuits', 5, 'system_1', 1.0, null, D).totalCredits +
+      simulateMarketBuy('mat_aluminium', 10, 'system_1', 1.0, null, D).totalCredits;
+    return Math.round(jumpTankBuy - emptyRefund + repairMatCost);
+  }
+
+  function rankInterSystemTradeRoutes(config, data) {
+    const D = getData(data);
+    const cfg = config || {};
+    const ship = D.ships.find((s) => s.id === (cfg.shipId || 'hull_allrounder')) || D.ships[1];
+    const cargo = Math.max(10, Number(cfg.cargoCapacity || ship.cargoCapacity));
+    const stockRatio = cfg.stockRatio != null ? cfg.stockRatio : 1.0;
+    const itemStockRatios = cfg.itemStockRatios || {};
+    const activeSysId = cfg.systemId || null;
+    const costPerJump = getCostPerJump(D);
+
+    const sysIds = Object.keys(D.systems);
+    const routes = [];
+
+    for (const item of Object.values(D.items)) {
+      if (!item || item.basePrice <= 0 || item.volume <= 0 || item.fixedPrice || item.notBought) continue;
+      if (item.category === 'ship' || item.group.startsWith('Schiffe')) continue;
+
+      for (const fromSys of sysIds) {
+        if (!isItemSoldAtSystem(item.id, fromSys, D)) continue;
+        for (const toSys of sysIds) {
+          if (fromSys === toSys) continue;
+          const jumps = getJumpDistance(fromSys, toSys, D);
+          if (jumps <= 0 || jumps >= 99) continue;
+
+          const maxQtyByCargo = Math.floor(cargo / item.volume);
+          if (maxQtyByCargo <= 0) continue;
+
+          const startBuyStock = resolveStockForItem(item.id, fromSys, stockRatio, fromSys === activeSysId ? itemStockRatios : null, D);
+          const startSellStock = resolveStockForItem(item.id, toSys, stockRatio, toSys === activeSysId ? itemStockRatios : null, D);
+          const capQty = Math.min(maxQtyByCargo, startBuyStock, 3000);
+          if (capQty <= 0) continue;
+
+          // Walk marginal buy vs sell unit prices so we never over-buy past the curve crossover
+          const buyTarget = getEffectiveTargetStock(item, fromSys, D);
+          const sellTarget = getEffectiveTargetStock(item, toSys, D);
+          const buyBase = getSystemBasePrice(item, fromSys, D);
+          const sellBase = getSystemBasePrice(item, toSys, D);
+          const spreadBuy = 1 + D.marketConfig.spread / 2;
+          const spreadSell = 1 - D.marketConfig.spread / 2;
+          const sellMax = getEffectiveMaxStock(item, toSys, D);
+
+          let bStock = startBuyStock;
+          let sStock = startSellStock;
+          let qty = 0;
+          let buyCost = 0;
+          let sellRev = 0;
+
+          for (let q = 0; q < capQty; q++) {
+            const uBuy = buyBase * getUnitPriceFactor(buyTarget, bStock, D) * spreadBuy;
+            const uSell = sellBase * getUnitPriceFactor(sellTarget, sStock, D) * spreadSell;
+            if (uSell <= uBuy) break;
+            buyCost += uBuy;
+            sellRev += uSell;
+            qty++;
+            if (bStock > 0) bStock--;
+            sStock = Math.min(sellMax, sStock + 1);
+          }
+
+          if (qty <= 0) continue;
+          const jumpCostTotal = jumps * costPerJump;
+          const netProfit = Math.round(sellRev - buyCost - jumpCostTotal);
+
+          if (netProfit <= 2000) continue;
+
+          routes.push({
+            itemId: item.id,
+            itemName: item.name,
+            group: item.group,
+            fromSys,
+            fromName: D.systems[fromSys].name,
+            toSys,
+            toName: D.systems[toSys].name,
+            jumps,
+            qty,
+            usedCargo: Number((qty * item.volume).toFixed(1)),
+            buyTotal: Math.round(buyCost),
+            sellTotal: Math.round(sellRev),
+            jumpCostTotal,
+            netProfit,
+            profitPerJump: Math.round(netProfit / jumps),
+            roiPct: buyCost > 0 ? Number(((netProfit / (buyCost + jumpCostTotal)) * 100).toFixed(1)) : 0
+          });
+        }
+      }
+    }
+
+    routes.sort((a, b) => b.netProfit - a.netProfit);
+    return {
+      costPerJump,
+      shipSupportsJump: ship.cpu >= 45 && ship.powergrid >= 90,
+      routes: routes.slice(0, 35)
+    };
+  }
+
+  function getUpgradeRoadmap(currentCredits, bestCrPerHour, currentShipId, data) {
+    const D = getData(data);
+    const credits = Math.max(0, Number(currentCredits || 0));
+    const rate = Math.max(1000, Number(bestCrPerHour || 45000));
+
+    const milestones = [
+      { id: 'mod_scrap_cutter', name: 'Schrottschneider', cost: 20700, desc: 'Schaltet Schrottfeld-Loot & Großteile frei' },
+      { id: 'hull_allrounder', name: 'Weasel (Allrounder, 250 m³)', cost: 120000, desc: '3 High-Slots, Kabelbaum M, kampffähig' },
+      { id: 'mod_jump_drive_1', name: 'Sprungantrieb I (Kaufpreis)', cost: 200000, desc: 'Öffnet Stargates nach S2, S3 & S4 (ab Weasel)' },
+      { id: 'hull_miner', name: 'Armadillo (Bergbau, 800 m³)', cost: 350000, desc: '+25 % Ertrag, 3 Laser-Slots' },
+      { id: 'hull_hauler', name: 'GX3 (Hauler, 3.000 m³)', cost: 350000, desc: 'Riesiger Handels- & Erz-Frachter' },
+      { id: 'hull_combat', name: 'Moskva (Kampfschiff)', cost: 350000, desc: '4 Waffen, starker Dynamo & Deflektor' },
+      { id: 'hull_luxus', name: 'Märzbach (Endgame-Ziel)', cost: 7800000, desc: 'Bauwert der Werft-Fertigung in System 3' }
+    ];
+
+    return milestones.map((m) => {
+      const remaining = Math.max(0, m.cost - credits);
+      const pct = Math.min(100, Number(((credits / m.cost) * 100).toFixed(1)));
+      const estHours = remaining > 0 ? Number((remaining / rate).toFixed(1)) : 0;
+      return {
+        ...m,
+        remaining,
+        pct,
+        estHours,
+        reached: remaining === 0,
+        isCurrentShip: m.id === currentShipId
+      };
+    });
+  }
+
+  // ---------- 1. Ship Fitting & Power Simulator ----------
+
+  function stackPercentBonuses(values) {
+    if (!values || values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => Math.abs(b) - Math.abs(a));
+    let factor = 1.0;
+    for (let i = 0; i < sorted.length; i++) {
+      const weight = Math.exp(-Math.pow(i / 2.67, 2));
+      factor *= 1 + sorted[i] * weight;
+    }
+    return factor - 1;
+  }
+
+  function getFittingPresets(data) {
+    const D = getData(data);
+    return [
+      {
+        id: 'matsushima_miner',
+        name: 'Matsushima: Dauer-Miner',
+        desc: '1× Laser I + Schmelze + Solarzelle I + FE1 (stabil im inneren Gürtel)',
+        shipId: 'hull_starter_utility',
+        fitting: {
+          drive: 'mod_drive_1',
+          harness: 'mod_harness_1',
+          high: ['mod_mining_laser_1', null],
+          mid: ['mod_smelter_1', 'mod_solar_1'],
+          low: ['mod_battery_1', 'mod_cargo_expander_1']
+        }
+      },
+      {
+        id: 'matsushima_scrap',
+        name: 'Matsushima: Schrott-Hunter',
+        desc: 'Schrottschneider + Großer Sammler + Solarzelle I + FE1',
+        shipId: 'hull_starter_utility',
+        fitting: {
+          drive: 'mod_drive_1',
+          harness: 'mod_harness_1',
+          high: ['mod_scrap_cutter', null],
+          mid: ['mod_collector_large', 'mod_solar_1'],
+          low: ['mod_battery_1', 'mod_cargo_expander_1']
+        }
+      },
+      {
+        id: 'weasel_miner',
+        name: 'Weasel: Doppel-Miner + Schmelze',
+        desc: '2× Bergbaulaser I + Schmelze I + Solarzelle I + 2× FE1 (415 m³)',
+        shipId: 'hull_allrounder',
+        fitting: {
+          drive: 'mod_drive_1',
+          harness: 'mod_harness_m1',
+          high: ['mod_mining_laser_1', 'mod_mining_laser_1', null],
+          mid: ['mod_smelter_1', 'mod_solar_1', 'mod_collector_large'],
+          low: ['mod_battery_1', 'mod_cargo_expander_1', 'mod_cargo_expander_1']
+        }
+      },
+      {
+        id: 'weasel_combat_starter',
+        name: 'Weasel: Einsteiger-Kampf (Wiki)',
+        desc: '3× Ionenkanone I + Deflektor I + Antrieb I + Batterie I (72/114 CPU, 154/175 PG, ~142k Module)',
+        shipId: 'hull_allrounder',
+        fitting: {
+          drive: 'mod_drive_1',
+          harness: 'mod_harness_m1',
+          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1', 'mod_ion_cannon_1'],
+          mid: ['mod_deflector', null, null],
+          low: ['mod_battery_1', null, null]
+        }
+      },
+      {
+        id: 'weasel_combat',
+        name: 'Weasel: PvE Kampf-Fit',
+        desc: '3× Ionenkanone I + Deflektor I + Booster + Panzerplatte + Sprungantrieb',
+        shipId: 'hull_allrounder',
+        fitting: {
+          drive: 'mod_jump_drive_1',
+          harness: 'mod_harness_m2',
+          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1', 'mod_ion_cannon_1'],
+          mid: ['mod_deflector', 'mod_deflector_booster_1', 'mod_deflector_hardener'],
+          low: ['mod_battery_2', 'mod_armor_plate_1', 'mod_ion_focuser']
+        }
+      },
+      {
+        id: 'armadillo_miner',
+        name: 'Armadillo: Triple-Laser II',
+        desc: '3× Bergbaulaser II + Kabelbaum L II + Sprungantrieb + 2× FE2 (1.600 m³)',
+        shipId: 'hull_miner',
+        fitting: {
+          drive: 'mod_jump_drive_1',
+          harness: 'mod_harness_l2',
+          high: ['mod_mining_laser_2', 'mod_mining_laser_2', 'mod_mining_laser_2'],
+          mid: ['mod_smelter_1', 'mod_solar_1', 'mod_collector_large'],
+          low: ['mod_cargo_expander_2', 'mod_cargo_expander_2']
+        }
+      },
+      {
+        id: 'moskva_pve',
+        name: 'Moskva: PvE Voll-Fit',
+        desc: '4× Ionenkanone II + Deflektor II + Nachlader + Panzerplatte II',
+        shipId: 'hull_combat',
+        fitting: {
+          drive: 'mod_jump_drive_1',
+          harness: 'mod_harness_l2',
+          high: ['mod_ion_cannon_2', 'mod_ion_cannon_2', 'mod_ion_cannon_2', 'mod_ion_cannon_2'],
+          mid: ['mod_deflector_2', 'mod_deflector_booster_2', 'mod_deflector_recharger'],
+          low: ['mod_armor_plate_2', 'mod_resist_ion_2', 'mod_ion_focuser']
+        }
+      },
+      {
+        id: 'gx3_hauler',
+        name: 'GX3: Max-Hauler (9.000 m³)',
+        desc: 'Sprungantrieb I + 4× FE2 + Deflektor I (Handelsriese)',
+        shipId: 'hull_hauler',
+        fitting: {
+          drive: 'mod_jump_drive_1',
+          harness: 'mod_harness_1',
+          high: [],
+          mid: ['mod_deflector', 'mod_deflector_hardener', 'mod_alignment_aid'],
+          low: ['mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_cargo_expander_2']
+        }
+      }
+    ].filter((p) => D.ships.some((s) => s.id === p.shipId));
+  }
+
+  function evaluateFitting(shipId, fitting, options, data) {
+    const D = getData(data);
+    const ship = D.ships.find((s) => s.id === shipId) || D.ships[0];
+    const opts = options || {};
+    const systemId = opts.systemId || 'system_1';
+    const sys = D.systems[systemId] || D.systems.system_1;
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const auDistance = Math.max(0.3, Number(opts.auDistance || 1.5));
+
+    const slots = ship.slots || { high: [], mid: [], low: [], harness: 'S', drive: 'S' };
+    const f = fitting || {};
+
+    const chosenIds = [];
+    if (f.drive) chosenIds.push(f.drive);
+    if (f.harness) chosenIds.push(f.harness);
+    const highList = (f.high || []).slice(0, (slots.high || []).length);
+    const midList = (f.mid || []).slice(0, (slots.mid || []).length);
+    const lowList = (f.low || []).slice(0, (slots.low || []).length);
+    for (const m of [...highList, ...midList, ...lowList]) {
+      if (m) chosenIds.push(m);
+    }
+
+    let cpuUsed = 0;
+    let pgUsed = 0;
+    let idleDraw = ship.idleDraw || 8;
+    let activeToolDraw = 0;
+    let solarOutputBase = 0;
+    let batteryKwh = 0;
+    let deflectorBase = 0;
+    let deflectorRechargeTime = 240;
+    let miningYieldBase = 0;
+    let collectorBonus = 0;
+    let cargoBonusSum = 0;
+    let warpStability = 0;
+
+    const bonuses = {
+      dynamo: [],
+      throughput: [],
+      deflectorCap: [],
+      deflectorRecharge: [],
+      ablatorCap: [],
+      structCap: [],
+      maxVel: [],
+      turnRate: [],
+      miningYield: [],
+      dmgAll: [],
+      dmgIon: [],
+      cycIon: [],
+      dmgBal: [],
+      cycBal: [],
+      dmgAm: [],
+      cycAm: []
+    };
+    const resDeflector = { ion: [], ballistic: [], antimatter: [] };
+    const resAblator = { ion: [], ballistic: [], antimatter: [] };
+    const weaponList = [];
+
+    const driveMod = f.drive ? D.modules[f.drive] : null;
+    const harnessMod = f.harness ? D.modules[f.harness] : null;
+    const fitsHarnessSize = !harnessMod || !slots.harness || harnessMod.size === slots.harness;
+
+    for (const modId of chosenIds) {
+      const m = D.modules[modId];
+      if (!m) continue;
+      cpuUsed += m.cpu || 0;
+      pgUsed += m.powergrid || 0;
+      const a = m.attributes || {};
+      if (a.idle_draw) idleDraw += a.idle_draw;
+      if (a.solar_output) solarOutputBase += a.solar_output;
+      if (a.battery_capacity) batteryKwh += a.battery_capacity;
+      if (a.deflector_capacity) {
+        deflectorBase += a.deflector_capacity;
+        if (a.deflector_recharge_time) deflectorRechargeTime = a.deflector_recharge_time;
+      }
+      if (a.mining_yield) miningYieldBase += a.mining_yield;
+      if (a.mining_laser_draw) activeToolDraw += a.mining_laser_draw;
+      if (m.facility === 'ship_smelter') activeToolDraw += 60;
+      if (a.cargo_capacity_bonus) cargoBonusSum += a.cargo_capacity_bonus;
+      if (a.collector_range_bonus) collectorBonus += a.collector_range_bonus;
+      if (a.warp_stability) warpStability += a.warp_stability;
+      if (a.dynamo_output_bonus) bonuses.dynamo.push(a.dynamo_output_bonus);
+      if (a.harness_throughput_bonus) bonuses.throughput.push(a.harness_throughput_bonus);
+      if (a.deflector_capacity_bonus) bonuses.deflectorCap.push(a.deflector_capacity_bonus);
+      if (a.deflector_recharge_time_bonus) bonuses.deflectorRecharge.push(a.deflector_recharge_time_bonus);
+      if (a.ablator_capacity_bonus) bonuses.ablatorCap.push(a.ablator_capacity_bonus);
+      if (a.structure_capacity_bonus) bonuses.structCap.push(a.structure_capacity_bonus);
+      if (a.max_velocity_bonus) bonuses.maxVel.push(a.max_velocity_bonus);
+      if (a.turn_rate_bonus) bonuses.turnRate.push(a.turn_rate_bonus);
+      if (a.mining_yield_bonus) bonuses.miningYield.push(a.mining_yield_bonus);
+      if (a.weapon_damage_bonus) bonuses.dmgAll.push(a.weapon_damage_bonus);
+      if (a.weapon_damage_ion_bonus) bonuses.dmgIon.push(a.weapon_damage_ion_bonus);
+      if (a.weapon_cycle_ion_bonus) bonuses.cycIon.push(a.weapon_cycle_ion_bonus);
+      if (a.weapon_damage_ballistic_bonus) bonuses.dmgBal.push(a.weapon_damage_ballistic_bonus);
+      if (a.weapon_cycle_ballistic_bonus) bonuses.cycBal.push(a.weapon_cycle_ballistic_bonus);
+      if (a.weapon_damage_antimatter_bonus) bonuses.dmgAm.push(a.weapon_damage_antimatter_bonus);
+      if (a.weapon_cycle_antimatter_bonus) bonuses.cycAm.push(a.weapon_cycle_antimatter_bonus);
+
+      for (const dt of ['ion', 'ballistic', 'antimatter']) {
+        if (a['resist_deflector_' + dt]) resDeflector[dt].push(a['resist_deflector_' + dt]);
+        if (a['resist_ablator_' + dt]) resAblator[dt].push(a['resist_ablator_' + dt]);
+      }
+
+      if (m.active) {
+        activeToolDraw += m.active.draw_kw || 0;
+        const aa = m.active.attributes || {};
+        if (aa.max_velocity_bonus) bonuses.maxVel.push(aa.max_velocity_bonus);
+        for (const dt of ['ion', 'ballistic', 'antimatter']) {
+          if (aa['resist_deflector_' + dt]) resDeflector[dt].push(aa['resist_deflector_' + dt]);
+        }
+      }
+      if (m.weapon) {
+        activeToolDraw += m.weapon.power_draw || 0;
+        weaponList.push(m);
+      }
+    }
+
+    const solarFalloff = sys.solarFalloff || 0.45;
+    const solarGenKw = solarOutputBase / Math.pow(auDistance, solarFalloff);
+    const dynamoBase = (driveMod?.attributes?.dynamo_output || 0) * (ship.dynamoHullFactor || 1.0);
+    const dynamoGenKw = dynamoBase * (1 + stackPercentBonuses(bonuses.dynamo));
+    const totalGenMovingKw = solarGenKw + dynamoGenKw;
+
+    const harnessLoss = harnessMod?.attributes?.harness_loss != null ? harnessMod.attributes.harness_loss : 0.08;
+    const harnessThroughput = (harnessMod?.attributes?.harness_throughput || 175) * (1 + stackPercentBonuses(bonuses.throughput));
+    const rawDrawKw = idleDraw + activeToolDraw;
+    const peakDrawWithLossKw = rawDrawKw * (1 + harnessLoss);
+    const harnessOk = peakDrawWithLossKw <= harnessThroughput + 0.01;
+
+    const netPowerMovingKw = totalGenMovingKw - peakDrawWithLossKw;
+    const netPowerIdleKw = solarGenKw - peakDrawWithLossKw;
+    const batteryMovingMin = netPowerMovingKw >= 0 ? Infinity : (batteryKwh * 60) / Math.abs(netPowerMovingKw);
+    const batteryIdleMin = netPowerIdleKw >= 0 ? Infinity : (batteryKwh * 60) / Math.abs(netPowerIdleKw);
+
+    // Weapon DPS
+    let totalDps = 0;
+    const dpsByType = { ion: 0, ballistic: 0, antimatter: 0 };
+    const allDmgMult = 1 + stackPercentBonuses(bonuses.dmgAll);
+    for (const wMod of weaponList) {
+      const w = wMod.weapon;
+      const dt = w.damage_type || 'ion';
+      let typeDmg = 1.0;
+      let typeCyc = 1.0;
+      if (dt === 'ion') {
+        typeDmg += stackPercentBonuses(bonuses.dmgIon);
+        typeCyc += stackPercentBonuses(bonuses.cycIon);
+      } else if (dt === 'ballistic') {
+        typeDmg += stackPercentBonuses(bonuses.dmgBal);
+        typeCyc += stackPercentBonuses(bonuses.cycBal);
+      } else if (dt === 'antimatter') {
+        typeDmg += stackPercentBonuses(bonuses.dmgAm);
+        typeCyc += stackPercentBonuses(bonuses.cycAm);
+      }
+      const dps = (w.damage * allDmgMult * typeDmg) / Math.max(0.2, w.cycle * typeCyc);
+      totalDps += dps;
+      dpsByType[dt] = (dpsByType[dt] || 0) + dps;
+    }
+
+    const deflectorCapacity = Math.round(
+      deflectorBase * (ship.deflectorHullFactor || 0.3) * (1 + stackPercentBonuses(bonuses.deflectorCap))
+    );
+    const ablatorCapacity = Math.round((ship.ablatorCapacity || 0) * (1 + stackPercentBonuses(bonuses.ablatorCap)));
+    const structureCapacity = Math.round((ship.structureCapacity || 0) * (1 + stackPercentBonuses(bonuses.structCap)));
+    const totalHp = deflectorCapacity + ablatorCapacity + structureCapacity;
+
+    const cargoCapacity = Math.round((ship.cargoCapacity || 0) * (1 + cargoBonusSum));
+    const maxVelocity = Math.round(((driveMod?.attributes?.max_velocity || 110) + (ship.maxVelocityOffset || 0)) * (1 + stackPercentBonuses(bonuses.maxVel)));
+    const miningYieldM3PerMin = Number((miningYieldBase * 2 * (1 + (ship.miningYieldBonus || 0) + stackPercentBonuses(bonuses.miningYield))).toFixed(1));
+
+    // Resistances (capped at 75%)
+    const resistances = { deflector: {}, ablator: {} };
+    for (const dt of ['ion', 'ballistic', 'antimatter']) {
+      resistances.deflector[dt] = Math.min(0.75, stackPercentBonuses(resDeflector[dt]));
+      resistances.ablator[dt] = Math.min(0.75, stackPercentBonuses(resAblator[dt]));
+    }
+
+    // Buy vs Craft cost for full fitting (including hull price)
+    const defaultCounts = {};
+    for (const dId of ship.defaultFitting || []) {
+      defaultCounts[dId] = (defaultCounts[dId] || 0) + 1;
+    }
+    const extraCounts = {};
+    for (const mId of chosenIds) {
+      if (defaultCounts[mId] > 0) {
+        defaultCounts[mId] -= 1;
+      } else {
+        extraCounts[mId] = (extraCounts[mId] || 0) + 1;
+      }
+    }
+
+    let modulesBuyCost = 0;
+    const craftTargets = [];
+    for (const [mId, q] of Object.entries(extraCounts)) {
+      modulesBuyCost += simulateMarketBuy(mId, q, systemId, stockRatio, null, D).totalCredits;
+      craftTargets.push({ itemId: mId, qty: q });
+    }
+    let modulesCraftCost = 0;
+    let craftTree = null;
+    if (craftTargets.length > 0) {
+      craftTree = calculateCraftingTree(craftTargets, { systemId, stockRatio, smeltFacility: 'refinery', cargoCapacity }, D);
+      modulesCraftCost = craftTree.totalRawBuyCost + craftTree.totalCreditFees + craftTree.totalRefineryFees;
+    }
+
+    return {
+      shipId: ship.id,
+      shipName: ship.name,
+      hullPrice: ship.price || 0,
+      cpuUsed,
+      cpuMax: ship.cpu || 0,
+      pgUsed,
+      pgMax: ship.powergrid || 0,
+      fitsCpu: cpuUsed <= (ship.cpu || 0),
+      fitsPg: pgUsed <= (ship.powergrid || 0),
+      fitsHarnessSize,
+      harnessThroughput: Math.round(harnessThroughput),
+      harnessLossPct: Math.round(harnessLoss * 100),
+      idleDrawKw: Number(idleDraw.toFixed(1)),
+      activeToolDrawKw: Number(activeToolDraw.toFixed(1)),
+      idleDrawWithLossKw: Number((idleDraw * (1 + harnessLoss)).toFixed(1)),
+      peakDrawWithLossKw: Number(peakDrawWithLossKw.toFixed(1)),
+      harnessOk,
+      solarGenKw: Number(solarGenKw.toFixed(1)),
+      dynamoGenKw: Number(dynamoGenKw.toFixed(1)),
+      totalGenMovingKw: Number(totalGenMovingKw.toFixed(1)),
+      netPowerMovingKw: Number(netPowerMovingKw.toFixed(1)),
+      netPowerIdleKw: Number(netPowerIdleKw.toFixed(1)),
+      powerStableMoving: netPowerMovingKw >= 0,
+      powerStableSolarOnly: netPowerIdleKw >= 0,
+      batteryKwh,
+      batteryMovingMin: batteryMovingMin === Infinity ? Infinity : Number(batteryMovingMin.toFixed(1)),
+      batteryIdleMin: batteryIdleMin === Infinity ? Infinity : Number(batteryIdleMin.toFixed(1)),
+      totalDps: Number(totalDps.toFixed(1)),
+      dpsByType,
+      deflectorCapacity,
+      deflectorRechargeTime: Math.round(deflectorRechargeTime * (1 + stackPercentBonuses(bonuses.deflectorRecharge))),
+      ablatorCapacity,
+      structureCapacity,
+      totalHp,
+      resistances,
+      cargoCapacity,
+      fuelCapacity: ship.fuelCapacity || 0,
+      sensorRangeKm: Math.round((ship.sensorRange || 0) / 1000),
+      turnRate: Number(((ship.turnRate || 0) * (1 + stackPercentBonuses(bonuses.turnRate))).toFixed(1)),
+      maxVelocity,
+      collectorRange: Math.round(350 * (1 + collectorBonus)),
+      miningYieldM3PerMin,
+      warpStability,
+      canJump: Boolean(driveMod && driveMod.jump),
+      modulesBuyCost: Math.round(modulesBuyCost),
+      modulesCraftCost: Math.round(modulesCraftCost),
+      craftSavings: Math.round(modulesBuyCost - modulesCraftCost),
+      extraCounts,
+      craftTree
+    };
+  }
+
+  // ---------- 2. Recursive Backward Crafting Tree ("Was brauche ich für X?") ----------
+
+  const PREFERRED_RECIPE_BY_OUTPUT = {
+    mat_water: 'melt_comet_ice',
+    mat_iron: 'smelt_iron_nickel',
+    mat_nickel: 'smelt_iron_nickel',
+    mat_silicon: 'smelt_silicate',
+    mat_oxygen: 'smelt_silicate',
+    mat_aluminium: 'smelt_silicate',
+    mat_slag: 'smelt_silicate',
+    mat_carbon: 'smelt_carbon',
+    mat_sulfur: 'smelt_carbon',
+    mat_helium3: 'extract_helium3',
+    mat_deuterium: 'make_deuterium',
+    fuel_co_o2: 'make_fuel',
+    ammo_rail_slug_1: 'make_rail_slugs_1',
+    mod_ion_cannon_1: 'build_ion_cannon_1',
+    part_emitters: 'make_emitters',
+    part_coils: 'make_coils',
+    part_girders: 'make_girders'
+  };
+
+  function findBestRecipeForOutput(outId, options, data) {
+    const D = getData(data);
+    if (outId === 'part_conductors') {
+      return D.recipes.find((r) => r.id === (options.useAluConductors ? 'make_conductors_aluminium' : 'make_conductors'));
+    }
+    if (outId === 'part_structure_plates') {
+      return D.recipes.find((r) => r.id === (options.useHempPlates ? 'make_structure_plates_hemp' : 'make_structure_plates'));
+    }
+    const prefId = PREFERRED_RECIPE_BY_OUTPUT[outId];
+    if (prefId) {
+      return D.recipes.find((r) => r.id === prefId) || null;
+    }
+    // Never auto-break loot/salvage as crafting source
+    return D.recipes.find((r) => {
+      if (r.id === 'melt_alien_metal' || r.id === 'sort_alien_shards' || r.id.startsWith('dismantle_') || r.id === 'open_seed_vault') return false;
+      return r.outputs && r.outputs[outId] > 0;
+    }) || null;
+  }
+
+  function calculateCraftingTree(targets, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const systemId = opts.systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const smeltFacility = opts.smeltFacility || 'refinery';
+    const cargoCapacity = Math.max(10, Number(opts.cargoCapacity || 160));
+
+    let targetList = [];
+    if (typeof targets === 'string') {
+      targetList = [{ itemId: targets, qty: Math.max(1, Number(opts.qty || 1)) }];
+    } else if (Array.isArray(targets)) {
+      targetList = targets.filter((t) => t && t.itemId && t.qty > 0);
+    } else if (targets && typeof targets === 'object') {
+      targetList = Object.entries(targets)
+        .filter(([, q]) => q > 0)
+        .map(([itemId, qty]) => ({ itemId, qty }));
+    }
+
+    const surplus = {};
+    const rawItems = {};
+    const stepMap = {}; // recipeId|facId -> batches
+    let totalCreditFees = 0;
+    let totalRefineryFees = 0;
+
+    function expand(itemId, needQty, visited) {
+      if (needQty <= 0 || itemId === 'credits') return;
+      let remaining = needQty;
+      const availSurplus = surplus[itemId] || 0;
+      if (availSurplus > 0) {
+        const used = Math.min(availSurplus, remaining);
+        surplus[itemId] -= used;
+        if (surplus[itemId] <= 0) delete surplus[itemId];
+        remaining -= used;
+      }
+      if (remaining <= 0) return;
+
+      const recipe = findBestRecipeForOutput(itemId, opts, D);
+      if (!recipe || visited.has(itemId)) {
+        rawItems[itemId] = (rawItems[itemId] || 0) + remaining;
+        return;
+      }
+
+      // Pick facility
+      let facId = recipe.facilities[0] || 'factory';
+      if (recipe.facilities.includes(smeltFacility)) {
+        facId = smeltFacility;
+      } else if (recipe.facilities.includes('refinery')) {
+        facId = 'refinery';
+      } else if (recipe.facilities.includes('factory')) {
+        facId = 'factory';
+      }
+
+      const fac = D.facilities[facId] || D.facilities.factory;
+      const { outputs, refineryFee, creditFee } = getRecipeOutputs(recipe, 1, facId, D);
+      const outPerBatch = outputs[itemId] || 0;
+      if (outPerBatch <= 0) {
+        rawItems[itemId] = (rawItems[itemId] || 0) + remaining;
+        return;
+      }
+
+      const batches = Math.ceil(remaining / outPerBatch);
+      const key = recipe.id + '|' + facId;
+      if (!stepMap[key]) {
+        stepMap[key] = { recipe, facId, facName: fac.name, batches: 0, durationPerBatch: Math.round(recipe.duration * (fac.durationFactor || 1)) };
+      }
+      stepMap[key].batches += batches;
+      totalCreditFees += creditFee * batches;
+      totalRefineryFees += refineryFee * batches;
+
+      // Put surplus from main & side outputs into surplus pool
+      for (const [oId, oPerBatch] of Object.entries(outputs)) {
+        const produced = oPerBatch * batches;
+        if (oId === itemId) {
+          const extra = produced - remaining;
+          if (extra > 0) surplus[oId] = (surplus[oId] || 0) + extra;
+        } else {
+          surplus[oId] = (surplus[oId] || 0) + produced;
+        }
+      }
+
+      const nextVisited = new Set(visited);
+      nextVisited.add(itemId);
+
+      for (const [inId, inQty] of Object.entries(recipe.inputs || {})) {
+        if (inId === 'credits') continue;
+        expand(inId, inQty * batches, nextVisited);
+      }
+    }
+
+    for (const t of targetList) {
+      expand(t.itemId, Math.max(1, Math.floor(t.qty)), new Set());
+    }
+
+    const rawOres = [];
+    const otherRaw = [];
+    let totalRawBuyCost = 0;
+    let totalRawVolume = 0;
+
+    const findRawSourceSystems = (itemId) => {
+      const found = [];
+      for (const s of Object.values(D.systems || {})) {
+        if (itemId.startsWith('scrap_')) {
+          if ((s.scrapFieldsCount || 0) > 0) found.push(s.name);
+        } else if (Array.isArray(s.oreSites) && s.oreSites.some((o) => o.oreId === itemId)) {
+          found.push(s.name);
+        }
+      }
+      return found;
+    };
+
+    for (const [id, qty] of Object.entries(rawItems)) {
+      const it = D.items[id] || { id, name: id, volume: 0, basePrice: 0, category: 'product' };
+      const vol = Number((qty * (it.volume || 0)).toFixed(2));
+      const buyCost = Math.round(simulateMarketBuy(id, qty, systemId, stockRatio, null, D).totalCredits);
+      const sellVal = Math.round(simulateMarketSell(id, qty, systemId, stockRatio, null, D).totalCredits);
+      totalRawBuyCost += buyCost;
+      totalRawVolume += vol;
+
+      const sourceSystems = findRawSourceSystems(id);
+      const entry = {
+        id,
+        name: it.name,
+        qty,
+        volume: vol,
+        buyCost,
+        sellVal,
+        trips: vol > 0 ? Math.ceil(vol / cargoCapacity) : 0,
+        sourceSystems,
+        note: id === 'alien_crystal'
+          ? `entspricht ca. ${qty * 20} Alien-Kristallsplittern (sortiert)`
+          : (id.startsWith('blueprint_') ? 'Drop vom Flaggschiff / Kampfgebiet' : null)
+      };
+
+      if (it.category === 'ore' || id.startsWith('ore_') || id.startsWith('scrap_')) {
+        rawOres.push(entry);
+      } else {
+        otherRaw.push(entry);
+      }
+    }
+
+    rawOres.sort((a, b) => b.volume - a.volume);
+    otherRaw.sort((a, b) => b.buyCost - a.buyCost);
+
+    const surplusList = Object.entries(surplus)
+      .filter(([, q]) => q > 0)
+      .map(([id, qty]) => ({
+        id,
+        name: D.items[id]?.name || id,
+        qty,
+        sellVal: Math.round(simulateMarketSell(id, qty, systemId, stockRatio, null, D).totalCredits)
+      }))
+      .sort((a, b) => b.sellVal - a.sellVal);
+
+    const stepsByFacility = { refinery: [], ship_smelter: [], factory: [], lab: [], shipyard: [] };
+    for (const s of Object.values(stepMap)) {
+      const outputs = getRecipeOutputs(s.recipe, s.batches, s.facId, D).outputs;
+      const item = {
+        recipeId: s.recipe.id,
+        name: s.recipe.name,
+        facilityId: s.facId,
+        facilityName: s.facName,
+        batches: s.batches,
+        durationPerBatch: s.durationPerBatch,
+        outputs
+      };
+      if (!stepsByFacility[s.facId]) stepsByFacility[s.facId] = [];
+      stepsByFacility[s.facId].push(item);
+    }
+
+    let singleDurationSec = 0;
+    let parallelDurationSec = 0;
+    for (const [facId, list] of Object.entries(stepsByFacility)) {
+      if (list.length === 0) continue;
+      for (const s of list) {
+        singleDurationSec += s.batches * s.durationPerBatch;
+      }
+      const lines = D.facilities[facId]?.lines || 1;
+      parallelDurationSec += scheduleParallelLines(list, lines);
+    }
+
+    let directBuyTotal = 0;
+    for (const t of targetList) {
+      directBuyTotal += simulateMarketBuy(t.itemId, t.qty, systemId, stockRatio, null, D).totalCredits;
+    }
+
+    return {
+      targets: targetList.map((t) => ({ id: t.itemId, name: D.items[t.itemId]?.name || t.itemId, qty: t.qty })),
+      rawOres,
+      otherRaw,
+      surplusList,
+      stepsByFacility,
+      totalCreditFees: Math.round(totalCreditFees),
+      totalRefineryFees: Math.round(totalRefineryFees),
+      totalRawBuyCost: Math.round(totalRawBuyCost),
+      totalRawVolume: Number(totalRawVolume.toFixed(1)),
+      totalTrips: totalRawVolume > 0 ? Math.ceil(totalRawVolume / cargoCapacity) : 0,
+      directBuyTotal: Math.round(directBuyTotal),
+      totalCraftCost: Math.round(totalRawBuyCost + totalCreditFees + totalRefineryFees),
+      singleDurationSec,
+      parallelDurationSec
+    };
+  }
+
+  // ---------- 3. Agrarkolonie Simulator ----------
+
+  function simulateColony(counts, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const systemId = opts.systemId === 'system_3' ? 'system_3' : 'system_1';
+    const boostActive = Boolean(opts.boostActive);
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const c = counts || {};
+    const cfg = D.colonyConfig || { cloneLifeHours: 3, clonesPerPodHour: 3.9, proteinPerClone: 1, maxBuildings: 35 };
+
+    const admin = Math.max(0, Number(c.admin || 0));
+    const bluedome = Math.max(0, Number(c.bluedome || 0));
+    const clonecenter = Math.max(0, Number(c.clonecenter || 0));
+    const clonepod = Math.max(0, Number(c.clonepod || 0));
+    const ghHemp = Math.max(0, Number(c.greenhouse_hemp || 0));
+    const ghWheat = Math.max(0, Number(c.greenhouse_wheat || 0));
+    const ghHerb = Math.max(0, Number(c.greenhouse_herb || 0));
+    const insects = Math.max(0, Number(c.insects || 0));
+    const pump = Math.max(0, Number(c.pump || 0));
+    const mixer = Math.max(0, Number(c.mixer || 0));
+    const mixerSlag = Math.max(0, Number(c.mixer_slag || 0));
+    const mill = Math.max(0, Number(c.mill || 0));
+    const excavator = Math.max(0, Number(c.excavator || 0));
+    const research = Math.max(0, Number(c.research || 0));
+    const solar = Math.max(0, Number(c.solar || 0));
+    const hub = Math.max(0, Number(c.hub || 0));
+    const corridor = Math.max(0, Number(c.corridor || 0));
+
+    const totalBuildings = admin + bluedome + clonecenter + clonepod + ghHemp + ghWheat + ghHerb + insects + pump + mixer + mixerSlag + mill + excavator + research + solar + hub + corridor;
+    const powerGenKw = solar * 135;
+    const powerUseKw =
+      admin * 8 +
+      bluedome * 2 +
+      clonecenter * 10 +
+      clonepod * 6 +
+      (ghHemp + ghWheat + ghHerb) * 25 +
+      insects * 12 +
+      pump * 15 +
+      (mixer + mixerSlag) * 18 +
+      mill * 10 +
+      excavator * 20 +
+      research * 20;
+    const powerNetKw = powerGenKw - powerUseKw;
+
+    const activeWorkSlots =
+      (ghHemp + ghWheat + ghHerb) * 12 +
+      insects * 6 +
+      pump * 8 +
+      (mixer + mixerSlag) * 4 +
+      mill * 3 +
+      excavator * 2 +
+      research * 8;
+
+    const boostMult = boostActive ? (cfg.boost?.factor || 1.1) : 1.0;
+    const clonesNeededPerHr = activeWorkSlots / (cfg.cloneLifeHours || 3);
+    const clonesProducedPerHr = clonecenter > 0 ? clonepod * (cfg.clonesPerPodHour || 3.9) * boostMult : 0;
+    const cloneRatio = clonesNeededPerHr > 0 ? Math.min(1.0, clonesProducedPerHr / clonesNeededPerHr) : 1.0;
+    const powerFactor = powerNetKw >= 0 ? 1.0 : Math.max(0, powerGenKw / Math.max(1, powerUseKw));
+    const effFactor = boostMult * cloneRatio * powerFactor;
+
+    const bal = {
+      bio_raw_soil: 0,
+      mat_water: 0,
+      bio_fertilizer: 0,
+      bio_humus: 0,
+      bio_plant_waste: 0,
+      bio_protein: -clonesProducedPerHr * (cfg.proteinPerClone || 1),
+      bio_hemp: 0,
+      bio_wheat: 0,
+      bio_wheat_grist: 0,
+      bio_herb: 0,
+      mat_slag: 0
+    };
+
+    // Rates per building hour (slots * per-clone-hour rates from agrarkolonie.yaml)
+    bal.bio_raw_soil += excavator * 2 * 33.6 * effFactor;
+    bal.mat_water += pump * 8 * 1.515 * effFactor;
+
+    bal.bio_raw_soil -= mixer * 4 * 16.8 * effFactor;
+    bal.bio_fertilizer -= mixer * 4 * 4.2 * effFactor;
+    bal.bio_humus += mixer * 4 * 16.8 * effFactor;
+
+    bal.bio_raw_soil -= mixerSlag * 4 * 16.8 * effFactor;
+    bal.mat_slag -= mixerSlag * 4 * 16.8 * effFactor;
+    bal.bio_humus += mixerSlag * 4 * 16.8 * effFactor;
+
+    // Greenhouses
+    bal.bio_humus -= ghHemp * 12 * 1.2 * effFactor;
+    bal.mat_water -= ghHemp * 12 * 0.433 * effFactor;
+    bal.bio_hemp += ghHemp * 12 * 1.2 * effFactor;
+    bal.bio_plant_waste += ghHemp * 12 * 1.2 * effFactor;
+
+    bal.bio_humus -= ghWheat * 12 * 1.0 * effFactor;
+    bal.mat_water -= ghWheat * 12 * 0.361 * effFactor;
+    bal.bio_wheat += ghWheat * 12 * 1.0 * effFactor;
+    bal.bio_plant_waste += ghWheat * 12 * 1.0 * effFactor;
+
+    bal.bio_humus -= ghHerb * 12 * 0.6 * effFactor;
+    bal.mat_water -= ghHerb * 12 * 0.216 * effFactor;
+    bal.bio_herb += ghHerb * 12 * 0.6 * effFactor;
+    bal.bio_plant_waste += ghHerb * 12 * 0.6 * effFactor;
+
+    // Insects & Mill
+    bal.bio_plant_waste -= insects * 6 * 5.6 * effFactor;
+    bal.bio_protein += insects * 6 * 4.333 * effFactor;
+    bal.bio_fertilizer += insects * 6 * 2.8 * effFactor;
+
+    bal.bio_wheat -= mill * 3 * 4.0 * effFactor;
+    bal.bio_wheat_grist += mill * 3 * 4.0 * effFactor;
+
+    const warnings = [];
+    if (totalBuildings > (cfg.maxBuildings || 35)) warnings.push(`Gebäudelimit überschritten (${totalBuildings} / ${cfg.maxBuildings || 35})!`);
+    if (admin === 0) warnings.push('Verwaltungszentrum fehlt');
+    if (bluedome === 0) warnings.push('Luftkuppel für Sauerstoffversorgung fehlt');
+    if (clonecenter === 0 || clonepod === 0) warnings.push('Klonzentrum / Klonkammer fehlt (0 Arbeitsklone)');
+    if (powerNetKw < 0) warnings.push(`Stromdefizit: ${powerNetKw} kW (mehr Solarfelder bauen)`);
+    if (cloneRatio < 0.99) warnings.push(`Klon-Engpass: ${clonesProducedPerHr.toFixed(1)} / ${clonesNeededPerHr.toFixed(1)} Klone/h (Anlage läuft bei ${Math.round(cloneRatio * 100)} %)`);
+    if (bal.bio_humus < -0.1) warnings.push(`Humus-Defizit (${bal.bio_humus.toFixed(1)}/h)`);
+    if (bal.mat_water < -0.1) warnings.push(`Wasser-Defizit (${bal.mat_water.toFixed(1)}/h)`);
+    if (bal.bio_protein < -0.1) warnings.push(`Protein-Defizit (${bal.bio_protein.toFixed(1)}/h)`);
+    if (bal.bio_plant_waste < -0.1) warnings.push(`Pflanzenreste-Defizit für Insektenfarm (${bal.bio_plant_waste.toFixed(1)}/h)`);
+
+    // Monetization comparison (hourly sell value of final crops / lab products)
+    const rawHemp = Math.max(0, bal.bio_hemp);
+    const rawGrist = Math.max(0, bal.bio_wheat_grist);
+    const rawWheat = Math.max(0, bal.bio_wheat);
+    const rawHerb = Math.max(0, bal.bio_herb);
+    const freeWater = Math.max(0, bal.mat_water);
+
+    const sellUnit = (id) => simulateMarketSell(id, 1, systemId, stockRatio, null, D).avgUnitPrice;
+    const buyUnit = (id) => simulateMarketBuy(id, 1, systemId, stockRatio, null, D).avgUnitPrice;
+
+    const rawHourly =
+      rawHemp * sellUnit('bio_hemp') +
+      rawGrist * sellUnit('bio_wheat_grist') +
+      rawWheat * sellUnit('bio_wheat') +
+      rawHerb * sellUnit('bio_herb') +
+      freeWater * sellUnit('mat_water');
+
+    // Lab monetization: Herbs -> Booster (7 herb + 7 water -> 1 booster), Grist -> Whisky (3 grist + 7 water -> 1 whisky), Hemp -> Plates (1 hemp + 2 slag -> 1 plate)
+    const boosterBatches = rawHerb / 7;
+    const boosterVal = boosterBatches * sellUnit('bio_stim_mining') - Math.max(0, boosterBatches * 7 - freeWater) * buyUnit('mat_water');
+    const medkitVal = boosterBatches * 3 * sellUnit('trade_medkit') - Math.max(0, boosterBatches * 7 - freeWater) * buyUnit('mat_water');
+    const whiskyBatches = rawGrist / 3;
+    const whiskyVal = whiskyBatches * sellUnit('trade_whisky') - Math.max(0, whiskyBatches * 7 - freeWater) * buyUnit('mat_water');
+    const hempPlateVal = rawHemp * (sellUnit('part_structure_plates') - 2 * buyUnit('mat_slag'));
+    const bioFuelBatches = rawGrist;
+    const bioFuelVal = bioFuelBatches * 8 * sellUnit('fuel_co_o2') * 0.9; // refinery efficiency
+
+    const refinedHourly = Math.max(rawHemp * sellUnit('bio_hemp'), hempPlateVal)
+      + Math.max(rawGrist * sellUnit('bio_wheat_grist'), whiskyVal, bioFuelVal)
+      + Math.max(rawHerb * sellUnit('bio_herb'), boosterVal, medkitVal)
+      + rawWheat * sellUnit('bio_wheat');
+
+    const monetization = [
+      { id: 'booster', label: 'Heilkraut → Piloten-Booster (Labor)', crPerHour: Math.round(boosterVal) },
+      { id: 'medkit', label: 'Heilkraut → Medizinkisten (Labor)', crPerHour: Math.round(medkitVal) },
+      { id: 'whisky', label: 'Weizenschrot → Erd-Whisky (Labor)', crPerHour: Math.round(whiskyVal) },
+      { id: 'biofuel', label: 'Weizenschrot → Bio-Treibstoff (Raffinerie)', crPerHour: Math.round(bioFuelVal) },
+      { id: 'hemp_plates', label: 'Hanf → Strukturplatten (Fabrik + Schlacke)', crPerHour: Math.round(hempPlateVal) }
+    ];
+
+    return {
+      totalBuildings,
+      maxBuildings: cfg.maxBuildings || 35,
+      powerGenKw,
+      powerUseKw,
+      powerNetKw,
+      clonesNeededPerHr: Number(clonesNeededPerHr.toFixed(1)),
+      clonesProducedPerHr: Number(clonesProducedPerHr.toFixed(1)),
+      effectivePct: Math.round(effFactor * 100),
+      balances: Object.fromEntries(Object.entries(bal).map(([k, v]) => [k, Number(v.toFixed(2))])),
+      warnings,
+      rawHourly: Math.round(rawHourly),
+      refinedHourly: Math.round(refinedHourly),
+      monetization
+    };
+  }
+
+  // ---------- 4. PvE Combat Site Evaluator ----------
+
+  function evaluateCombatSite(siteId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const site = (D.combatSites || []).find((s) => s.id === siteId) || (D.combatSites || [])[0];
+    if (!site) return null;
+    const waveSet = D.waveSets[site.waveSet];
+    if (!waveSet) return null;
+
+    const systemId = site.systemId;
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+
+    let totalBounty = 0;
+    let totalShards = 0;
+    let totalDeflector = 0;
+    let totalAblator = 0;
+    let totalStructure = 0;
+    let maxWaveDps = 0;
+    const maxWaveDpsByType = { ion: 0, ballistic: 0, antimatter: 0 };
+    const blueprintDrops = {};
+    let expectedHullLoot = 0;
+
+    const waves = (waveSet.waves || []).map((w, idx) => {
+      let wDps = 0;
+      const wDpsByType = { ion: 0, ballistic: 0, antimatter: 0 };
+      let wBounty = 0;
+      let wDef = 0;
+      let wAbl = 0;
+      let wStr = 0;
+      const enemies = [];
+
+      for (const e of w.enemies || []) {
+        const hull = D.enemyHulls[e.hull];
+        if (!hull) continue;
+        const cnt = e.count || 1;
+        enemies.push({ id: hull.id, name: hull.name, count: cnt });
+        wDps += hull.totalDps * cnt;
+        for (const [dt, val] of Object.entries(hull.dpsByType || {})) {
+          wDpsByType[dt] = (wDpsByType[dt] || 0) + val * cnt;
+        }
+        wBounty += hull.bounty * cnt * (site.bountyFactor || 1.0) * (site.rewardFactor || 1.0);
+        wDef += hull.deflector * cnt;
+        wAbl += hull.ablator * cnt;
+        wStr += hull.structure * cnt;
+
+        totalShards += hull.lootAlienShards * (hull.wreckFieldChance || 0) * cnt;
+        // Hull drop chances
+        for (const [lootItem, chance] of Object.entries(hull.lootChances || {})) {
+          const item = D.items[lootItem];
+          const val = item ? simulateMarketSell(lootItem, 1, systemId, stockRatio, null, D).avgUnitPrice : 0;
+          expectedHullLoot += val * chance * cnt * (site.rewardFactor || 1.0);
+          if (lootItem.startsWith('blueprint_')) {
+            const prevFail = 1 - (blueprintDrops[lootItem] || 0);
+            const curFail = Math.pow(Math.max(0, 1 - chance), cnt);
+            blueprintDrops[lootItem] = 1 - prevFail * curFail;
+          }
+        }
+      }
+
+      totalBounty += wBounty;
+      totalDeflector += wDef;
+      totalAblator += wAbl;
+      totalStructure += wStr;
+      if (wDps > maxWaveDps) {
+        maxWaveDps = wDps;
+        maxWaveDpsByType.ion = Number((wDpsByType.ion || 0).toFixed(1));
+        maxWaveDpsByType.ballistic = Number((wDpsByType.ballistic || 0).toFixed(1));
+        maxWaveDpsByType.antimatter = Number((wDpsByType.antimatter || 0).toFixed(1));
+      }
+
+      return {
+        waveNumber: idx + 1,
+        enemies,
+        waveDps: Number(wDps.toFixed(1)),
+        waveDpsByType: wDpsByType,
+        waveHp: wDef + wAbl + wStr,
+        waveBounty: Math.round(wBounty)
+      };
+    });
+
+    // Shard sorting expected value
+    const shardBatches = (totalShards * (site.rewardFactor || 1.0)) / 20;
+    const expectedShardVal = shardBatches * (
+      3 * simulateMarketSell('alien_metal', 1, systemId, stockRatio, null, D).avgUnitPrice +
+      1 * simulateMarketSell('alien_crystal', 1, systemId, stockRatio, null, D).avgUnitPrice
+    );
+
+    // Round loot value
+    let expectedRoundLootVal = 0;
+    const roundLoot = (site.roundLoot || []).map((rl) => {
+      const name = D.items[rl.item]?.name || rl.item;
+      const val = simulateMarketSell(rl.item, 1, systemId, stockRatio, null, D).avgUnitPrice;
+      expectedRoundLootVal += val * rl.chance;
+      return { item: rl.item, name, chancePct: Number((rl.chance * 100).toFixed(1)), unitVal: Math.round(val) };
+    });
+
+    // Recommended ship tier
+    let recommendation = 'Weasel (Kampf-Fit)';
+    if (site.waveSet === 'waves_alien_light') recommendation = 'Matsushima (2 Waffen, leicht) oder Weasel';
+    else if (site.waveSet === 'waves_alien') recommendation = 'Weasel (reines Kampf-Fit)';
+    else if (site.waveSet === 'waves_alien_escort') recommendation = 'Moskva (Mittel-Fit)';
+    else if (site.waveSet === 'waves_alien_strong') recommendation = 'Moskva (Voll-Fit + Pilot-Kiting)';
+    else if (site.waveSet === 'waves_alien_group') recommendation = 'Gruppe (mind. 2× Moskva, Endboss Dreadnought!)';
+
+    return {
+      site,
+      waveSetName: waveSet.name,
+      waves,
+      totalBounty: Math.round(totalBounty),
+      expectedLootValue: Math.round(expectedHullLoot + expectedShardVal + expectedRoundLootVal),
+      totalRoundValue: Math.round(totalBounty + expectedHullLoot + expectedShardVal + expectedRoundLootVal),
+      totalDeflector,
+      totalAblator,
+      totalStructure,
+      totalHp: totalDeflector + totalAblator + totalStructure,
+      maxWaveDps: Number(maxWaveDps.toFixed(1)),
+      maxWaveDpsByType,
+      blueprintDrops: Object.entries(blueprintDrops).map(([id, p]) => ({
+        id,
+        name: D.items[id]?.name || id,
+        chancePct: Number((p * 100).toFixed(1))
+      })),
+      roundLoot,
+      recommendation
+    };
+  }
+
+  // ---------- 5. Warp, Jump, Module Comparison & Price Range ----------
+
+  function calculateWarpAndJump(options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const ship = D.ships.find((s) => s.id === (opts.shipId || 'hull_starter_utility')) || D.ships[0];
+    const systemId = opts.systemId || 'system_1';
+    const sys = D.systems[systemId] || D.systems.system_1;
+    const roundTrip = opts.roundTrip !== false;
+    const legs = roundTrip ? 2 : 1;
+    const dist = Math.max(0.1, Number(opts.distAu || 2.5));
+    const jumpCount = Math.max(0, Math.floor(Number(opts.jumps || 0)));
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+
+    const fuelCapacity = ship.fuelCapacity || 100;
+    const repairPerPct = sys.warpRepairPerPercent || 130;
+    const fuelUnitPrice = simulateMarketBuy('fuel_co_o2', 1, systemId, stockRatio, null, D).avgUnitPrice;
+    const costPerJump = getCostPerJump(D);
+
+    const driveIds = ['mod_drive_1', 'mod_drive_2', 'mod_jump_drive_1'];
+    const drives = driveIds.map((dId) => {
+      const m = D.modules[dId];
+      if (!m) return null;
+      const a = m.attributes || {};
+      const fitsShip = (ship.cpu || 0) >= (m.cpu || 0) && (ship.powergrid || 0) >= (m.powergrid || 0);
+      const warpFuelBase = a.warp_fuel_base != null ? a.warp_fuel_base : 1.5;
+      const warpFuelPerAu = a.warp_fuel_per_au != null ? a.warp_fuel_per_au : 3.0;
+      const warpWearBase = a.warp_wear_base != null ? a.warp_wear_base : 2.0;
+      const warpWearPerAu = a.warp_wear_per_au != null ? a.warp_wear_per_au : 1.5;
+
+      const warpFuel = Number(((warpFuelBase + warpFuelPerAu * dist) * legs).toFixed(1));
+      const fitsInTank = warpFuel <= fuelCapacity;
+      const maxOneWayAuPerTank = Number(((fuelCapacity - warpFuelBase) / Math.max(0.1, warpFuelPerAu)).toFixed(1));
+      const warpTimeOneWaySec = Math.round((a.warp_calculation_time || 6) + dist / Math.max(0.5, a.warp_speed || 2));
+      const warpWearPct = Number(((warpWearBase + warpWearPerAu * dist) * legs).toFixed(1));
+      const repairCostCr = Math.round(warpWearPct * repairPerPct);
+      const fuelBuyCostCr = Math.round(warpFuel * fuelUnitPrice);
+
+      const jumpWearPct = m.jump ? jumpCount * (a.jump_wear || 20) : 0;
+      const jumpTanksNeeded = m.jump ? jumpCount : 0;
+      const jumpCostCr = m.jump && jumpCount > 0 ? jumpCount * costPerJump : 0;
+      const totalTripCostCr = repairCostCr + fuelBuyCostCr + jumpCostCr;
+
+      return {
+        id: m.id,
+        name: m.name,
+        short: m.short,
+        cpu: m.cpu || 0,
+        powergrid: m.powergrid || 0,
+        isJumpDrive: Boolean(m.jump),
+        fitsShip,
+        fitNote: !fitsShip ? `Benötigt ${m.cpu} CPU / ${m.powergrid} PG (${ship.name}: ${ship.cpu}/${ship.powergrid})` : null,
+        warpSpeedAu: a.warp_speed || 2,
+        warpCalcSec: a.warp_calculation_time || 6,
+        warpTimeOneWaySec,
+        warpFuel,
+        fitsInTank,
+        maxOneWayAuPerTank,
+        warpWearPct,
+        repairCostCr,
+        fuelBuyCostCr,
+        jumpWearPct,
+        jumpTanksNeeded,
+        jumpCostCr,
+        totalTripCostCr,
+        dynamoEffectiveKw: Math.round((a.dynamo_output || 0) * (ship.dynamoHullFactor || 1)),
+        maxVelocity: Math.round((a.max_velocity || 110) + (ship.maxVelocityOffset || 0))
+      };
+    }).filter(Boolean);
+
+    return {
+      shipId: ship.id,
+      shipName: ship.name,
+      fuelCapacity,
+      systemId: sys.id,
+      systemName: sys.name,
+      repairPerPct,
+      distAu: dist,
+      roundTrip,
+      jumps: jumpCount,
+      drives
+    };
+  }
+
+  const MOD_PCT_LABELS = [
+    ['cargo_capacity_bonus', 'Fracht'],
+    ['max_velocity_bonus', 'Tempo'],
+    ['acceleration_bonus', 'Beschl.'],
+    ['turn_rate_bonus', 'Wendigkeit'],
+    ['dynamo_output_bonus', 'Dynamo'],
+    ['harness_throughput_bonus', 'Durchsatz'],
+    ['deflector_capacity_bonus', 'Schild'],
+    ['deflector_recharge_time_bonus', 'Schild-Ladezeit'],
+    ['ablator_capacity_bonus', 'Panzerung'],
+    ['structure_capacity_bonus', 'Rumpf'],
+    ['collector_range_bonus', 'Sammler-Reichw.'],
+    ['mining_yield_bonus', 'Abbau-Ertrag'],
+    ['weapon_damage_bonus', 'Waffenschaden'],
+    ['weapon_damage_ion_bonus', 'Ion-Schaden'],
+    ['weapon_cycle_ion_bonus', 'Ion-Zyklus'],
+    ['weapon_damage_ballistic_bonus', 'Ball.-Schaden'],
+    ['weapon_cycle_ballistic_bonus', 'Ball.-Zyklus'],
+    ['weapon_damage_antimatter_bonus', 'AM-Schaden'],
+    ['weapon_cycle_antimatter_bonus', 'AM-Zyklus'],
+    ['weapon_tracking_bonus', 'Tracking'],
+    ['weapon_range_bonus', 'Waffen-Reichw.'],
+    ['lock_time_bonus', 'Aufschaltzeit'],
+    ['lock_range_bonus', 'Aufschalt-Reichw.'],
+    ['signature_radius_bonus', 'Signatur'],
+    ['resist_deflector_ion', 'Schild-Ion-Res.'],
+    ['resist_deflector_ballistic', 'Schild-Ball-Res.'],
+    ['resist_deflector_antimatter', 'Schild-AM-Res.']
+  ];
+
+  const DMG_LABELS = { ion: 'Ion', ballistic: 'Ballistik', antimatter: 'Antimaterie' };
+  const SLOT_ORDER = { high: 1, mid: 2, low: 3, drive: 4, harness: 5 };
+
+  function summarizeModule(m) {
+    const a = m.attributes || {};
+    const parts = [];
+
+    if (m.weapon) {
+      const w = m.weapon;
+      const dps = Number((w.damage / Math.max(0.2, w.cycle)).toFixed(1));
+      parts.push(`${dps} DPS (${DMG_LABELS[w.damage_type] || w.damage_type})`);
+      parts.push(`${Math.round((w.max_range || 0) / 1000)} km`);
+      if (w.ammo) parts.push('braucht Munition');
+    } else if (m.slot === 'drive') {
+      parts.push(`${a.max_velocity || 110} m/s`);
+      parts.push(`Warp ${a.warp_speed || 2} AU/s`);
+      parts.push(`Dynamo ${a.dynamo_output || 0} kW`);
+      if (m.jump) parts.push(`Sprungfähig (${a.jump_wear || 20} %/Sprung)`);
+    } else if (m.slot === 'harness') {
+      parts.push(`${a.harness_throughput || 0} kW Durchsatz`);
+      parts.push(`${Math.round((a.harness_loss || 0) * 100)} % Verlust`);
+    } else if (a.mining_yield) {
+      parts.push(`${a.mining_yield} m³/${a.mining_cycle || 30}s`);
+      parts.push(`${Math.round((a.mining_range || 0) / 1000)} km`);
+    } else if (m.facility === 'ship_smelter') {
+      parts.push('70 % Ausbeute im All (60 kW)');
+    } else if (a.solar_output) {
+      parts.push(`${a.solar_output} kW @ 1 AU`);
+    } else if (a.battery_capacity) {
+      parts.push(`${a.battery_capacity} kWh Akku`);
+    } else if (a.deflector_capacity) {
+      parts.push(`${a.deflector_capacity} Schild-HP`);
+    } else if (a.warp_stability) {
+      parts.push(`+${a.warp_stability} Warp-Stabilität`);
+    }
+
+    if (m.active) {
+      if (m.active.tool === 'scrap_cutter') {
+        parts.push(`${((a.scrap_cut_range || 2000) / 1000).toFixed(0)} km Schneider`);
+      } else if (m.active.deflector_restore) {
+        parts.push(`+${Math.round(m.active.deflector_restore * 100)} % Schild-Puls`);
+      } else if (m.active.ablator_restore) {
+        parts.push(`+${Math.round(m.active.ablator_restore * 100)} % Ablator (Paste)`);
+      } else if (m.active.attributes?.max_velocity_bonus) {
+        parts.push(`+${Math.round(m.active.attributes.max_velocity_bonus * 100)} % Tempo (aktiv)`);
+      } else if (m.active.attributes?.resist_deflector_ion) {
+        parts.push(`+${Math.round(m.active.attributes.resist_deflector_ion * 100)} % Schild-Res. (aktiv)`);
+      } else if (m.active.target_attributes?.warp_disruption) {
+        parts.push(`-${m.active.target_attributes.warp_disruption} Warp-Störung (${Math.round((m.active.range || 0) / 1000)} km)`);
+      } else if (m.active.target_attributes?.max_velocity_bonus) {
+        parts.push(`${Math.round(m.active.target_attributes.max_velocity_bonus * 100)} % Ziel-Tempo (${Math.round((m.active.range || 0) / 1000)} km)`);
+      } else if (m.active.target_attributes?.signature_radius_bonus) {
+        parts.push(`+${Math.round(m.active.target_attributes.signature_radius_bonus * 100)} % Ziel-Signatur (${Math.round((m.active.range || 0) / 1000)} km)`);
+      }
+    }
+
+    for (const [key, label] of MOD_PCT_LABELS) {
+      if (a[key] != null && a[key] !== 0) {
+        const pct = Math.round(a[key] * 100);
+        parts.push(`${pct > 0 ? '+' : ''}${pct} % ${label}`);
+      }
+    }
+    if (a.idle_draw) parts.push(`+${a.idle_draw} kW Grundlast`);
+    return parts.join(' · ') || 'Passives Schiffsmodul';
+  }
+
+  function getModuleComparisonList(slotFilter, data) {
+    const D = getData(data);
+    const filter = slotFilter || 'all';
+    const list = Object.values(D.modules || {})
+      .filter((m) => filter === 'all' || m.slot === filter)
+      .map((m) => {
+        const a = m.attributes || {};
+        const dps = m.weapon ? Number((m.weapon.damage / Math.max(0.2, m.weapon.cycle)).toFixed(1)) : 0;
+        const powerDrawKw = a.mining_laser_draw || m.weapon?.power_draw || m.active?.draw_kw || (m.facility === 'ship_smelter' ? 60 : (a.idle_draw || 0));
+        return {
+          id: m.id,
+          name: m.name,
+          short: m.short || '',
+          slot: m.slot,
+          size: m.size || 'S',
+          cpu: m.cpu || 0,
+          powergrid: m.powergrid || 0,
+          volume: m.volume || 0,
+          basePrice: D.items[m.id]?.basePrice || 0,
+          powerDrawKw,
+          dps,
+          summary: summarizeModule(m)
+        };
+      });
+
+    list.sort((a, b) => {
+      const sa = SLOT_ORDER[a.slot] || 9;
+      const sb = SLOT_ORDER[b.slot] || 9;
+      if (sa !== sb) return sa - sb;
+      return a.name.localeCompare(b.name, 'de');
+    });
+    return list;
+  }
+
+  function getItemPriceRange(itemId, systemId, data) {
+    const D = getData(data);
+    const item = D.items[itemId];
+    if (!item || item.basePrice <= 0) {
+      return { basePrice: 0, sysBasePrice: 0, minSellPrice: 0, maxBuyPrice: 0 };
+    }
+    const sysId = systemId || 'system_1';
+    const sysBasePrice = Math.round(getSystemBasePrice(item, sysId, D));
+    const maxStock = getEffectiveMaxStock(item, sysId, D);
+    const minSellPrice = item.notBought
+      ? 0
+      : Math.round(simulateMarketSell(itemId, 1, sysId, null, maxStock, D).avgUnitPrice);
+    const maxBuyPrice = Math.round(simulateMarketBuy(itemId, 1, sysId, null, 0, D).avgUnitPrice);
+    return {
+      basePrice: item.basePrice,
+      sysBasePrice,
+      minSellPrice,
+      maxBuyPrice
+    };
+  }
+
+  // ---------- 6. Loadout Statistics & Fitting Extraction ----------
+
+  function computeLoadoutStats(routeRuns, loadouts, data) {
+    const D = getData(data);
+    const runs = Array.isArray(routeRuns) ? routeRuns : [];
+    const loList = Array.isArray(loadouts) ? loadouts : [];
+    const getShipName = (sId) => D.ships.find((s) => s.id === sId)?.name || sId || 'Unbekannt';
+
+    const byId = {};
+    for (const lo of loList) {
+      if (!lo || !lo.id) continue;
+      byId[lo.id] = {
+        loadoutId: lo.id,
+        loadoutName: lo.name || lo.id,
+        shipId: lo.shipId || 'hull_starter_utility',
+        shipName: getShipName(lo.shipId),
+        roleTag: lo.roleTag || 'allround',
+        source: lo.source || 'local',
+        verified: Boolean(lo.verified),
+        runCount: 0,
+        totalDurationSec: 0,
+        totalCredits: 0,
+        avgCrPerHour: 0,
+        bestCrPerHour: 0,
+        avgDurationSec: 0,
+        avgCreditsPerRun: 0,
+        _routes: {},
+        routes: [],
+        topRoute: null
+      };
+    }
+
+    let totalRuns = 0;
+    let totalCredits = 0;
+    let totalDurationSec = 0;
+
+    for (const r of runs) {
+      if (!r) continue;
+      const lid = r.loadoutId || 'unknown';
+      if (!byId[lid]) {
+        byId[lid] = {
+          loadoutId: lid,
+          loadoutName: r.loadoutName || 'Unbekanntes Loadout',
+          shipId: r.shipId || 'hull_starter_utility',
+          shipName: r.shipName || getShipName(r.shipId),
+          roleTag: r.roleTag || 'allround',
+          source: 'local',
+          verified: false,
+          runCount: 0,
+          totalDurationSec: 0,
+          totalCredits: 0,
+          avgCrPerHour: 0,
+          bestCrPerHour: 0,
+          avgDurationSec: 0,
+          avgCreditsPerRun: 0,
+          _routes: {},
+          routes: [],
+          topRoute: null
+        };
+      }
+
+      const dur = Math.max(1, Math.round(Number(r.durationSec || 0)));
+      const cr = Math.max(0, Math.round(Number(r.earnedCredits || 0)));
+      const runRate = r.crPerHour != null ? Math.round(Number(r.crPerHour)) : Math.round((cr / dur) * 3600);
+
+      const entry = byId[lid];
+      entry.runCount += 1;
+      entry.totalDurationSec += dur;
+      entry.totalCredits += cr;
+      if (runRate > entry.bestCrPerHour) entry.bestCrPerHour = runRate;
+
+      const rName = (r.routeName || '').trim() || 'Unbenannte Route';
+      if (!entry._routes[rName]) {
+        entry._routes[rName] = { routeName: rName, runCount: 0, totalDurationSec: 0, totalCredits: 0, avgCrPerHour: 0 };
+      }
+      const rt = entry._routes[rName];
+      rt.runCount += 1;
+      rt.totalDurationSec += dur;
+      rt.totalCredits += cr;
+
+      totalRuns += 1;
+      totalCredits += cr;
+      totalDurationSec += dur;
+    }
+
+    const byLoadout = Object.values(byId).map((entry) => {
+      entry.avgCrPerHour = entry.totalDurationSec > 0 ? Math.round((entry.totalCredits / entry.totalDurationSec) * 3600) : 0;
+      entry.avgDurationSec = entry.runCount > 0 ? Math.round(entry.totalDurationSec / entry.runCount) : 0;
+      entry.avgCreditsPerRun = entry.runCount > 0 ? Math.round(entry.totalCredits / entry.runCount) : 0;
+
+      entry.routes = Object.values(entry._routes)
+        .map((rt) => ({
+          ...rt,
+          avgCrPerHour: rt.totalDurationSec > 0 ? Math.round((rt.totalCredits / rt.totalDurationSec) * 3600) : 0
+        }))
+        .sort((a, b) => b.avgCrPerHour - a.avgCrPerHour || b.runCount - a.runCount);
+
+      entry.topRoute = entry.routes.length > 0 ? entry.routes[0].routeName : null;
+      delete entry._routes;
+      return entry;
+    });
+
+    byLoadout.sort((a, b) => {
+      if (a.runCount > 0 && b.runCount === 0) return -1;
+      if (a.runCount === 0 && b.runCount > 0) return 1;
+      if (a.runCount > 0 && b.runCount > 0) {
+        return b.avgCrPerHour - a.avgCrPerHour || b.totalCredits - a.totalCredits;
+      }
+      return a.loadoutName.localeCompare(b.loadoutName, 'de');
+    });
+
+    return {
+      totalRuns,
+      totalCredits,
+      totalDurationSec,
+      overallCrPerHour: totalDurationSec > 0 ? Math.round((totalCredits / totalDurationSec) * 3600) : 0,
+      byLoadout
+    };
+  }
+
+  function extractShipConfigFromFitting(shipId, fitting, data) {
+    const D = getData(data);
+    const f = fitting || {};
+    const evalRes = evaluateFitting(shipId, f, {}, D);
+    const high = Array.isArray(f.high) ? f.high : [];
+    const fittedIds = new Set([f.drive, f.harness, ...high, ...(f.mid || []), ...(f.low || [])].filter(Boolean));
+
+    const laser1 = high.filter((id) => id === 'mod_mining_laser_1').length;
+    const laser2 = high.filter((id) => id === 'mod_mining_laser_2').length;
+    const totalLasers = laser1 + laser2;
+
+    return {
+      shipId: evalRes.shipId,
+      cargoCapacity: evalRes.cargoCapacity,
+      laserCount: Math.max(1, Math.min(3, totalLasers || 1)),
+      laserTier: laser2 > 0 ? 2 : 1,
+      hasSmelter: fittedIds.has('mod_smelter_1'),
+      hasScrapCutter: fittedIds.has('mod_scrap_cutter'),
+      hasSolar: fittedIds.has('mod_solar_1')
+    };
+  }
+
+  const API = {
+    clamp,
+    getJumpDistance,
+    isItemSoldAtSystem,
+    getEffectiveTargetStock,
+    getEffectiveMaxStock,
+    getSystemBasePrice,
+    getStartStock,
+    simulateMarketSell,
+    simulateMarketBuy,
+    getRecipeOutputs,
+    evaluateRecipe,
+    optimizeInventory,
+    analyzeCargoFit,
+    getCargoFitOverview,
+    rankActivities,
+    rankInterSystemTradeRoutes,
+    getUpgradeRoadmap,
+    getFittingPresets,
+    evaluateFitting,
+    calculateCraftingTree,
+    simulateColony,
+    evaluateCombatSite,
+    calculateWarpAndJump,
+    getModuleComparisonList,
+    getItemPriceRange,
+    computeLoadoutStats,
+    extractShipConfigFromFitting
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  }
+  root.SpaceGameCalc = API;
+})(typeof window !== 'undefined' ? window : globalThis);

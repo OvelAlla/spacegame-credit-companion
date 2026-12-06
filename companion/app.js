@@ -1,0 +1,1133 @@
+(function () {
+  'use strict';
+
+  const DATA = window.SPACE_GAME_DATA;
+  const Calc = window.SpaceGameCalc;
+  const Extra = window.SpaceGameExtraUI;
+  const Guide = window.SpaceGameGuideUI;
+  const Loadouts = window.SpaceGameLoadoutsUI;
+  const STORAGE_KEY = 'sg_companion_v1';
+
+  const DEFAULT_STATE = {
+    activeTab: 'paths',
+    activeMarketSubtab: 'recipes',
+    activeFittingSubtab: 'config',
+    activeGuideSubtab: 'weasel',
+    activeTimerSubtab: 'routes',
+    systemId: 'system_1',
+    shipId: 'hull_starter_utility',
+    cargoCapacity: 121,
+    cargoReserve: 5,
+    credits: 0,
+    stockRatio: 1.0,
+    itemStockRatios: {},
+    laserCount: 1,
+    laserTier: 1,
+    lensType: 'part_focus_lens',
+    hasSmelter: true,
+    hasScrapCutter: false,
+    hasSolar: false,
+    useRefinery: true,
+    includeSmelting: true,
+    allowCreditFeeRecipes: false,
+    noPvpRoutes: false,
+    recipeSearch: '',
+    recipeFacility: 'all',
+    recipeOnlyProfit: true,
+    mktItemId: 'mat_iron',
+    mktQty: 50,
+    inventory: {},
+    fitShipId: 'hull_starter_utility',
+    fitAu: 1.5,
+    fitting: {
+      drive: 'mod_drive_1',
+      harness: 'mod_harness_1',
+      high: ['mod_mining_laser_1', null],
+      mid: ['mod_smelter_1', 'mod_solar_1'],
+      low: ['mod_battery_1', 'mod_cargo_expander_1']
+    },
+    goalItemId: 'mod_jump_drive_1',
+    goalQty: 1,
+    goalBatchTargets: null,
+    goalUseRefinery: true,
+    goalAluCond: false,
+    goalHempPlates: false,
+    goalChecks: {},
+    timerSound: true,
+    timers: [],
+    session: { startedAt: null, startCredits: 0, loggedTotal: 0, entries: [] },
+    obsTitle: 'ROAD TO WEASEL',
+    obsTarget: 120000,
+    obsRate: 0,
+    colonySystem: 'system_1',
+    colonyBoost: false,
+    colonyCounts: {
+      admin: 1, bluedome: 2, clonecenter: 1, clonepod: 5, solar: 2,
+      greenhouse_herb: 3, insects: 1, pump: 1, mixer: 1, excavator: 1, hub: 2, corridor: 6
+    },
+    combatSiteId: 'loc_alien_ship',
+    weaselChecklist: {},
+    warpShipId: 'hull_starter_utility',
+    warpDistAu: 2.5,
+    warpRoundTrip: true,
+    warpJumps: 0,
+    modCompSlot: 'all',
+    modCompSearch: '',
+    savedLoadouts: [],
+    activeLoadoutId: 'preset_matsushima_miner',
+    routeRuns: [],
+    activeRouteTimer: null,
+    statsFilterLoadoutId: 'all'
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...parsed,
+        inventory: parsed.inventory && typeof parsed.inventory === 'object' ? parsed.inventory : { ...DEFAULT_STATE.inventory },
+        itemStockRatios: parsed.itemStockRatios && typeof parsed.itemStockRatios === 'object' ? parsed.itemStockRatios : {},
+        fitting: parsed.fitting && typeof parsed.fitting === 'object' ? parsed.fitting : JSON.parse(JSON.stringify(DEFAULT_STATE.fitting)),
+        timers: Array.isArray(parsed.timers) ? parsed.timers : [],
+        session: parsed.session && typeof parsed.session === 'object' ? parsed.session : { ...DEFAULT_STATE.session },
+        colonyCounts: parsed.colonyCounts && typeof parsed.colonyCounts === 'object' ? parsed.colonyCounts : { ...DEFAULT_STATE.colonyCounts },
+        weaselChecklist: parsed.weaselChecklist && typeof parsed.weaselChecklist === 'object' ? parsed.weaselChecklist : {},
+        savedLoadouts: Array.isArray(parsed.savedLoadouts) ? parsed.savedLoadouts : [],
+        routeRuns: Array.isArray(parsed.routeRuns) ? parsed.routeRuns : [],
+        activeRouteTimer: parsed.activeRouteTimer && typeof parsed.activeRouteTimer === 'object' ? parsed.activeRouteTimer : null
+      };
+    } catch {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function fmtCr(val) {
+    return Math.round(val || 0).toLocaleString('de-DE') + ' Cr';
+  }
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.round(sec || 0));
+    if (s < 60) return s + ' s';
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem > 0 ? `${m}m ${rem}s` : `${m} Min.`;
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function openNavDrawer() {
+    const drawer = document.getElementById('nav-drawer');
+    const backdrop = document.getElementById('nav-drawer-backdrop');
+    const trigger = document.getElementById('btn-nav-drawer');
+    if (drawer) {
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) {
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeNavDrawer() {
+    const drawer = document.getElementById('nav-drawer');
+    const backdrop = document.getElementById('nav-drawer-backdrop');
+    const trigger = document.getElementById('btn-nav-drawer');
+    if (drawer) {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function updateParamSummary() {
+    const sysEl = document.getElementById('summary-system');
+    const crEl = document.getElementById('summary-credits');
+    const stEl = document.getElementById('summary-stock');
+    if (sysEl) {
+      const sysIds = Object.keys(DATA.systems || {});
+      const idx = Math.max(0, sysIds.indexOf(state.systemId));
+      const sys = DATA.systems[state.systemId];
+      sysEl.textContent = sys ? `S${idx + 1}: ${sys.name}` : state.systemId;
+    }
+    if (crEl) crEl.textContent = fmtCr(state.credits);
+    if (stEl) stEl.textContent = `Lager: ${Math.round((state.stockRatio != null ? state.stockRatio : 1) * 100)} %`;
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    saveState();
+    let activeTitle = '';
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const isActive = b.dataset.tab === tabName;
+      b.classList.toggle('active', isActive);
+      if (isActive) {
+        const lbl = b.querySelector('.tab-label');
+        activeTitle = (lbl ? lbl.textContent : b.textContent).trim();
+      }
+    });
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabName));
+    const titleEl = document.getElementById('active-module-title');
+    if (titleEl && activeTitle) titleEl.textContent = activeTitle;
+    closeNavDrawer();
+  }
+
+  function switchMarketSubtab(subName) {
+    state.activeMarketSubtab = subName;
+    saveState();
+    document.querySelectorAll('[data-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.subtab === subName));
+    document.querySelectorAll('.subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'subtab-' + subName));
+  }
+
+  function switchFittingSubtab(subName) {
+    state.activeFittingSubtab = subName;
+    saveState();
+    document.querySelectorAll('[data-fit-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.fitSubtab === subName));
+    document.querySelectorAll('.fit-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'fit-subtab-' + subName));
+  }
+
+  function switchGuideSubtab(subName) {
+    state.activeGuideSubtab = subName;
+    saveState();
+    document.querySelectorAll('[data-guide-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.guideSubtab === subName));
+    document.querySelectorAll('.guide-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'guide-subtab-' + subName));
+  }
+
+  function switchTimerSubtab(subName) {
+    state.activeTimerSubtab = subName;
+    saveState();
+    document.querySelectorAll('[data-timer-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.timerSubtab === subName));
+    document.querySelectorAll('.timer-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'timer-subtab-' + subName));
+  }
+
+  function applyLoadoutToBestPaths(shipId, fitting) {
+    const cfg = Calc.extractShipConfigFromFitting(shipId, fitting);
+    state.shipId = cfg.shipId;
+    state.cargoCapacity = cfg.cargoCapacity;
+    state.laserCount = cfg.laserCount;
+    state.laserTier = cfg.laserTier;
+    state.hasSmelter = cfg.hasSmelter;
+    state.hasScrapCutter = cfg.hasScrapCutter;
+    state.hasSolar = cfg.hasSolar;
+    saveState();
+    syncInputsFromState();
+    renderAll();
+    switchTab('paths');
+  }
+
+  function syncAndRenderAll() {
+    syncInputsFromState();
+    renderAll();
+  }
+
+  function openGoalItem(itemId, qty) {
+    state.goalBatchTargets = null;
+    state.goalItemId = itemId;
+    state.goalQty = Math.max(1, Number(qty || 1));
+    const sel = document.getElementById('goal-item-select');
+    const qtyInp = document.getElementById('goal-qty');
+    if (sel) sel.value = state.goalItemId;
+    if (qtyInp) qtyInp.value = String(state.goalQty);
+    saveState();
+    Extra.renderGoalCalculator(getCtx());
+    switchTab('goal');
+  }
+
+  function openGoalBatch(targets) {
+    state.goalBatchTargets = (targets || []).filter((t) => t && t.itemId && t.qty > 0);
+    if (state.goalBatchTargets.length > 0) {
+      state.goalItemId = state.goalBatchTargets[0].itemId;
+      state.goalQty = state.goalBatchTargets[0].qty;
+    }
+    saveState();
+    Extra.renderGoalCalculator(getCtx());
+    switchTab('goal');
+  }
+
+  function loadFittingPreset(presetId) {
+    const p = Calc.getFittingPresets().find((x) => x.id === presetId);
+    if (!p) return;
+    state.fitShipId = p.shipId;
+    state.fitting = JSON.parse(JSON.stringify(p.fitting));
+    const shipSel = document.getElementById('fit-ship');
+    if (shipSel) shipSel.value = state.fitShipId;
+    saveState();
+    Extra.renderFitting(getCtx());
+    switchTab('fitting');
+    switchFittingSubtab('config');
+  }
+
+  function openShipInFitting(shipId) {
+    state.fitShipId = shipId;
+    Extra.applyDefaultFittingToState(shipId, state);
+    const shipSel = document.getElementById('fit-ship');
+    if (shipSel) shipSel.value = shipId;
+    saveState();
+    Extra.renderFitting(getCtx());
+    switchTab('fitting');
+    switchFittingSubtab('config');
+  }
+
+  function openMarketItem(itemId) {
+    state.mktItemId = itemId;
+    const mktSel = document.getElementById('mkt-item-select');
+    if (mktSel) mktSel.value = itemId;
+    saveState();
+    renderRecipesAndMarket();
+    switchTab('market');
+    switchMarketSubtab('recipes');
+  }
+
+  function openRecipeSearch(query) {
+    state.recipeSearch = query || '';
+    state.recipeOnlyProfit = false;
+    const sInp = document.getElementById('rec-search');
+    const profCb = document.getElementById('rec-only-profit');
+    if (sInp) sInp.value = state.recipeSearch;
+    if (profCb) profCb.checked = false;
+    saveState();
+    renderRecipesAndMarket();
+    switchTab('market');
+    switchMarketSubtab('recipes');
+  }
+
+  function openCombatSite(siteId) {
+    state.combatSiteId = siteId;
+    const sel = document.getElementById('combat-site-select');
+    if (sel) sel.value = siteId;
+    saveState();
+    Extra.renderCombat(getCtx());
+    switchTab('combat');
+  }
+
+  function getCtx() {
+    return {
+      state,
+      saveState,
+      renderAll,
+      syncAndRenderAll,
+      switchTab,
+      switchFittingSubtab,
+      switchGuideSubtab,
+      switchTimerSubtab,
+      applyLoadoutToBestPaths,
+      openGoalItem,
+      openGoalBatch,
+      loadFittingPreset,
+      openShipInFitting,
+      openMarketItem,
+      openRecipeSearch,
+      openCombatSite,
+      fmtCr,
+      fmtDur,
+      esc
+    };
+  }
+
+  function initLayoutMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('overlay') === '1') {
+      document.body.classList.add('overlay-mode');
+    }
+    const toggleBtn = document.getElementById('btn-layout-toggle');
+    const syncLabel = () => {
+      const isOverlay = document.body.classList.contains('overlay-mode');
+      const label = isOverlay ? 'Zum breiten Dashboard wechseln' : 'Zum Kompakt-Overlay wechseln';
+      toggleBtn.classList.toggle('active', isOverlay);
+      toggleBtn.title = label;
+      toggleBtn.setAttribute('aria-label', label);
+    };
+    syncLabel();
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('overlay-mode');
+      syncLabel();
+    });
+  }
+
+  function populateSelectors() {
+    document.getElementById('meta-version').textContent = DATA.meta.gameVersion;
+    document.getElementById('footer-version').textContent = DATA.meta.gameVersion;
+    const dv = document.getElementById('drawer-version');
+    if (dv) dv.textContent = DATA.meta.gameVersion;
+
+    const sysSel = document.getElementById('cfg-system');
+    sysSel.innerHTML = Object.values(DATA.systems).map((s, idx) => {
+      const label = `S${idx + 1}: ${s.name}${s.pvp ? ' [PvP]' : ''}`;
+      return `<option value="${esc(s.id)}">${esc(label)}</option>`;
+    }).join('');
+    sysSel.value = state.systemId;
+
+    const shipSel = document.getElementById('cfg-ship');
+    shipSel.innerHTML = DATA.ships.map((s) => {
+      return `<option value="${esc(s.id)}">${esc(s.name)} (${s.cargoCapacity} m³)</option>`;
+    }).join('');
+    shipSel.value = state.shipId;
+
+    const quickChips = [
+      'ore_silicate', 'ore_iron_nickel', 'ore_carbonaceous', 'ore_comet_ice', 'ore_helium3_ice',
+      'scrap_raw', 'scrap_large', 'alien_shards',
+      'mat_iron', 'mat_nickel', 'mat_silicon', 'mat_aluminium', 'mat_carbon', 'mat_oxygen', 'mat_sulfur', 'mat_slag', 'mat_water'
+    ];
+    const chipsWrap = document.getElementById('quick-item-chips');
+    chipsWrap.innerHTML = quickChips
+      .filter((id) => DATA.items[id])
+      .map((id) => `<button class="item-chip" data-add-id="${esc(id)}">+ ${esc(DATA.items[id].name)}</button>`)
+      .join('');
+
+    chipsWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add-id]');
+      if (!btn) return;
+      const id = btn.dataset.addId;
+      const step = id.startsWith('ore_') || id === 'scrap_raw' ? 20 : 10;
+      state.inventory[id] = (state.inventory[id] || 0) + step;
+      saveState();
+      renderOptimizer();
+    });
+
+    const tradeableItems = Object.values(DATA.items)
+      .filter((it) => it.id !== 'credits' && it.id !== 'energy' && !it.group.startsWith('Schiffe'))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+    const optHtml = tradeableItems.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³)</option>`).join('');
+    document.getElementById('opt-add-select').innerHTML = optHtml;
+    document.getElementById('opt-add-select').value = 'mat_silicon';
+
+    const mktSel = document.getElementById('mkt-item-select');
+    mktSel.innerHTML = optHtml;
+    mktSel.value = state.mktItemId;
+  }
+
+  function syncInputsFromState() {
+    document.getElementById('cfg-system').value = state.systemId;
+    document.getElementById('cfg-credits').value = state.credits;
+    document.getElementById('cfg-stock-ratio').value = Math.round(state.stockRatio * 100);
+    document.getElementById('lbl-stock-ratio').textContent = Math.round(state.stockRatio * 100) + ' %';
+    document.getElementById('cfg-ship').value = state.shipId;
+    document.getElementById('cfg-cargo').value = state.cargoCapacity;
+    document.getElementById('cfg-cargo-reserve').value = state.cargoReserve;
+    document.getElementById('cfg-laser-count').value = String(state.laserCount);
+    document.getElementById('cfg-laser-tier').value = String(state.laserTier);
+    document.getElementById('cfg-lens').value = state.lensType;
+    document.getElementById('cfg-smelter').checked = state.hasSmelter;
+    document.getElementById('cfg-cutter').checked = state.hasScrapCutter;
+    document.getElementById('cfg-solar').checked = state.hasSolar;
+    document.getElementById('opt-use-refinery').checked = state.useRefinery;
+    document.getElementById('opt-smelt').checked = state.includeSmelting;
+    document.getElementById('opt-credit-recipes').checked = state.allowCreditFeeRecipes;
+    document.getElementById('rec-search').value = state.recipeSearch;
+    document.getElementById('rec-facility').value = state.recipeFacility;
+    document.getElementById('rec-only-profit').checked = state.recipeOnlyProfit;
+    document.getElementById('routes-no-pvp').checked = state.noPvpRoutes;
+    document.getElementById('mkt-item-qty').value = state.mktQty;
+
+    const ship = DATA.ships.find((s) => s.id === state.shipId);
+    document.getElementById('ship-role-badge').textContent = ship ? `${ship.role.toUpperCase()} · ${ship.cpu} CPU` : '';
+    updateParamSummary();
+  }
+
+  function renderPaths() {
+    const sys = DATA.systems[state.systemId];
+    document.getElementById('lbl-sys-name').textContent = sys ? sys.name : state.systemId;
+
+    const netCargo = Math.max(10, Number(state.cargoCapacity || 160) - Number(state.cargoReserve || 0));
+    const lblNet = document.getElementById('lbl-net-cargo');
+    if (lblNet) lblNet.textContent = `Frei für Erz: ${netCargo} m³`;
+
+    const ship = DATA.ships.find((s) => s.id === state.shipId) || DATA.ships[0];
+    const lensItem = DATA.items[state.lensType] || DATA.items.part_focus_lens;
+    const yieldPerCycle = (Number(state.laserTier) === 2 ? 25 : 15) * Number(state.laserCount || 1) * (1 + (ship.miningYieldBonus || 0)) * (lensItem.lensYield || 1.0);
+    const fitOverview = Calc.getCargoFitOverview(netCargo, yieldPerCycle);
+    const fitEl = document.getElementById('cargo-fit-overview');
+    if (fitEl) {
+      fitEl.innerHTML = fitOverview.map((f) => {
+        const cls = (f.hasBatchTrap || f.hasCycleWaste) ? 'trap' : 'clean';
+        const statusText = f.fullBatches === 0
+          ? `0 Chargen (fehlen ${f.missingForNextBatch} m³)`
+          : `${f.fullBatches}× (${f.oreForFullBatches} m³ · ${f.cyclesForFullBatches} Zyklen)`;
+        const noteText = f.hasBatchTrap
+          ? `Rest ${f.leftoverM3} m³ · +${f.missingForNextBatch} m³ für nächste`
+          : (f.hasCycleWaste ? `Letzter Zyklus nur ${f.lastCycleEfficiencyPct}%` : `Sauber (${f.leftoverM3} m³ Puffer)`);
+        return `
+          <div class="fit-check-cell ${cls}">
+            <div style="display:flex;justify-content:space-between;gap:4px;">
+              <strong>${esc(f.label)}</strong>
+              <span class="${cls === 'clean' ? 'pos' : 'neg'}">${esc(statusText)}</span>
+            </div>
+            <div class="muted">${esc(noteText)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const ranked = Calc.rankActivities({
+      shipId: state.shipId,
+      cargoCapacity: state.cargoCapacity,
+      cargoReserve: state.cargoReserve,
+      systemId: state.systemId,
+      laserCount: state.laserCount,
+      laserTier: state.laserTier,
+      lensType: state.lensType,
+      hasSmelter: state.hasSmelter,
+      hasScrapCutter: state.hasScrapCutter,
+      hasSolar: state.hasSolar,
+      stockRatio: state.stockRatio,
+      itemStockRatios: state.itemStockRatios
+    });
+
+    const executable = ranked.filter((a) => !a.requiresModule);
+    const best = executable[0] || ranked[0];
+    const topAvailable = ranked[0];
+    const hero = document.getElementById('top-recommendation');
+
+    if (best) {
+      let upgradeHint = '';
+      if (topAvailable && topAvailable !== best && topAvailable.crPerHour > best.crPerHour) {
+        upgradeHint = `<div class="tag warn" style="margin-top:6px;">Tipp: Mit <strong>${esc(topAvailable.requiresModule)}</strong> steigt der Ertrag auf <strong>${topAvailable.crPerHour.toLocaleString('de-DE')} Cr/h</strong> (${esc(topAvailable.title)}).</div>`;
+      }
+      hero.innerHTML = `
+        <div>
+          <div class="hero-kicker">#1 Empfehlung für dein Setup</div>
+          <div class="hero-title">${esc(best.title)}</div>
+          <div class="muted">${esc(best.subtitle)}</div>
+        </div>
+        <div class="hero-kpis">
+          <div class="kpi-box">
+            <div class="kpi-label">Ertrag / Stunde</div>
+            <div class="kpi-val">${best.crPerHour.toLocaleString('de-DE')} Cr/h</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Gewinn / Trip</div>
+            <div class="kpi-val ice">${fmtCr(best.crPerTrip)}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Dauer / Tour</div>
+            <div class="kpi-val amber">${best.tripMinutes} Min.</div>
+          </div>
+        </div>
+        <div class="act-advice">${esc(best.advice)}</div>
+        ${best.cargoWarning ? `<div class="cargo-warn-box">${esc(best.cargoWarning)}</div>` : ''}
+        ${upgradeHint}
+      `;
+    } else {
+      hero.innerHTML = '<div class="muted">Keine Aktivitäten für diese Kombination gefunden.</div>';
+    }
+
+    const listEl = document.getElementById('activities-list');
+    listEl.innerHTML = ranked.map((a, idx) => `
+      <div class="act-card ${idx === 0 ? 'best' : ''}">
+        <div class="act-top">
+          <div class="act-title">${idx + 1}. ${esc(a.title)}</div>
+          <div class="act-rate">${a.crPerHour.toLocaleString('de-DE')} Cr/h</div>
+        </div>
+        <div class="act-sub">${esc(a.subtitle)} · Dauer: ${a.tripMinutes} Min. · Reise/Linsen: -${fmtCr(a.travelCost)}</div>
+        <div class="tag-row">
+          ${a.requiresModule ? `<span class="tag warn">Braucht: ${esc(a.requiresModule)}</span>` : ''}
+          ${(a.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+        </div>
+        <div class="act-advice">${esc(a.advice)}</div>
+        ${a.cargoWarning ? `<div class="cargo-warn-box">${esc(a.cargoWarning)}</div>` : ''}
+      </div>
+    `).join('');
+
+    const bestRate = best ? best.crPerHour : 50000;
+    const roadmap = Calc.getUpgradeRoadmap(state.credits, bestRate, state.shipId);
+    document.getElementById('roadmap-list').innerHTML = roadmap.map((m) => `
+      <div class="road-item">
+        <div class="road-top">
+          <span>${esc(m.name)}</span>
+          <span class="${m.reached ? 'pos' : ''}">${m.reached ? 'Erreicht!' : `noch ${fmtCr(m.remaining)}`}</span>
+        </div>
+        <div class="road-bar"><div class="road-fill" style="width:${m.pct}%"></div></div>
+        <div class="road-meta">
+          <span>${esc(m.desc)}</span>
+          <span>Ziel: ${fmtCr(m.cost)}${m.estHours > 0 ? ` (~${m.estHours} h)` : ''}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderOptimizer() {
+    const listEl = document.getElementById('inv-items-list');
+    const entries = Object.entries(state.inventory).filter(([, q]) => q > 0);
+
+    if (entries.length === 0) {
+      listEl.innerHTML = '<div class="muted" style="padding:8px;">Frachtraum ist leer. Klicke oben ein Beispiel oder füge Items hinzu.</div>';
+    } else {
+      listEl.innerHTML = entries.map(([id, qty]) => {
+        const it = DATA.items[id];
+        const vol = ((it?.volume || 0) * qty).toFixed(1);
+        return `
+          <div class="inv-row">
+            <div>
+              <div class="inv-name">${esc(it?.name || id)}</div>
+              <div class="inv-vol">${vol} m³ (${it?.volume || 0} m³/Stk)</div>
+            </div>
+            <input type="number" min="0" value="${qty}" data-inv-qty="${esc(id)}" />
+            <button class="btn-mini" data-inv-add="${esc(id)}" data-delta="10">+10</button>
+            <button class="btn-mini danger" data-inv-del="${esc(id)}">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const netCargo = Math.max(10, Number(state.cargoCapacity || 160) - Number(state.cargoReserve || 0));
+    const res = Calc.optimizeInventory(state.inventory, {
+      systemId: state.systemId,
+      stockRatio: state.stockRatio,
+      itemStockRatios: state.itemStockRatios,
+      useRefinery: state.useRefinery,
+      includeSmelting: state.includeSmelting,
+      allowCreditFeeRecipes: state.allowCreditFeeRecipes,
+      cargoCapacity: netCargo
+    });
+
+    const cargoBadge = document.getElementById('opt-cargo-badge');
+    cargoBadge.textContent = `${res.totalVolume} / ${res.cargoCapacity} m³ frei`;
+    cargoBadge.className = 'badge ' + (res.fitsInCargo ? 'green' : 'red');
+
+    const resEl = document.getElementById('opt-result');
+    if (Object.keys(res.initialInv).length === 0) {
+      resEl.innerHTML = '<div class="muted">Füge Items hinzu, um den optimalen Verarbeitungsweg zu berechnen.</div>';
+      return;
+    }
+
+    const gainClass = res.netGainCredits >= 0 ? 'pos' : 'neg';
+    const gainSign = res.netGainCredits >= 0 ? '+' : '';
+
+    const smeltHtml = res.smeltingSteps.length > 0
+      ? res.smeltingSteps.map((s) => `
+          <div class="step-line">
+            <span><strong>${s.batches}×</strong> ${esc(s.name)} <span class="muted">(${esc(s.facilityName)})</span></span>
+            <span>${Object.entries(s.outputs).map(([id, q]) => `${q} ${esc(DATA.items[id]?.name || id)}`).join(', ')}</span>
+          </div>`).join('')
+      : '<div class="muted">Keine Schmelz-/Sortierschritte nötig.</div>';
+
+    const facHtml = res.factorySteps.length > 0
+      ? res.factorySteps.map((s) => `
+          <div class="step-line">
+            <span><strong>${s.batches}×</strong> ${esc(s.name)} <span class="muted">(${fmtDur(s.durationPerBatch * s.batches)})</span></span>
+            <span>${Object.entries(s.outputs).map(([id, q]) => `${q} ${esc(DATA.items[id]?.name || id)}`).join(', ')}</span>
+          </div>`).join('')
+      : '<div class="muted">Kein weiterer Gewinn durch Fabrik-Veredelung bei diesem Bestand.</div>';
+
+    const sellHtml = res.sellItems.map((s) => {
+      const flagged = state.itemStockRatios && state.itemStockRatios[s.id] != null;
+      return `
+        <div class="step-line">
+          <span><strong>${s.qty}×</strong> ${esc(s.name)} <span class="muted">(${s.volume} m³ · Ø ${fmtCr(s.avgUnitPrice)})</span></span>
+          <span style="display:flex;align-items:center;gap:4px;">
+            <button class="btn-mini" title="Markt ist knapp (45%)" data-qflag-id="${esc(s.id)}" data-qflag-r="0.45">Knapp</button>
+            <button class="btn-mini" title="Markt ist übervoll (250%) — weicht aus!" data-qflag-id="${esc(s.id)}" data-qflag-r="2.5">Voll</button>
+            ${flagged ? `<button class="btn-mini danger" title="Flag entfernen" data-qflag-clear="${esc(s.id)}">×</button>` : ''}
+            <span class="pos">${fmtCr(s.credits)}</span>
+          </span>
+        </div>`;
+    }).join('');
+
+    resEl.innerHTML = `
+      <div class="hero-kpis">
+        <div class="kpi-box">
+          <div class="kpi-label">Roh verkaufen</div>
+          <div class="kpi-val ice">${fmtCr(res.rawSellTotal)}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Optimiert (Netto)</div>
+          <div class="kpi-val">${fmtCr(res.netAfterFees)}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Mehrgewinn</div>
+          <div class="kpi-val ${gainClass === 'pos' ? '' : 'amber'}">${gainSign}${fmtCr(res.netGainCredits)} (${gainSign}${res.netGainPercent}%)</div>
+        </div>
+      </div>
+      <div class="muted" style="margin-bottom:6px;">
+        Gebühren: Raffinerie ${fmtCr(res.refineryFees)} · Fabrik ${fmtCr(res.creditFees)} · Zeit (3 Linien): <strong>${fmtDur(res.durationsSec.totalProcessing)}</strong>
+      </div>
+      <div class="step-block">
+        <h3>1. Schmelze / Raffinerie</h3>
+        ${smeltHtml}
+      </div>
+      <div class="step-block">
+        <h3>2. Fabrik / Labor (auf 3 Linien verteilen)</h3>
+        ${facHtml}
+      </div>
+      <div class="step-block">
+        <h3>3. Verkauf am Markt (${esc(DATA.systems[state.systemId]?.traderName || '')})</h3>
+        ${sellHtml}
+      </div>
+    `;
+
+    resEl.querySelectorAll('[data-qflag-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (!state.itemStockRatios) state.itemStockRatios = {};
+        state.itemStockRatios[b.dataset.qflagId] = Number(b.dataset.qflagR);
+        saveState();
+        renderAll();
+      });
+    });
+    resEl.querySelectorAll('[data-qflag-clear]').forEach((b) => {
+      b.addEventListener('click', () => {
+        delete state.itemStockRatios[b.dataset.qflagClear];
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderRecipesAndMarket() {
+    const search = state.recipeSearch.trim().toLowerCase();
+    const facFilter = state.recipeFacility;
+    const onlyProfit = state.recipeOnlyProfit;
+
+    const rows = [];
+    for (const r of DATA.recipes) {
+      if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) continue;
+      if (facFilter !== 'all' && !r.facilities.includes(facFilter)) continue;
+
+      const chosenFac = facFilter !== 'all' ? facFilter : (r.facilities.includes('factory') ? 'factory' : (r.facilities.includes('refinery') ? 'refinery' : r.facilities[0]));
+      const ev = Calc.evaluateRecipe(r.id, 1, chosenFac, state.systemId, {
+        stockRatio: state.stockRatio,
+        itemStockRatios: state.itemStockRatios
+      });
+      if (!ev) continue;
+      if (onlyProfit && ev.netGain <= 0) continue;
+
+      const inText = Object.entries(r.inputs || {})
+        .filter(([k]) => k !== 'credits')
+        .map(([k, q]) => `${q} ${DATA.items[k]?.name || k}`)
+        .concat(r.inputs?.credits ? [`${r.inputs.credits.toLocaleString('de-DE')} Cr`] : [])
+        .join(' + ');
+      const outText = Object.entries(ev.outputs || {})
+        .map(([k, q]) => `${q} ${DATA.items[k]?.name || k}`)
+        .join(', ');
+
+      if (search) {
+        const hay = `${ev.name} ${inText} ${outText} ${ev.facilityName}`.toLowerCase();
+        if (!hay.includes(search)) continue;
+      }
+
+      rows.push({ ev, inText, outText });
+    }
+
+    rows.sort((a, b) => b.ev.marginPct - a.ev.marginPct);
+
+    document.getElementById('recipes-table-wrap').innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Rezept &amp; Anlage</th>
+            <th>Zutaten</th>
+            <th>Ergebnis</th>
+            <th class="num">Gewinn</th>
+            <th class="num">Marge</th>
+            <th class="num">Cr/Min</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.slice(0, 100).map(({ ev, inText, outText }) => `
+            <tr>
+              <td><strong>${esc(ev.name)}</strong><br><span class="muted">${esc(ev.facilityName)} · ${fmtDur(ev.durationSingleSec)}</span></td>
+              <td>${esc(inText)}</td>
+              <td>${esc(outText)}</td>
+              <td class="num ${ev.netGain >= 0 ? 'pos' : 'neg'}">${ev.netGain >= 0 ? '+' : ''}${fmtCr(ev.netGain)}</td>
+              <td class="num ${ev.marginPct >= 0 ? 'pos' : 'neg'}">${ev.marginPct}%</td>
+              <td class="num">${ev.crPerMin.toLocaleString('de-DE')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    const itemId = state.mktItemId;
+    const qty = Math.max(1, Number(state.mktQty || 1));
+    document.getElementById('mkt-compare-grid').innerHTML = Object.values(DATA.systems).map((sys, idx) => {
+      const ratios = sys.id === state.systemId ? state.itemStockRatios : {};
+      const sell = Calc.simulateMarketSell(itemId, qty, sys.id, ratios[itemId] ?? state.stockRatio);
+      const buy = Calc.simulateMarketBuy(itemId, qty, sys.id, ratios[itemId] ?? state.stockRatio);
+      const soldHere = Calc.isItemSoldAtSystem(itemId, sys.id);
+      const range = Calc.getItemPriceRange(itemId, sys.id);
+      return `
+        <div class="mkt-card">
+          <div class="mkt-sys">S${idx + 1}: ${esc(sys.name)}</div>
+          <div class="step-line"><span>Verkauf (${qty}×):</span><span class="pos">${fmtCr(sell.totalCredits)}</span></div>
+          <div class="step-line"><span>Ø Verkauf/Stk:</span><span>${fmtCr(sell.avgUnitPrice)}</span></div>
+          <div class="step-line"><span>Einkauf (${qty}×):</span><span>${soldHere ? fmtCr(buy.totalCredits) : 'nicht verkauft'}</span></div>
+          <div class="muted" style="margin-top:4px;">Min (voll): ${fmtCr(range.minSellPrice)} · Max (leer): ${fmtCr(range.maxBuyPrice)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderRoutes() {
+    const res = Calc.rankInterSystemTradeRoutes({
+      shipId: state.shipId,
+      cargoCapacity: state.cargoCapacity,
+      systemId: state.systemId,
+      stockRatio: state.stockRatio,
+      itemStockRatios: state.itemStockRatios
+    });
+
+    document.getElementById('routes-jump-badge').textContent = `Sprungkosten: ~${fmtCr(res.costPerJump)} / Sprung`;
+    const warnEl = document.getElementById('routes-ship-warning');
+    if (!res.shipSupportsJump) {
+      warnEl.style.display = 'block';
+      warnEl.textContent = 'Hinweis: Dein aktuelles Schiff hat nicht genug CPU/Powergrid für den Sprungantrieb I (45 CPU / 90 PG, z. B. ab Weasel). Vorschau für später:';
+    } else {
+      warnEl.style.display = 'none';
+    }
+
+    const filtered = state.noPvpRoutes
+      ? res.routes.filter((r) => r.fromSys !== 'system_4' && r.toSys !== 'system_4')
+      : res.routes;
+
+    document.getElementById('routes-list').innerHTML = filtered.length > 0
+      ? filtered.slice(0, 20).map((r, idx) => `
+          <div class="act-card ${idx === 0 ? 'best' : ''}">
+            <div class="act-top">
+              <div class="act-title">${idx + 1}. ${esc(r.itemName)} (${r.qty}× = ${r.usedCargo} m³)</div>
+              <div class="act-rate">+${fmtCr(r.netProfit)}</div>
+            </div>
+            <div class="act-sub">${esc(r.fromName)} → ${esc(r.toName)} · ${r.jumps} Sprung/Sprünge · ROI ${r.roiPct}%</div>
+            <div class="tag-row">
+              <span class="tag">Einkauf: ${fmtCr(r.buyTotal)}</span>
+              <span class="tag">Verkauf: ${fmtCr(r.sellTotal)}</span>
+              <span class="tag warn">Sprung: -${fmtCr(r.jumpCostTotal)}</span>
+              <span class="tag">${fmtCr(r.profitPerJump)} / Sprung</span>
+            </div>
+          </div>
+        `).join('')
+      : '<div class="muted">Bei dieser Einstellung keine lohnenden Routen gefunden.</div>';
+
+    document.getElementById('weekly-demand-grid').innerHTML = Object.entries(DATA.weeklyDemand || {}).map(([sysId, items]) => {
+      const sysName = DATA.systems[sysId]?.name || sysId;
+      const topItems = items.slice(0, 12).map((w) => DATA.items[w.item]?.name || w.item).join(', ');
+      const extra = items.length > 12 ? ` (+${items.length - 12} weitere)` : '';
+      return `
+        <div class="mkt-card">
+          <div class="mkt-sys">${esc(sysName)} (${items.length} mögliche Items)</div>
+          <div class="muted">${esc(topItems + extra)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    const ctx = getCtx();
+    updateParamSummary();
+    renderPaths();
+    renderOptimizer();
+    renderRecipesAndMarket();
+    renderRoutes();
+    Extra.renderFitting(ctx);
+    Extra.renderGoalCalculator(ctx);
+    Extra.renderTimersList(ctx);
+    Extra.renderSessionPanel(ctx);
+    Extra.renderColony(ctx);
+    Extra.renderCombat(ctx);
+    Extra.renderMarketFlags(ctx);
+    Guide.renderGuide(ctx);
+    Guide.renderModuleComparison(ctx);
+    Guide.renderWarpCalculator(ctx);
+    Loadouts.renderSavedLoadouts(ctx);
+    Loadouts.renderRouteTimerUI(ctx);
+    Loadouts.renderRouteStats(ctx);
+  }
+
+  function bindEvents() {
+    const navBtn = document.getElementById('btn-nav-drawer');
+    const navClose = document.getElementById('btn-nav-drawer-close');
+    const navBackdrop = document.getElementById('nav-drawer-backdrop');
+    const activeModTrigger = document.getElementById('btn-active-module-trigger');
+    const drawer = document.getElementById('nav-drawer');
+    if (navBtn) {
+      navBtn.addEventListener('click', () => {
+        if (drawer && drawer.classList.contains('open')) closeNavDrawer();
+        else openNavDrawer();
+      });
+    }
+    if (activeModTrigger) activeModTrigger.addEventListener('click', openNavDrawer);
+    if (navClose) navClose.addEventListener('click', closeNavDrawer);
+    if (navBackdrop) navBackdrop.addEventListener('click', closeNavDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) {
+        closeNavDrawer();
+      }
+    });
+
+    const paramWrap = document.getElementById('param-bar-wrap');
+    const paramBtn = document.getElementById('btn-param-toggle');
+    if (paramWrap && paramBtn) {
+      paramBtn.addEventListener('click', () => {
+        const isOpen = paramWrap.classList.toggle('open');
+        paramBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    switchTab(state.activeTab || 'paths');
+
+    document.querySelectorAll('[data-subtab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchMarketSubtab(btn.dataset.subtab));
+    });
+    switchMarketSubtab(state.activeMarketSubtab || 'recipes');
+
+    document.getElementById('cfg-system').addEventListener('change', (e) => {
+      state.systemId = e.target.value;
+      saveState();
+      updateParamSummary();
+      renderAll();
+    });
+    document.getElementById('cfg-credits').addEventListener('input', (e) => {
+      state.credits = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      updateParamSummary();
+      renderPaths();
+      Extra.renderSessionPanel(getCtx());
+    });
+    document.getElementById('cfg-stock-ratio').addEventListener('input', (e) => {
+      const pct = Number(e.target.value) || 100;
+      state.stockRatio = pct / 100;
+      document.getElementById('lbl-stock-ratio').textContent = pct + ' %';
+      saveState();
+      updateParamSummary();
+      renderAll();
+    });
+
+    document.getElementById('cfg-ship').addEventListener('change', (e) => {
+      state.shipId = e.target.value;
+      const ship = DATA.ships.find((s) => s.id === state.shipId);
+      if (ship) {
+        state.cargoCapacity = ship.cargoCapacity;
+        document.getElementById('cfg-cargo').value = state.cargoCapacity;
+        document.getElementById('ship-role-badge').textContent = `${ship.role.toUpperCase()} · ${ship.cpu} CPU`;
+      }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('cfg-cargo').addEventListener('input', (e) => {
+      state.cargoCapacity = Math.max(10, Number(e.target.value) || 10);
+      saveState();
+      renderPaths();
+      renderOptimizer();
+      renderRoutes();
+      Extra.renderGoalCalculator(getCtx());
+    });
+
+    document.getElementById('cfg-cargo-reserve').addEventListener('input', (e) => {
+      state.cargoReserve = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderPaths();
+      renderOptimizer();
+      Extra.renderGoalCalculator(getCtx());
+    });
+    document.querySelectorAll('[data-res-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cargoReserve = Number(btn.dataset.resPreset) || 0;
+        document.getElementById('cfg-cargo-reserve').value = state.cargoReserve;
+        saveState();
+        renderPaths();
+        renderOptimizer();
+        Extra.renderGoalCalculator(getCtx());
+      });
+    });
+
+    const applyCargoFactor = (factor) => {
+      const ship = DATA.ships.find((s) => s.id === state.shipId);
+      const base = ship ? ship.cargoCapacity : 121;
+      state.cargoCapacity = Math.round(base * factor);
+      document.getElementById('cfg-cargo').value = state.cargoCapacity;
+      saveState();
+      renderAll();
+    };
+    document.getElementById('btn-fe1').addEventListener('click', () => applyCargoFactor(1.33));
+    document.getElementById('btn-fe2').addEventListener('click', () => applyCargoFactor(1.5));
+    document.getElementById('btn-cargo-reset').addEventListener('click', () => applyCargoFactor(1.0));
+
+    document.getElementById('cfg-laser-count').addEventListener('change', (e) => {
+      state.laserCount = Number(e.target.value) || 1;
+      saveState();
+      renderPaths();
+    });
+    document.getElementById('cfg-laser-tier').addEventListener('change', (e) => {
+      state.laserTier = Number(e.target.value) || 1;
+      saveState();
+      renderPaths();
+    });
+    document.getElementById('cfg-lens').addEventListener('change', (e) => {
+      state.lensType = e.target.value;
+      saveState();
+      renderPaths();
+    });
+    document.getElementById('cfg-smelter').addEventListener('change', (e) => {
+      state.hasSmelter = e.target.checked;
+      saveState();
+      renderPaths();
+    });
+    document.getElementById('cfg-cutter').addEventListener('change', (e) => {
+      state.hasScrapCutter = e.target.checked;
+      saveState();
+      renderPaths();
+    });
+    document.getElementById('cfg-solar').addEventListener('change', (e) => {
+      state.hasSolar = e.target.checked;
+      saveState();
+      renderPaths();
+    });
+
+    document.getElementById('btn-preset-iron').addEventListener('click', () => {
+      state.inventory = { mat_iron: 175, mat_nickel: 49, ore_iron_nickel: 20 };
+      saveState();
+      renderOptimizer();
+    });
+    document.getElementById('btn-preset-silicate').addEventListener('click', () => {
+      state.inventory = { ore_silicate: 160 };
+      saveState();
+      renderOptimizer();
+    });
+    document.getElementById('btn-preset-scrap').addEventListener('click', () => {
+      state.inventory = { scrap_large: 60 };
+      saveState();
+      renderOptimizer();
+    });
+    document.getElementById('btn-clear-inv').addEventListener('click', () => {
+      state.inventory = {};
+      saveState();
+      renderOptimizer();
+    });
+
+    document.getElementById('btn-opt-add').addEventListener('click', () => {
+      const id = document.getElementById('opt-add-select').value;
+      const qty = Math.max(1, Math.floor(Number(document.getElementById('opt-add-qty').value) || 1));
+      if (!id) return;
+      state.inventory[id] = (state.inventory[id] || 0) + qty;
+      saveState();
+      renderOptimizer();
+    });
+
+    const invList = document.getElementById('inv-items-list');
+    invList.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-inv-qty]');
+      if (!inp) return;
+      const id = inp.dataset.invQty;
+      const q = Math.max(0, Math.floor(Number(inp.value) || 0));
+      if (q <= 0) delete state.inventory[id];
+      else state.inventory[id] = q;
+      saveState();
+      renderOptimizer();
+    });
+    invList.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-inv-add]');
+      if (addBtn) {
+        const id = addBtn.dataset.invAdd;
+        state.inventory[id] = (state.inventory[id] || 0) + Number(addBtn.dataset.delta || 10);
+        saveState();
+        renderOptimizer();
+        return;
+      }
+      const delBtn = e.target.closest('[data-inv-del]');
+      if (delBtn) {
+        delete state.inventory[delBtn.dataset.invDel];
+        saveState();
+        renderOptimizer();
+      }
+    });
+
+    document.getElementById('opt-use-refinery').addEventListener('change', (e) => {
+      state.useRefinery = e.target.checked;
+      saveState();
+      renderOptimizer();
+    });
+    document.getElementById('opt-smelt').addEventListener('change', (e) => {
+      state.includeSmelting = e.target.checked;
+      saveState();
+      renderOptimizer();
+    });
+    document.getElementById('opt-credit-recipes').addEventListener('change', (e) => {
+      state.allowCreditFeeRecipes = e.target.checked;
+      saveState();
+      renderOptimizer();
+    });
+
+    document.getElementById('rec-search').addEventListener('input', (e) => {
+      state.recipeSearch = e.target.value;
+      saveState();
+      renderRecipesAndMarket();
+    });
+    document.getElementById('rec-facility').addEventListener('change', (e) => {
+      state.recipeFacility = e.target.value;
+      saveState();
+      renderRecipesAndMarket();
+    });
+    document.getElementById('rec-only-profit').addEventListener('change', (e) => {
+      state.recipeOnlyProfit = e.target.checked;
+      saveState();
+      renderRecipesAndMarket();
+    });
+    document.getElementById('mkt-item-select').addEventListener('change', (e) => {
+      state.mktItemId = e.target.value;
+      saveState();
+      renderRecipesAndMarket();
+    });
+    document.getElementById('mkt-item-qty').addEventListener('input', (e) => {
+      state.mktQty = Math.max(1, Number(e.target.value) || 1);
+      saveState();
+      renderRecipesAndMarket();
+    });
+
+    document.getElementById('routes-no-pvp').addEventListener('change', (e) => {
+      state.noPvpRoutes = e.target.checked;
+      saveState();
+      renderRoutes();
+    });
+  }
+
+  function boot() {
+    initLayoutMode();
+    populateSelectors();
+    syncInputsFromState();
+    const ctx = getCtx();
+    Extra.initFittingUI(ctx);
+    Extra.initGoalUI(ctx);
+    Extra.initTimersAndSessionUI(ctx);
+    Extra.initColonyUI(ctx);
+    Extra.initCombatUI(ctx);
+    Extra.initFlagsUI(ctx);
+    Guide.initGuideUI(ctx);
+    Guide.initFittingSubtabsAndTools(ctx);
+    Guide.initGlobalSearch(ctx);
+    Loadouts.initLoadoutsAndRouteTimer(ctx);
+    bindEvents();
+    renderAll();
+    Extra.startClockTick(ctx);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
