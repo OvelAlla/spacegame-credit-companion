@@ -3,16 +3,42 @@
   <h1>SPACE GAME Credit Companion</h1>
   <p>
     <strong>by <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw">Quiq Aerospace</a></strong>
-    &nbsp;·&nbsp; Spieldaten-Stand: <code>0.6.1-alpha</code>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/SPACE_GAME-0.6.1--alpha-F5B700?style=flat-square&labelColor=18181B" alt="SPACE GAME 0.6.1-alpha" />
+    <img src="https://img.shields.io/badge/100%25_Offline-Kein_Server-22C55E?style=flat-square&labelColor=18181B" alt="100% Offline" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-A1A1AA?style=flat-square&labelColor=18181B" alt="MIT License" /></a>
+    <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw"><img src="https://img.shields.io/badge/YouTube-Quiq_Aerospace-F5B700?style=flat-square&logo=youtube&logoColor=FF0000&labelColor=18181B" alt="YouTube Quiq Aerospace" /></a>
   </p>
   <p>
     100 % Offline-WebApp, Windows-Overlay &amp; OBS-Widget für <strong>SPACE GAME</strong>.<br />
     Kein Server, keine Telemetrie, kein Eingriff in den Spielclient – alle Daten bleiben lokal in deinem Browser.
   </p>
   <p>
-    <strong><a href="https://ovelalla.github.io/spacegame-credit-companion/">🚀 Live-WebApp direkt im Browser öffnen → https://ovelalla.github.io/spacegame-credit-companion/</a></strong>
+    <a href="https://ovelalla.github.io/spacegame-credit-companion/">
+      <img src="https://img.shields.io/badge/LIVE--WEBAPP_JETZT_STARTEN-%E2%86%92-F5B700?style=for-the-badge&labelColor=18181B" alt="Live-WebApp jetzt starten" />
+    </a><br />
+    <sub><a href="https://ovelalla.github.io/spacegame-credit-companion/">https://ovelalla.github.io/spacegame-credit-companion/</a></sub>
   </p>
 </div>
+
+---
+
+## Vorschau
+
+<div align="center">
+  <a href="https://ovelalla.github.io/spacegame-credit-companion/">
+    <img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Aktivitäten-Ranking, Frachtraum- & Chargen-Check und Meilensteine" width="100%" />
+  </a>
+  <br />
+  <sub><em>Beste Wege — Aktivitäten-Ranking, Frachtraum- &amp; Chargen-Check &amp; Meilensteine</em></sub>
+</div>
+
+<br />
+
+| Einsteiger — Road to Weasel | Fitting-Sim — Energiebilanz &amp; lokale Loadouts |
+| :---: | :---: |
+| [<img src="docs/screenshots/einsteiger-road-to-weasel.jpg" alt="Einsteiger — Road to Weasel Checkliste & Kampf-Preset" width="100%" />](docs/screenshots/einsteiger-road-to-weasel.jpg) | [<img src="docs/screenshots/fitting-sim-loadouts.jpg" alt="Fitting-Sim — Energiebilanz & lokale Loadouts" width="100%" />](docs/screenshots/fitting-sim-loadouts.jpg) |
 
 ---
 
