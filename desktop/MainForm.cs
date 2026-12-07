@@ -246,13 +246,15 @@ internal sealed class MainForm : Form
         foreach (string resName in asm.GetManifestResourceNames())
         {
             if (!resName.StartsWith(EmbeddedPrefix, StringComparison.OrdinalIgnoreCase)) continue;
-            string fileName = Path.GetFileName(resName[EmbeddedPrefix.Length..]);
-            if (string.IsNullOrEmpty(fileName)) continue;
+            string relPath = resName[EmbeddedPrefix.Length..].TrimStart('/', '\\').Replace('/', Path.DirectorySeparatorChar);
+            if (string.IsNullOrEmpty(relPath) || relPath.Contains("..")) continue;
 
             using Stream? src = asm.GetManifestResourceStream(resName);
             if (src == null) continue;
 
-            string destPath = Path.Combine(webDir, fileName);
+            string destPath = Path.Combine(webDir, relPath);
+            string? destDir = Path.GetDirectoryName(destPath);
+            if (!string.IsNullOrEmpty(destDir)) Directory.CreateDirectory(destDir);
             using FileStream dst = File.Create(destPath);
             src.CopyTo(dst);
         }

@@ -88,6 +88,17 @@
             <h2>Zielschiff Weasel &amp; Kampf-Ausbau</h2>
             <span class="badge green">120.000 Cr · 250 m³</span>
           </div>
+          ${ctx.getShipImageSrc && ctx.getShipImageSrc('hull_allrounder') ? `
+          <div class="ship-banner">
+            <img class="ship-portrait" src="${esc(ctx.getShipImageSrc('hull_allrounder'))}" alt="Weasel" loading="lazy" />
+            <div class="ship-banner-body">
+              <div class="ship-banner-title">
+                <span>Weasel</span>
+                <span class="tag good">Allrounder</span>
+              </div>
+              <div class="ship-banner-meta">Erstes Upgrade nach der Matsushima — ideal für Bergbau, Handel &amp; PvE-Kampf.</div>
+            </div>
+          </div>` : ''}
           <div class="hero-kpis">
             <div class="kpi-box">
               <div class="kpi-label">Slots (H/M/L)</div>
@@ -636,9 +647,15 @@
                 const sl = s.slots || {};
                 const hml = `${(sl.high || []).length}/${(sl.mid || []).length}/${(sl.low || []).length} (${sl.harness || 'S'})`;
                 const dynPct = Math.round(((s.dynamoHullFactor || 1) - 1) * 100);
+                const imgSrc = ctx.getShipImageSrc ? ctx.getShipImageSrc(s.id) : '';
                 return `
                   <tr>
-                    <td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.role)}</span></td>
+                    <td>
+                      <div class="ship-cell">
+                        ${imgSrc ? `<img class="ship-thumb" src="${esc(imgSrc)}" alt="${esc(s.name)}" loading="lazy" />` : ''}
+                        <div><strong>${esc(s.name)}</strong><br><span class="muted">${esc(s.role)}</span></div>
+                      </div>
+                    </td>
                     <td class="num">${fmtCr(s.price)}</td>
                     <td class="num"><strong>${s.cargoCapacity.toLocaleString('de-DE')} m³</strong></td>
                     <td class="num">${s.fuelCapacity || 0} E</td>

@@ -1423,6 +1423,74 @@ code {
   border: none;
 }
 
+/* ---------- Ship Portraits & Thumbnails ---------- */
+.ship-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.ship-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: #0D0D10;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.ship-portrait.lg {
+  width: 76px;
+  height: 76px;
+}
+.ship-banner-body {
+  min-width: 0;
+  flex: 1;
+}
+.ship-banner-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+.ship-banner-meta {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.ship-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #0D0D10;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.ship-thumb.sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+.ship-cell,
+.road-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 /* Portrait / Overlay Mode Single-Column Rules */
 body.overlay-mode .grid-2col,
 body.overlay-mode .emergency-grid,
@@ -1457,6 +1525,14 @@ body.overlay-mode .header-actions {
 }
 body.overlay-mode .timer-info-bar {
   padding: 2px 4px 10px;
+}
+body.overlay-mode .ship-portrait {
+  width: 54px;
+  height: 54px;
+}
+body.overlay-mode .ship-portrait.lg {
+  width: 62px;
+  height: 62px;
 }
 
 @media (max-width: 720px) {
@@ -1511,5 +1587,13 @@ body.overlay-mode .timer-info-bar {
     padding: 2px 4px 10px;
     font-size: 10.5px;
     gap: 6px;
+  }
+  .ship-portrait {
+    width: 54px;
+    height: 54px;
+  }
+  .ship-portrait.lg {
+    width: 62px;
+    height: 62px;
   }
 }

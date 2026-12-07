@@ -243,12 +243,22 @@
   }
 
   function renderFittingStatsOnly(ctx) {
-    const { state, fmtCr } = ctx;
+    const { state, fmtCr, esc } = ctx;
     const res = Calc.evaluateFitting(state.fitShipId, state.fitting, {
       systemId: state.systemId,
       stockRatio: state.stockRatio,
       auDistance: state.fitAu || 1.5
     });
+
+    const ship = DATA.ships.find((s) => s.id === state.fitShipId) || DATA.ships[0];
+    const sl = ship ? (ship.slots || {}) : {};
+    const hml = `${(sl.high || []).length}/${(sl.mid || []).length}/${(sl.low || []).length} (${sl.harness || 'S'})`;
+    const imgSrc = (ctx.getShipImageSrc && ship) ? ctx.getShipImageSrc(ship.id) : '';
+    const pwrBadge = !res.harnessOk
+      ? '<span class="tag bad">Kabelbaum überlastet</span>'
+      : (res.powerStableMoving
+        ? '<span class="tag good">Strom stabil</span>'
+        : '<span class="tag warn">Batterie-Check</span>');
 
     const cpuPct = Math.min(100, Math.round((res.cpuUsed / Math.max(1, res.cpuMax)) * 100));
     const pgPct = Math.min(100, Math.round((res.pgUsed / Math.max(1, res.pgMax)) * 100));
@@ -259,6 +269,21 @@
 
     const statsEl = document.getElementById('fit-stats-panel');
     statsEl.innerHTML = `
+      ${ship ? `
+      <div class="ship-banner">
+        ${imgSrc ? `<img class="ship-portrait lg" src="${esc(imgSrc)}" alt="${esc(ship.name)}" loading="lazy" />` : ''}
+        <div class="ship-banner-body">
+          <div class="ship-banner-title">
+            <span>${esc(ship.name)}</span>
+            <span class="tag">${esc(ship.role.toUpperCase())}</span>
+            ${pwrBadge}
+          </div>
+          <div class="ship-banner-meta">
+            Werft: <strong>${fmtCr(ship.price)}</strong> · Slots H/M/L: <strong>${esc(hml)}</strong> · ${res.cpuMax} CPU / ${res.pgMax} PG
+          </div>
+        </div>
+      </div>` : ''}
+
       <div class="road-item" style="margin-bottom:8px;">
         <div class="road-top"><span>CPU-Auslastung</span><span class="${res.fitsCpu ? 'pos' : 'neg'}">${res.cpuUsed} / ${res.cpuMax}</span></div>
         <div class="road-bar"><div class="road-fill ${res.fitsCpu ? '' : 'warn'}" style="width:${cpuPct}%"></div></div>

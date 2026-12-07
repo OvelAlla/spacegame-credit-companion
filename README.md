@@ -89,7 +89,7 @@
 * **Inoffizielles Community- / Fan-Tool** von [**Quiq Aerospace**](https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw).
 * Dieses Tool liest **keinen** Arbeitsspeicher aus, manipuliert keine Netzwerkdaten und greift in keiner Weise in den laufenden Spielclient ein. Alle Berechnungen basieren auf statischen Katalog- und Community-Daten.
 * **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal in deinem Browser. Die Online-Version auf GitHub Pages nutzt lediglich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)); lokal und im Overlay bleibt die App vollständig offline.
-* **SPACE GAME** wird entwickelt von **Monkey Cab Studio**.
+* **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
 
 Lizenziert unter der [MIT License](LICENSE).

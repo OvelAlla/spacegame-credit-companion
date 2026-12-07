@@ -28,5 +28,11 @@
     <EmbeddedResource Include="..\companion\app.js" LogicalName="web/app.js" />
     <EmbeddedResource Include="..\companion\logo.png" LogicalName="web/logo.png" />
     <EmbeddedResource Include="..\companion\favicon.ico" LogicalName="web/favicon.ico" />
+    <EmbeddedResource Include="..\companion\ships\hull_starter_utility.png" LogicalName="web/ships/hull_starter_utility.png" />
+    <EmbeddedResource Include="..\companion\ships\hull_allrounder.png" LogicalName="web/ships/hull_allrounder.png" />
+    <EmbeddedResource Include="..\companion\ships\hull_miner.png" LogicalName="web/ships/hull_miner.png" />
+    <EmbeddedResource Include="..\companion\ships\hull_combat.png" LogicalName="web/ships/hull_combat.png" />
+    <EmbeddedResource Include="..\companion\ships\hull_hauler.png" LogicalName="web/ships/hull_hauler.png" />
+    <EmbeddedResource Include="..\companion\ships\hull_luxus.png" LogicalName="web/ships/hull_luxus.png" />
   </ItemGroup>
 </Project>

@@ -8,6 +8,19 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const STORAGE_KEY = 'sg_companion_v1';
 
+  const SHIP_IMAGES = {
+    hull_starter_utility: 'ships/hull_starter_utility.png',
+    hull_allrounder: 'ships/hull_allrounder.png',
+    hull_miner: 'ships/hull_miner.png',
+    hull_combat: 'ships/hull_combat.png',
+    hull_hauler: 'ships/hull_hauler.png',
+    hull_luxus: 'ships/hull_luxus.png'
+  };
+
+  function getShipImageSrc(shipId) {
+    return SHIP_IMAGES[shipId] || '';
+  }
+
   const DEFAULT_STATE = {
     activeTab: 'paths',
     activeMarketSubtab: 'recipes',
@@ -344,7 +357,8 @@
       openCombatSite,
       fmtCr,
       fmtDur,
-      esc
+      esc,
+      getShipImageSrc
     };
   }
 
@@ -499,6 +513,26 @@
 
     const ship = DATA.ships.find((s) => s.id === state.shipId) || DATA.ships[0];
     const maxHighSlots = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 4;
+    const pathsBannerEl = document.getElementById('paths-ship-banner');
+    if (pathsBannerEl && ship) {
+      const sl = ship.slots || {};
+      const hml = `${(sl.high || []).length}/${(sl.mid || []).length}/${(sl.low || []).length} (${sl.harness || 'S'})`;
+      const imgSrc = getShipImageSrc(ship.id);
+      pathsBannerEl.innerHTML = `
+        <div class="ship-banner">
+          ${imgSrc ? `<img class="ship-portrait" src="${esc(imgSrc)}" alt="${esc(ship.name)}" loading="lazy" />` : ''}
+          <div class="ship-banner-body">
+            <div class="ship-banner-title">
+              <span>${esc(ship.name)}</span>
+              <span class="tag">${esc(ship.role.toUpperCase())}</span>
+              ${ship.miningYieldBonus ? `<span class="tag good">+${Math.round(ship.miningYieldBonus * 100)} % Ertrag</span>` : ''}
+            </div>
+            <div class="ship-banner-meta">
+              Basis-Fracht: <strong>${ship.cargoCapacity.toLocaleString('de-DE')} m³</strong> · Slots H/M/L: <strong>${esc(hml)}</strong> · ${ship.cpu} CPU / ${ship.powergrid} PG · Tank: ${ship.fuelCapacity || 0} E
+            </div>
+          </div>
+        </div>`;
+    }
     const fitEl = document.getElementById('cargo-fit-overview');
     if (maxHighSlots === 0) {
       if (fitEl) {
@@ -606,19 +640,22 @@
 
     const bestRate = best ? best.crPerHour : 50000;
     const roadmap = Calc.getUpgradeRoadmap(state.credits, bestRate, state.shipId);
-    document.getElementById('roadmap-list').innerHTML = roadmap.map((m) => `
-      <div class="road-item">
-        <div class="road-top">
-          <span>${esc(m.name)}</span>
-          <span class="${m.reached ? 'pos' : ''}">${m.reached ? 'Erreicht!' : `noch ${fmtCr(m.remaining)}`}</span>
+    document.getElementById('roadmap-list').innerHTML = roadmap.map((m) => {
+      const shipImg = getShipImageSrc(m.id);
+      return `
+        <div class="road-item">
+          <div class="road-top">
+            <span class="road-title-wrap">${shipImg ? `<img class="ship-thumb sm" src="${esc(shipImg)}" alt="" aria-hidden="true" loading="lazy" />` : ''}<span>${esc(m.name)}</span></span>
+            <span class="${m.reached ? 'pos' : ''}">${m.reached ? 'Erreicht!' : `noch ${fmtCr(m.remaining)}`}</span>
+          </div>
+          <div class="road-bar"><div class="road-fill" style="width:${m.pct}%"></div></div>
+          <div class="road-meta">
+            <span>${esc(m.desc)}</span>
+            <span>Ziel: ${fmtCr(m.cost)}${m.estHours > 0 ? ` (~${m.estHours} h)` : ''}</span>
+          </div>
         </div>
-        <div class="road-bar"><div class="road-fill" style="width:${m.pct}%"></div></div>
-        <div class="road-meta">
-          <span>${esc(m.desc)}</span>
-          <span>Ziel: ${fmtCr(m.cost)}${m.estHours > 0 ? ` (~${m.estHours} h)` : ''}</span>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function renderOptimizer() {

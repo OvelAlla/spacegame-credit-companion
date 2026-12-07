@@ -459,10 +459,14 @@
         ? `<span class="pos">${st.runCount} Run(s) · Ø ${st.avgCrPerHour.toLocaleString('de-DE')} Cr/h</span>`
         : '<span class="muted">0 Runs gemessen</span>';
 
+      const shipImg = ctx.getShipImageSrc ? ctx.getShipImageSrc(lo.shipId) : '';
       return `
         <div class="act-card ${isSelectedForTimer ? 'best' : ''}">
           <div class="act-top">
-            <div class="act-title">${esc(lo.name)}</div>
+            <div class="road-title-wrap">
+              ${shipImg ? `<img class="ship-thumb sm" src="${esc(shipImg)}" alt="" aria-hidden="true" loading="lazy" />` : ''}
+              <div class="act-title">${esc(lo.name)}</div>
+            </div>
             <span class="tag ${lo.verified ? 'good' : 'warn'}">${esc(ROLE_LABELS[lo.roleTag] || lo.roleTag)}</span>
           </div>
           <div class="act-sub">${esc(ship?.name || lo.shipId)} · ${evalRes.cargoCapacity} m³ · ${evalRes.totalDps} DPS · ${runInfo}</div>
