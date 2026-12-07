@@ -105,6 +105,7 @@
   }
 
   let state = loadState();
+  let isNativeOverlay = false;
 
   function saveState() {
     try {
@@ -325,6 +326,7 @@
   function getCtx() {
     return {
       state,
+      isNativeOverlay,
       saveState,
       renderAll,
       syncAndRenderAll,
@@ -348,13 +350,16 @@
 
   function initLayoutMode() {
     const params = new URLSearchParams(window.location.search);
+    isNativeOverlay = params.get('overlay') === '1' || window.location.hostname === 'appassets.example';
     if (params.get('overlay') === '1') {
       document.body.classList.add('overlay-mode');
     }
     const toggleBtn = document.getElementById('btn-layout-toggle');
     const syncLabel = () => {
       const isOverlay = document.body.classList.contains('overlay-mode');
-      const label = isOverlay ? 'Zum breiten Dashboard wechseln' : 'Zum Kompakt-Overlay wechseln';
+      const label = isOverlay
+        ? 'Zum breiten Dashboard wechseln'
+        : 'Kompakt-Ansicht (Overlay-Layout) umschalten — globale Hotkeys Alt+F8/F9/F10 nur im Download-Overlay';
       toggleBtn.classList.toggle('active', isOverlay);
       toggleBtn.title = label;
       toggleBtn.setAttribute('aria-label', label);
@@ -364,6 +369,22 @@
       document.body.classList.toggle('overlay-mode');
       syncLabel();
     });
+
+    const footerHints = document.getElementById('footer-mode-hints');
+    if (footerHints) {
+      if (isNativeOverlay) {
+        footerHints.innerHTML = 'Overlay aktiv: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Alt+F10</code> TopMost · <code>Strg+K</code> Suche';
+      } else {
+        footerHints.innerHTML = 'WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> nur im <button type="button" id="btn-footer-overlay-help" class="footer-link-btn">Download-Overlay →</button>';
+        const helpBtn = document.getElementById('btn-footer-overlay-help');
+        if (helpBtn) {
+          helpBtn.addEventListener('click', () => {
+            switchTab('guide');
+            switchGuideSubtab('apphelp');
+          });
+        }
+      }
+    }
   }
 
   function populateSelectors() {
@@ -419,7 +440,29 @@
     mktSel.value = state.mktItemId;
   }
 
+  function syncLaserCountOptions(ship) {
+    const sel = document.getElementById('cfg-laser-count');
+    if (!sel) return;
+    const maxHigh = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 4;
+    if (maxHigh === 0) {
+      sel.innerHTML = '<option value="0">0× Laser (keine High-Slots)</option>';
+      sel.disabled = true;
+      state.laserCount = 0;
+      sel.value = '0';
+      return;
+    }
+    const opts = [];
+    for (let i = 1; i <= maxHigh; i++) {
+      opts.push(`<option value="${i}">${i}× Laser</option>`);
+    }
+    sel.innerHTML = opts.join('');
+    sel.disabled = false;
+    state.laserCount = Math.max(1, Math.min(maxHigh, Number(state.laserCount || 1)));
+    sel.value = String(state.laserCount);
+  }
+
   function syncInputsFromState() {
+    const ship = DATA.ships.find((s) => s.id === state.shipId);
     document.getElementById('cfg-system').value = state.systemId;
     document.getElementById('cfg-credits').value = state.credits;
     document.getElementById('cfg-stock-ratio').value = Math.round(state.stockRatio * 100);
@@ -427,7 +470,7 @@
     document.getElementById('cfg-ship').value = state.shipId;
     document.getElementById('cfg-cargo').value = state.cargoCapacity;
     document.getElementById('cfg-cargo-reserve').value = state.cargoReserve;
-    document.getElementById('cfg-laser-count').value = String(state.laserCount);
+    syncLaserCountOptions(ship);
     document.getElementById('cfg-laser-tier').value = String(state.laserTier);
     document.getElementById('cfg-lens').value = state.lensType;
     document.getElementById('cfg-smelter').checked = state.hasSmelter;
@@ -442,7 +485,6 @@
     document.getElementById('routes-no-pvp').checked = state.noPvpRoutes;
     document.getElementById('mkt-item-qty').value = state.mktQty;
 
-    const ship = DATA.ships.find((s) => s.id === state.shipId);
     document.getElementById('ship-role-badge').textContent = ship ? `${ship.role.toUpperCase()} · ${ship.cpu} CPU` : '';
     updateParamSummary();
   }
@@ -456,29 +498,40 @@
     if (lblNet) lblNet.textContent = `Frei für Erz: ${netCargo} m³`;
 
     const ship = DATA.ships.find((s) => s.id === state.shipId) || DATA.ships[0];
-    const lensItem = DATA.items[state.lensType] || DATA.items.part_focus_lens;
-    const yieldPerCycle = (Number(state.laserTier) === 2 ? 25 : 15) * Number(state.laserCount || 1) * (1 + (ship.miningYieldBonus || 0)) * (lensItem.lensYield || 1.0);
-    const fitOverview = Calc.getCargoFitOverview(netCargo, yieldPerCycle);
+    const maxHighSlots = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 4;
     const fitEl = document.getElementById('cargo-fit-overview');
-    if (fitEl) {
-      fitEl.innerHTML = fitOverview.map((f) => {
-        const cls = (f.hasBatchTrap || f.hasCycleWaste) ? 'trap' : 'clean';
-        const statusText = f.fullBatches === 0
-          ? `0 Chargen (fehlen ${f.missingForNextBatch} m³)`
-          : `${f.fullBatches}× (${f.oreForFullBatches} m³ · ${f.cyclesForFullBatches} Zyklen)`;
-        const noteText = f.hasBatchTrap
-          ? `Rest ${f.leftoverM3} m³ · +${f.missingForNextBatch} m³ für nächste`
-          : (f.hasCycleWaste ? `Letzter Zyklus nur ${f.lastCycleEfficiencyPct}%` : `Sauber (${f.leftoverM3} m³ Puffer)`);
-        return `
-          <div class="fit-check-cell ${cls}">
-            <div style="display:flex;justify-content:space-between;gap:4px;">
-              <strong>${esc(f.label)}</strong>
-              <span class="${cls === 'clean' ? 'pos' : 'neg'}">${esc(statusText)}</span>
+    if (maxHighSlots === 0) {
+      if (fitEl) {
+        fitEl.innerHTML = `
+          <div class="cargo-warn-box">
+            <strong>Reiner Frachter (0 High-Slots):</strong> Die ${esc(ship.name)} kann keine Bergbaulaser oder Schrottschneider tragen — ideal für Inter-System-Handel unter <em>Markt &amp; Routen</em> oder Rohschrott einsaugen.
+          </div>`;
+      }
+    } else {
+      const effectiveLasers = Math.max(1, Math.min(maxHighSlots, Number(state.laserCount || 1)));
+      const lensItem = DATA.items[state.lensType] || DATA.items.part_focus_lens;
+      const yieldPerCycle = (Number(state.laserTier) === 2 ? 25 : 15) * effectiveLasers * (1 + (ship.miningYieldBonus || 0)) * (lensItem.lensYield || 1.0);
+      const fitOverview = Calc.getCargoFitOverview(netCargo, yieldPerCycle);
+      if (fitEl) {
+        fitEl.innerHTML = fitOverview.map((f) => {
+          const cls = (f.hasBatchTrap || f.hasCycleWaste) ? 'trap' : 'clean';
+          const statusText = f.fullBatches === 0
+            ? `0 Chargen (fehlen ${f.missingForNextBatch} m³)`
+            : `${f.fullBatches}× (${f.oreForFullBatches} m³ · ${f.cyclesForFullBatches} Zyklen)`;
+          const noteText = f.hasBatchTrap
+            ? `Rest ${f.leftoverM3} m³ · +${f.missingForNextBatch} m³ für nächste`
+            : (f.hasCycleWaste ? `Letzter Zyklus nur ${f.lastCycleEfficiencyPct}%` : `Sauber (${f.leftoverM3} m³ Puffer)`);
+          return `
+            <div class="fit-check-cell ${cls}">
+              <div style="display:flex;justify-content:space-between;gap:4px;">
+                <strong>${esc(f.label)}</strong>
+                <span class="${cls === 'clean' ? 'pos' : 'neg'}">${esc(statusText)}</span>
+              </div>
+              <div class="muted">${esc(noteText)}</div>
             </div>
-            <div class="muted">${esc(noteText)}</div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     const ranked = Calc.rankActivities({
@@ -924,6 +977,7 @@
         document.getElementById('cfg-cargo').value = state.cargoCapacity;
         document.getElementById('ship-role-badge').textContent = `${ship.role.toUpperCase()} · ${ship.cpu} CPU`;
       }
+      syncLaserCountOptions(ship);
       saveState();
       renderAll();
     });

@@ -1406,6 +1406,22 @@ code {
   opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
+.footer-link-btn {
+  display: inline;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.footer-link-btn:hover {
+  text-decoration: underline;
+  background: transparent;
+  border: none;
+}
 
 /* Portrait / Overlay Mode Single-Column Rules */
 body.overlay-mode .grid-2col,

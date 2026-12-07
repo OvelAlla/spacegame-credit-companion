@@ -306,4 +306,52 @@ assert.strictEqual(armCfg.laserTier, 2);
 assert.strictEqual(armCfg.hasSmelter, true);
 assert.strictEqual(armCfg.hasSolar, true);
 
+// 21. Dynamic high-slot ships: Moskva (4 lasers) and GX3 (0 high-slots)
+const moskva3 = Calc.rankActivities({
+  shipId: 'hull_combat',
+  cargoCapacity: 80,
+  cargoReserve: 5,
+  systemId: 'system_1',
+  laserCount: 3,
+  laserTier: 1,
+  hasSmelter: false,
+  hasScrapCutter: false
+});
+const moskva4 = Calc.rankActivities({
+  shipId: 'hull_combat',
+  cargoCapacity: 80,
+  cargoReserve: 5,
+  systemId: 'system_1',
+  laserCount: 4,
+  laserTier: 1,
+  hasSmelter: false,
+  hasScrapCutter: false
+});
+const sil3 = moskva3.find((a) => a.id === 'mine_ref_ore_silicate');
+const sil4 = moskva4.find((a) => a.id === 'mine_ref_ore_silicate');
+assert.ok(sil3 && sil4, 'Moskva must evaluate silicate refinery activity for 3 and 4 lasers');
+assert.ok(sil4.cargoFit.cyclesForFullBatches < sil3.cargoFit.cyclesForFullBatches, 'Moskva 4x laser must take fewer cycles than 3x laser');
+assert.ok(sil4.crPerHour > sil3.crPerHour, 'Moskva 4x laser must beat 3x laser in Cr/h');
+
+const moskvaFitCfg = Calc.extractShipConfigFromFitting('hull_combat', {
+  drive: 'mod_drive_1',
+  harness: 'mod_harness_2',
+  high: ['mod_mining_laser_1', 'mod_mining_laser_1', 'mod_mining_laser_1', 'mod_mining_laser_1'],
+  mid: ['mod_smelter_1', null, null],
+  low: [null, null, null]
+});
+assert.strictEqual(moskvaFitCfg.shipId, 'hull_combat');
+assert.strictEqual(moskvaFitCfg.laserCount, 4, 'Moskva with 4 fitted mining lasers must extract laserCount === 4');
+
+const gx3Ranked = Calc.rankActivities({
+  shipId: 'hull_hauler',
+  cargoCapacity: 3000,
+  cargoReserve: 5,
+  systemId: 'system_1',
+  laserCount: 1,
+  hasScrapCutter: true
+});
+assert.ok(gx3Ranked.length >= 1 && gx3Ranked.every((a) => Number.isFinite(a.crPerHour)), 'GX3 (0 high slots) must still rank valid finite activities');
+assert.ok(!gx3Ranked.some((a) => a.type === 'mining' || a.type === 'mining_smelt' || a.id === 'scrap_large_hunt'), 'GX3 (0 high slots) must exclude ore mining and scrap cutter activities');
+
 console.log('ALL TESTS PASSED!');

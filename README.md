@@ -45,11 +45,14 @@
 ## So nutzt du die App
 
 ### 1. Direkt im Browser (empfohlen – ohne Download)
-Öffne einfach **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** – die App läuft sofort auf dem PC, Zweitmonitor oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.
+Öffne einfach **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** – die App läuft sofort auf dem PC, Zweitmonitor oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.  
+*(Hinweis: Systemweite Hotkeys wie `Alt+F8` / `Alt+F9` / `Alt+F10` funktionieren technisch nur in der Windows-Download-Version – im Browser öffnen sie die kompakte Ansicht nicht über dem Spiel.)*
 
 ### 2. Als Windows-Overlay über dem Spiel (Always-on-Top)
 * Klicke oben rechts auf dieser Seite auf **Code → Download ZIP** und entpacke den Ordner.
+* **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild verdeckt Windows das Overlay und fängt `Alt+F8` ab)*.
 * Starte **`Start-Overlay.bat`** per Doppelklick *(nutzt Microsoft Edge oder Google Chrome im kompakten App-Fenster)*.
+* **Falls `Alt+F8` nicht reagiert:** Über das gelbe Symbol unten rechts in der Windows-Taskleiste (Tray-Icon → Rechtsklick) lässt sich alles direkt schalten; belegt NVIDIA/AMD/Discord `Alt+F8` oder läuft das Spiel als Administrator, starte `Start-Overlay.bat` ebenfalls als Administrator.
 * *(Wer die App lieber lokal im normalen Browser öffnet, startet einfach `Start-WebApp.bat`.)*
 
 | Tastenkombination | Funktion |

@@ -708,7 +708,10 @@
     const cargo = Math.max(10, Number(cfg.cargoCapacity || ship.cargoCapacity));
     const cargoReserve = cfg.cargoReserve != null ? Math.max(0, Number(cfg.cargoReserve)) : 5;
     const netCargo = Math.max(10, Number((cargo - cargoReserve).toFixed(2)));
-    const laserCount = Math.max(1, Math.min(3, Number(cfg.laserCount || 1)));
+    const maxHighSlots = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 4;
+    const laserCount = maxHighSlots > 0
+      ? Math.max(1, Math.min(maxHighSlots, Number(cfg.laserCount || 1)))
+      : 0;
     const laserTier = Number(cfg.laserTier || 1);
     const lensId = cfg.lensType || 'part_focus_lens';
     const lensItem = D.items[lensId] || D.items.part_focus_lens;
@@ -727,8 +730,9 @@
 
     const activities = [];
 
-    // 1. Evaluate Mining options for each ore site in the system
-    for (const site of sys.oreSites || []) {
+    // 1. Evaluate Mining options for each ore site in the system (only if hull has high slots)
+    if (laserCount > 0) {
+      for (const site of sys.oreSites || []) {
       const oreId = site.oreId;
       const oreRecipe = D.recipes.find((r) => r.inputs && r.inputs[oreId] != null);
       if (!oreRecipe) continue;
@@ -846,6 +850,7 @@
         });
       }
     }
+    }
 
     // 2. Scrap Field loops (if system has scrap fields)
     if (sys.scrapFieldsCount > 0) {
@@ -853,10 +858,10 @@
       const hasRefinery = sys.facilitiesAvailable.includes('refinery');
       const hasFactory = sys.facilitiesAvailable.includes('factory');
 
-      // 2a: Large scrap parts (Schrottschneider)
+      // 2a: Large scrap parts (Schrottschneider — requires a High-Slot)
       const largePerPart = D.scrapStats.totalLargePerPart; // 6 units = 12 m³
       const maxPartsInCargo = Math.floor(netCargo / (largePerPart * 2));
-      if (maxPartsInCargo >= 1) {
+      if (maxHighSlots > 0 && maxPartsInCargo >= 1) {
         const partsThisTrip = Math.min(10, maxPartsInCargo); // 10 parts per field max
         const largeUnits = partsThisTrip * largePerPart;
         const optLarge = optimizeInventory({ scrap_large: largeUnits }, {
@@ -2365,6 +2370,8 @@
     const D = getData(data);
     const f = fitting || {};
     const evalRes = evaluateFitting(shipId, f, {}, D);
+    const ship = D.ships.find((s) => s.id === evalRes.shipId) || D.ships[0];
+    const maxHighSlots = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 4;
     const high = Array.isArray(f.high) ? f.high : [];
     const fittedIds = new Set([f.drive, f.harness, ...high, ...(f.mid || []), ...(f.low || [])].filter(Boolean));
 
@@ -2375,7 +2382,7 @@
     return {
       shipId: evalRes.shipId,
       cargoCapacity: evalRes.cargoCapacity,
-      laserCount: Math.max(1, Math.min(3, totalLasers || 1)),
+      laserCount: maxHighSlots > 0 ? Math.max(1, Math.min(maxHighSlots, totalLasers || 1)) : 0,
       laserTier: laser2 > 0 ? 2 : 1,
       hasSmelter: fittedIds.has('mod_smelter_1'),
       hasScrapCutter: fittedIds.has('mod_scrap_cutter'),

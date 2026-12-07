@@ -180,6 +180,166 @@
     }
   }
 
+  function renderAppHelpSection(ctx) {
+    const el = document.getElementById('guide-apphelp-content');
+    if (!el) return;
+
+    const modeBanner = ctx.isNativeOverlay
+      ? `<div class="alert-banner">
+          <strong>Aktiver Modus: Windows-Overlay (Download-Version)</strong> — Globale Hotkeys (<code>Alt+F8</code> Ein/Aus, <code>Alt+F9</code> Transparenz, <code>Alt+F10</code> Immer im Vordergrund) sind aktiv. Wichtig: Stelle im Spiel <em>SPACE GAME</em> unter Grafik <strong>Vollbild (randlos)</strong> oder <strong>Fenstermodus</strong> ein, damit Windows das Overlay über dem Spiel anzeigen kann!
+        </div>`
+      : `<div class="alert-banner">
+          <strong>Aktiver Modus: Online-WebApp (Browser)</strong> — Im normalen Browser können Tasten wie <code>Alt+F8</code> technisch <strong>nicht</strong> systemweit über dem Spiel abgefangen werden. Für das schwebende Overlay mit globalen Hotkeys lade dir auf GitHub die kostenlose Download-Version (<em>Code → Download ZIP → Start-Overlay.bat</em>).
+        </div>`;
+
+    el.innerHTML = `
+      ${modeBanner}
+      <div class="grid-2col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>WebApp vs. Download-Overlay</h2>
+            <span class="badge">${ctx.isNativeOverlay ? 'Overlay aktiv' : 'WebApp aktiv'}</span>
+          </div>
+
+          <div class="table-wrap" style="max-height:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Funktion</th>
+                  <th>Online-WebApp (Browser)</th>
+                  <th>Download-Overlay (Windows)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Start &amp; Updates</strong></td>
+                  <td>Sofort per Link (immer aktuell)</td>
+                  <td><code>Start-Overlay.bat</code> (Edge/Chrome)</td>
+                </tr>
+                <tr>
+                  <td><strong>Immer im Vordergrund (<code>Alt+F10</code>)</strong></td>
+                  <td>Nein (Tab / Zweitmonitor)</td>
+                  <td class="pos">Ja — schwebt über dem Spiel</td>
+                </tr>
+                <tr>
+                  <td><strong>Ein-/Ausblenden (<code>Alt+F8</code>)</strong></td>
+                  <td class="muted">Nein (Browser blockiert Hotkey)</td>
+                  <td class="pos">Ja — global auch im Spiel</td>
+                </tr>
+                <tr>
+                  <td><strong>Transparenz (<code>Alt+F9</code>)</strong></td>
+                  <td class="muted">Nein</td>
+                  <td class="pos">Ja (~95 % / ~78 % / ~61 %)</td>
+                </tr>
+                <tr>
+                  <td><strong>Schnellsuche (<code>Strg+K</code>)</strong></td>
+                  <td>Ja (im Browser-Tab)</td>
+                  <td>Ja (im Overlay-Fenster)</td>
+                </tr>
+                <tr>
+                  <td><strong>Handy / Zweitmonitor</strong></td>
+                  <td class="pos">Ja (ideal ohne Download)</td>
+                  <td>Windows 10 / 11 PC</td>
+                </tr>
+                <tr>
+                  <td><strong>Datenspeicherung</strong></td>
+                  <td>Lokal im Browser</td>
+                  <td>Lokal pro Overlay-Profil</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="step-block">
+            <h3>Overlay einrichten &amp; wenn <code>Alt+F8</code> nicht reagiert</h3>
+            <div class="stepper-list">
+              <div class="stepper-item">
+                <span class="stepper-badge">1</span>
+                <div class="stepper-body">
+                  <div class="stepper-title">Spiel auf „Vollbild (randlos)“ oder „Fenster“ stellen</div>
+                  <div class="stepper-desc">In <em>SPACE GAME</em> unter Grafik <strong>kein</strong> exklusives Vollbild nutzen — exklusives Vollbild verdeckt jedes Windows-Overlay und fängt <code>Alt+F8</code> ab.</div>
+                </div>
+              </div>
+              <div class="stepper-item">
+                <span class="stepper-badge">2</span>
+                <div class="stepper-body">
+                  <div class="stepper-title">Download-Overlay statt Browser-Link nutzen</div>
+                  <div class="stepper-desc">Über die Webseite oder <code>Start-WebApp.bat</code> funktioniert <code>Alt+F8</code> nicht. Auf GitHub <strong>Code → Download ZIP</strong> laden, entpacken und <code>Start-Overlay.bat</code> starten.</div>
+                </div>
+              </div>
+              <div class="stepper-item">
+                <span class="stepper-badge">3</span>
+                <div class="stepper-body">
+                  <div class="stepper-title">Tray-Icon &amp; Hotkey-Konflikte prüfen</div>
+                  <div class="stepper-desc">Unten rechts in der Windows-Taskleiste erscheint das gelbe Companion-Symbol (Rechtsklick-Menü steuert auch ohne Hotkey). Belegt NVIDIA/AMD/Discord <code>Alt+F8</code> oder läuft das Spiel als Admin, <code>Start-Overlay.bat</code> ebenfalls als Admin starten.</div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-group" style="margin-top:10px;">
+              <a class="btn-mini accent-btn" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="https://github.com/OvelAlla/spacegame-credit-companion" target="_blank" rel="noopener noreferrer">GitHub &amp; Download-Overlay (ZIP) ↗</a>
+              <a class="btn-mini" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="https://github.com/OvelAlla/spacegame-credit-companion/discussions" target="_blank" rel="noopener noreferrer">Community-Loadouts (Forum) ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Wie funktioniert der Credit Companion?</h2>
+            <span class="badge">Bedienung</span>
+          </div>
+
+          <div class="stepper-list">
+            <div class="stepper-item">
+              <span class="stepper-badge">1</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Status-Leiste oben (einklappbar)</div>
+                <div class="stepper-desc">Klick auf <code>S1: tau Ceti | ... Cr | Lager: 100 %</code> öffnet System, Credits und Marktlager-Stand — alle Rechner aktualisieren sich sofort live.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">2</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Beste Wege &amp; Chargen-Check</div>
+                <div class="stepper-desc">Wähle dein Schiff, die Anzahl Laser (bis zu allen High-Slots, z. B. 4× bei der Moskva) und Reserve-m³ — die App warnt vor halben Abbau-Zyklen und Restplatz.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">3</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Fitting-Sim, Loadouts &amp; Route-Timer</div>
+                <div class="stepper-desc">Stelle im <em>Fitting-Sim</em> CPU/Powergrid/Strom-stabile Schiffe zusammen, speichere sie lokal (inkl. JSON-Export/-Import) und miss über die Stoppuhr im Header deine echten <code>Cr/h</code> je Loadout.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">4</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Alle 9 Module &amp; Schnellsuche (<code>Strg+K</code>)</div>
+                <div class="stepper-desc">Einsteiger · Beste Wege · Optimierer · Markt &amp; Routen · Fitting-Sim · Ziel-Rechner · Timer &amp; OBS · Kolonie · PvE-Kampf. Mit <code>Strg+K</code> springst du zu jedem Item, Modul oder Schiff.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <h3>Direkt loslegen</h3>
+            <div class="btn-group">
+              <button class="btn-mini accent-btn" data-apphelp-tab="paths">Beste Wege →</button>
+              <button class="btn-mini" data-apphelp-tab="fitting">Fitting-Sim →</button>
+              <button class="btn-mini" data-apphelp-tab="market">Markt &amp; Routen →</button>
+              <button class="btn-mini" data-apphelp-tab="timers">Timer &amp; OBS →</button>
+            </div>
+            <div class="muted" style="margin-top:8px;">
+              Alle Spieldaten, Checklisten, Loadouts und Timer bleiben komplett lokal bei dir gespeichert — kein Eingriff in den Spielclient.
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll('[data-apphelp-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => ctx.switchTab(btn.dataset.apphelpTab));
+    });
+  }
+
   function renderBasicsSection(ctx) {
     const { fmtCr, esc } = ctx;
     const el = document.getElementById('guide-basics-content');
@@ -501,6 +661,7 @@
 
   function renderGuide(ctx) {
     renderWeaselSection(ctx);
+    renderAppHelpSection(ctx);
     renderBasicsSection(ctx);
     renderEnergySection(ctx);
     renderAtlasSection(ctx);
@@ -682,6 +843,7 @@
 
   function buildSearchIndex() {
     const entries = [
+      { kind: 'App-Hilfe', label: 'WebApp vs. Download-Overlay (Alt+F8, Vollbild randlos, Anleitung)', keywords: 'overlay webapp alt f8 f9 f10 hotkey vollbild randlos fenster download anleitung hilfe funktioniert nicht', action: { type: 'guide', sub: 'apphelp' } },
       { kind: 'Guide', label: 'Road to Weasel (9-Schritte-Checkliste & Kampf-Fit)', keywords: 'road to weasel einsteiger checkliste kampf fit anfaenger', action: { type: 'guide', sub: 'weasel' } },
       { kind: 'Guide', label: 'Notfall: Kessler rufen (nur tau Ceti!)', keywords: 'notfall kessler rufen treibstoff tank leer rettung hilfe', action: { type: 'guide', sub: 'energy' } },
       { kind: 'Guide', label: 'Notfall: Blackout / Batterie leer / ⚡ LADEN', keywords: 'blackout batterie leer energie abzapfen strom notfall', action: { type: 'guide', sub: 'energy' } },

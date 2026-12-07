@@ -234,6 +234,7 @@
                   <option value="1">1× Laser</option>
                   <option value="2">2× Laser</option>
                   <option value="3">3× Laser</option>
+                  <option value="4">4× Laser</option>
                 </select>
               </label>
               <label class="field">
@@ -802,6 +803,7 @@
       <section id="tab-guide" class="tab-panel">
         <div class="subtab-bar">
           <button class="btn-ghost active" data-guide-subtab="weasel">Road to Weasel</button>
+          <button class="btn-ghost" data-guide-subtab="apphelp">App-Hilfe &amp; Overlay</button>
           <button class="btn-ghost" data-guide-subtab="basics">Erste Schritte &amp; Steuerung</button>
           <button class="btn-ghost" data-guide-subtab="energy">Energie &amp; Notfall</button>
           <button class="btn-ghost" data-guide-subtab="atlas">Systeme &amp; Schiffe</button>
@@ -809,6 +811,9 @@
 
         <div id="guide-subtab-weasel" class="guide-subtab-panel active">
           <div id="guide-weasel-content"></div>
+        </div>
+        <div id="guide-subtab-apphelp" class="guide-subtab-panel">
+          <div id="guide-apphelp-content"></div>
         </div>
         <div id="guide-subtab-basics" class="guide-subtab-panel">
           <div id="guide-basics-content"></div>
@@ -824,7 +829,7 @@
 
     <footer class="hud-footer">
       <span>Datenstand: SPACE GAME <strong id="footer-version">0.6.1-alpha</strong> · Guides: <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">spacegame-wiki.lomengrace.de</a><span id="footer-visits" class="footer-visits" title="Anonymer, cookie-freier Aufrufzähler der Online-Version (GoatCounter)" hidden></span></span>
-      <span>Overlay: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Strg+K</code> Suche</span>
+      <span id="footer-mode-hints">WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> nur im Download-Overlay</span>
     </footer>
   </div>
 
