@@ -344,6 +344,7 @@
       renderAll,
       syncAndRenderAll,
       switchTab,
+      switchMarketSubtab,
       switchFittingSubtab,
       switchGuideSubtab,
       switchTimerSubtab,

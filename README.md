@@ -72,7 +72,7 @@
 
 ## Module & Features
 
-1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (inkl. Wiki-Combat-Preset), *Erste Schritte & Steuerung*, *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
+1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (inkl. Wiki-Combat-Preset), *Nach der Weasel* (Sprungantrieb I, Stargate, Sprungtanks & nächste Schiffe), *App-Hilfe & Overlay*, *Erste Schritte & Steuerung*, *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
 2. **Beste Wege** – Ranking profitabler Aktivitäten pro Stunde inkl. exakter Berücksichtigung von Abbau-Zyklen und übrigem Frachtraum-Restplatz (verhindert unnötige Leerfahrten).
 3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets.
 4. **Markt & Routen** – Marktpreise mit Min-/Max-Spannen, Handelsrouten, kompletter Modulvergleich sowie Warp- & Sprung-Rechner.

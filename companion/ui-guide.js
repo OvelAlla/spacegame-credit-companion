@@ -134,6 +134,7 @@
               <button class="btn-primary" data-load-preset="weasel_combat_starter">Weasel Wiki-Kampf-Fit laden</button>
               <button class="btn-ghost" data-load-preset="matsushima_miner">Matsushima Dauer-Miner</button>
               <button class="btn-ghost" id="btn-guide-calc-weasel-combat">Alle 4 Kampf-Module berechnen →</button>
+              <button class="btn-mini accent-btn" id="btn-guide-to-progression">Weasel erreicht? Weiter zu Sprungantrieb &amp; Schiffen →</button>
             </div>
           </div>
         </div>
@@ -189,6 +190,198 @@
         ]);
       });
     }
+
+    const toProgBtn = document.getElementById('btn-guide-to-progression');
+    if (toProgBtn) {
+      toProgBtn.addEventListener('click', () => ctx.switchGuideSubtab('progression'));
+    }
+  }
+
+  function renderProgressionSection(ctx) {
+    const { fmtCr, esc } = ctx;
+    const el = document.getElementById('guide-progression-content');
+    if (!el) return;
+
+    const getImg = (id) => (ctx.getShipImageSrc ? ctx.getShipImageSrc(id) : '');
+    const jumpCardData = [
+      {
+        shipId: 'hull_miner',
+        badge: 'S2: 40 Eridani B · 1 Sprung',
+        badgeCls: 'good',
+        title: 'Armadillo — Bergbau-Spezialist',
+        meta: '350.000 Cr · 800 m³ Basis (bis 1.600 m³) · +25 % Bergbau-Ertrag · 3/3/2 (M) · 102 CPU / 162 PG',
+        desc: 'Beste erste Wahl nach der Weasel, wenn du über Mining schnell Millionen verdienen willst.',
+        presetId: 'armadillo_miner',
+        presetLabel: 'Preset: Triple-Laser II'
+      },
+      {
+        shipId: 'hull_hauler',
+        badge: 'S2: 40 Eridani B · 1 Sprung',
+        badgeCls: 'good',
+        title: 'GX3 — Schwerer Frachter',
+        meta: '350.000 Cr · 3.000 m³ Basis (bis 9.000 m³) · 0/3/4 (L) · 95 CPU / 150 PG',
+        desc: 'Ideal für Inter-System-Handel & Kolonie-Versorgung. Achtung: 0 High-Slots — kein Mining & keine Waffen!',
+        presetId: 'gx3_hauler',
+        presetLabel: 'Preset: Max-Hauler'
+      },
+      {
+        shipId: 'hull_combat',
+        badge: 'S3: Procyon · 2 Sprünge',
+        badgeCls: 'warn',
+        title: 'Moskva — Dediziertes Kampfschiff',
+        meta: '350.000 Cr · 80 m³ Fracht · 4/3/3 (M) · 141 CPU / 228 PG · +80 % Dynamo',
+        desc: '4 High-Slots & 100 % Deflektor-Faktor — Top-Schiff für PvE-Wellen, Kopfgeld & Bauplan-Loot.',
+        presetId: 'moskva_pve',
+        presetLabel: 'Preset: PvE Voll-Fit'
+      },
+      {
+        shipId: 'hull_luxus',
+        badge: 'nur Werft S3: Procyon · Bau',
+        badgeCls: '',
+        title: 'Märzbach — Endgame-Luxusschiff',
+        meta: '~7.800.000 Cr Bauwert · 60 m³ Fracht · 2/3/3 (S) · 104 CPU / 156 PG',
+        desc: 'Nicht kaufbar! Wird in der Werft Procyon aus Bauplan Märzbach + 120 Rumpfsegmenten, 259 Energieblöcken, 165 Antriebskernen, 308 Steuereinheiten, 819 Deuterium, 884 Helium-3 & 19 Alien-Fragmenten gebaut.',
+        goalItemId: 'hull_luxus',
+        goalLabel: 'Im Ziel-Rechner planen →'
+      }
+    ];
+
+    el.innerHTML = `
+      <div class="alert-banner">
+        <strong>Warum du aus tau Ceti raus musst:</strong> Im Startsystem <em>tau Ceti (S1)</em> verkauft die Werft nur <strong>Matsushima</strong> und <strong>Weasel</strong>. Alle nächsten Schiffe (<strong>Armadillo</strong>, <strong>GX3</strong>, <strong>Moskva</strong> &amp; der Bau der <strong>Märzbach</strong>) liegen in den Nachbarsystemen <strong>S2</strong> und <strong>S3</strong> — dafür brauchst du die <strong>Weasel</strong>, einen <strong>Sprungantrieb I</strong> und gefüllte <strong>Sprungtanks</strong> fürs Stargate!
+      </div>
+
+      <div class="grid-2col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Sprungantrieb, Stargate &amp; Sprungtanks</h2>
+            <span class="badge">Ab 114 CPU / 175 PG</span>
+          </div>
+
+          <div class="stepper-list">
+            <div class="stepper-item">
+              <span class="stepper-badge">1</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Warum erst ab der Weasel? (CPU/PG-Limit)</div>
+                <div class="stepper-desc"><strong>Sprungantrieb I</strong> belegt im Drive-Slot <strong>45 CPU / 90 PG</strong> (ersetzt Antrieb I/II, liefert dafür <strong>200 kW Dynamo</strong> &amp; 3 AU/s Warp). Die Matsushima hat nur 38 CPU / 78 PG — erst die <strong>Weasel (114 CPU / 175 PG)</strong> kann ihn einbauen.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">2</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Sprungantrieb I beschaffen (~200.000 Cr Kauf oder Bau)</div>
+                <div class="stepper-desc">Am schnellsten direkt am Stationsmarkt kaufen (Basispreis 173.913 Cr, bei 100 % Lager <strong>~200.000 Cr</strong>; in S1/S2/S3). Eigenbau in der Fabrik kostet 38.500 Cr Gebühr + <em>Bauplan Sprungantrieb</em>, 3× Antriebskern, 3× Steuereinheit, 1× Energieblock, 4× Fremdmetall, 6× Deuterium &amp; 3× Helium-3.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">3</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Gefüllte Sprungtanks einpacken (1 Tank = 1 Sprung)</div>
+                <div class="stepper-desc">Jeder einzelne Stargate-Sprung verbraucht <strong>1× „Sprungtank, gefüllt“</strong> (<code>3,3 m³</code> im Frachtraum, Festpreis <strong>18.880 Cr</strong> am Markt). Nach S2 = 1 Sprung (<strong>2 Tanks Hin+Rück</strong>); nach S3 oder S4 = 2 Sprünge über S2 (<strong>4 Tanks Hin+Rück</strong>!). Der leere Tank bleibt übrig und lässt sich in der Raffinerie mit <strong>4× Deuterium (S2) + 2× Helium-3 (S3)</strong> wieder füllen.</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">4</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Sprung-Verschleiß &amp; Kredit-Polster beachten</div>
+                <div class="stepper-desc">Jeder Stargate-Sprung verursacht <strong>20 % Verschleiß</strong> am Sprungantrieb (plus normalen Warp-Verschleiß). Inkl. Tank &amp; Reparatur-Material (5× Schaltkreise + 10× Alu) kostet 1 Sprung ca. <strong>25.562 Cr</strong> — plane immer Reserve für den Rücksprung ein!</div>
+              </div>
+            </div>
+            <div class="stepper-item">
+              <span class="stepper-badge">5</span>
+              <div class="stepper-body">
+                <div class="stepper-title">Schiffskauf im Zielsystem (Achtung 0.6.1!)</div>
+                <div class="stepper-desc">Nimm neben dem Rumpfpreis (<strong>350.000 Cr</strong>) direkt Credits für Module mit — ein neues Schiff legt seit 0.6.1 ohne eingebauten Antrieb nicht mehr ab! Deine Weasel bleibt sicher im Hangar; für interstellare Flüge kannst du den Sprungantrieb I einfach auf das neue Schiff umbauen.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <h3>System-Verbindungen über das Stargate</h3>
+            <div class="info-list">
+              <div class="info-item">
+                <div class="info-title">S1 tau Ceti ↔ S2 40 Eridani B</div>
+                <div class="info-desc"><strong>1 Sprung</strong> · Sicher (PvE) · Werft: <strong>Armadillo</strong> &amp; <strong>GX3</strong></div>
+              </div>
+              <div class="info-item">
+                <div class="info-title">S1 tau Ceti → S2 → S3 Procyon</div>
+                <div class="info-desc"><strong>2 Sprünge</strong> (über S2) · Sicher (PvE) · Werft: <strong>Moskva</strong> · Bau: <strong>Märzbach</strong></div>
+              </div>
+              <div class="info-item">
+                <div class="info-title">S1 tau Ceti → S2 → S4 epsilon Eridani</div>
+                <div class="info-desc"><strong>2 Sprünge</strong> (über S2) · <span class="neg"><strong>PvP-Zone!</strong> (2× Kopfgeld)</span> · High-End-Handel</div>
+              </div>
+            </div>
+            <div class="btn-group" style="margin-top:10px;">
+              <button class="btn-mini accent-btn" id="btn-prog-goal-jump">Sprungantrieb I im Ziel-Rechner →</button>
+              <button class="btn-mini" id="btn-prog-goal-tank">Sprungtank füllen berechnen →</button>
+              <button class="btn-mini" id="btn-prog-open-warp">Warp &amp; Sprung-Rechner →</button>
+              <button class="btn-mini" id="btn-prog-open-routes">Handelsrouten →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Welches Schiff nach der Weasel?</h2>
+            <span class="badge green">S2 · S3 · Bau</span>
+          </div>
+
+          <div class="card-list">
+            ${jumpCardData.map((c) => {
+              const imgSrc = getImg(c.shipId);
+              return `
+                <div class="act-card">
+                  <div class="ship-banner" style="margin-bottom:8px;">
+                    ${imgSrc ? `<img class="ship-portrait" src="${esc(imgSrc)}" alt="${esc(c.title)}" loading="lazy" />` : ''}
+                    <div class="ship-banner-body">
+                      <div class="ship-banner-title">
+                        <span>${esc(c.title)}</span>
+                        <span class="tag ${c.badgeCls}">${esc(c.badge)}</span>
+                      </div>
+                      <div class="ship-banner-meta">${esc(c.meta)}</div>
+                    </div>
+                  </div>
+                  <div class="muted">${esc(c.desc)}</div>
+                  <div class="btn-group" style="margin-top:8px;">
+                    <button class="btn-mini accent-btn" data-prog-ship="${esc(c.shipId)}">Fitting-Sim →</button>
+                    ${c.presetId ? `<button class="btn-mini" data-prog-preset="${esc(c.presetId)}">${esc(c.presetLabel)}</button>` : ''}
+                    ${c.goalItemId ? `<button class="btn-mini" id="btn-prog-goal-luxus">${esc(c.goalLabel)}</button>` : ''}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const btnJump = document.getElementById('btn-prog-goal-jump');
+    if (btnJump) btnJump.addEventListener('click', () => ctx.openGoalItem('mod_jump_drive_1', 1));
+    const btnTank = document.getElementById('btn-prog-goal-tank');
+    if (btnTank) btnTank.addEventListener('click', () => ctx.openGoalItem('fuel_jump_tank', 1));
+    const btnWarp = document.getElementById('btn-prog-open-warp');
+    if (btnWarp) {
+      btnWarp.addEventListener('click', () => {
+        ctx.switchTab('fitting');
+        ctx.switchFittingSubtab('warp');
+      });
+    }
+    const btnRoutes = document.getElementById('btn-prog-open-routes');
+    if (btnRoutes) {
+      btnRoutes.addEventListener('click', () => {
+        ctx.switchTab('market');
+        if (ctx.switchMarketSubtab) ctx.switchMarketSubtab('routes');
+      });
+    }
+    const btnLuxus = document.getElementById('btn-prog-goal-luxus');
+    if (btnLuxus) btnLuxus.addEventListener('click', () => ctx.openGoalItem('hull_luxus', 1));
+
+    el.querySelectorAll('[data-prog-ship]').forEach((btn) => {
+      btn.addEventListener('click', () => ctx.openShipInFitting(btn.dataset.progShip));
+    });
+    el.querySelectorAll('[data-prog-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => ctx.loadFittingPreset(btn.dataset.progPreset));
+    });
   }
 
   function renderAppHelpSection(ctx) {
@@ -678,6 +871,7 @@
 
   function renderGuide(ctx) {
     renderWeaselSection(ctx);
+    renderProgressionSection(ctx);
     renderAppHelpSection(ctx);
     renderBasicsSection(ctx);
     renderEnergySection(ctx);
@@ -862,6 +1056,7 @@
     const entries = [
       { kind: 'App-Hilfe', label: 'WebApp vs. Download-Overlay (Alt+F8, Vollbild randlos, Anleitung)', keywords: 'overlay webapp alt f8 f9 f10 hotkey vollbild randlos fenster download anleitung hilfe funktioniert nicht', action: { type: 'guide', sub: 'apphelp' } },
       { kind: 'Guide', label: 'Road to Weasel (9-Schritte-Checkliste & Kampf-Fit)', keywords: 'road to weasel einsteiger checkliste kampf fit anfaenger', action: { type: 'guide', sub: 'weasel' } },
+      { kind: 'Guide', label: 'Nach der Weasel: Sprungantrieb, Stargate & nächste Schiffe', keywords: 'nach der weasel sprungantrieb sprungtank stargate sprung armadillo gx3 moskva märzbach kaufen procyon eridani weiter', action: { type: 'guide', sub: 'progression' } },
       { kind: 'Guide', label: 'Notfall: Kessler rufen (nur tau Ceti!)', keywords: 'notfall kessler rufen treibstoff tank leer rettung hilfe', action: { type: 'guide', sub: 'energy' } },
       { kind: 'Guide', label: 'Notfall: Blackout / Batterie leer / ⚡ LADEN', keywords: 'blackout batterie leer energie abzapfen strom notfall', action: { type: 'guide', sub: 'energy' } },
       { kind: 'Guide', label: 'Notfall: Warp-Socket auf 0 % (5 Min. Logout-Schlepp)', keywords: 'warp socket 0 prozent abschleppen werft ausloggen', action: { type: 'guide', sub: 'energy' } },
