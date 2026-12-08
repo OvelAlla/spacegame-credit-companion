@@ -2,8 +2,8 @@
 setlocal
 cd /d "%~dp0"
 
-echo [1/2] Kompiliere SPACE GAME Credit Companion (.NET 8 Single-File EXE)...
-dotnet publish "desktop\SpaceGameCompanion.csproj" -c Release -r win-x64 --self-contained false -o "desktop\publish"
+echo [1/2] Kompiliere SPACE GAME Credit Companion (Self-Contained .NET 8 Single-File EXE)...
+dotnet publish "desktop\SpaceGameCompanion.csproj" -c Release -r win-x64 --self-contained true -o "desktop\publish"
 if errorlevel 1 (
   echo.
   echo FEHLER beim Bauen der EXE. Pruefe ob das .NET 8 SDK und Internet fuer NuGet-Restore verfuegbar sind.
@@ -20,5 +20,5 @@ if errorlevel 1 (
 )
 
 echo.
-echo Fertig! Starte SpaceGameCompanion.exe per Doppelklick.
+echo Fertig! SpaceGameCompanion.exe ist eigenstaendig lauffaehig (ohne .NET-Installation). Starte sie per Doppelklick.
 exit /b 0

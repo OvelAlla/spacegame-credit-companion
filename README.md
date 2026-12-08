@@ -11,14 +11,17 @@
     <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw"><img src="https://img.shields.io/badge/YouTube-Quiq_Aerospace-F5B700?style=flat-square&logo=youtube&logoColor=FF0000&labelColor=18181B" alt="YouTube Quiq Aerospace" /></a>
   </p>
   <p>
-    100 % Offline-WebApp, Windows-Overlay &amp; OBS-Widget für <strong>SPACE GAME</strong>.<br />
-    Kein Eingriff in den Spielclient – alle Spieldaten, Loadouts &amp; Einstellungen bleiben lokal in deinem Browser.
+    100 % eigenständiges Windows-Overlay (<code>.exe</code>), OBS-Widget &amp; optionale Online-WebApp für <strong>SPACE GAME</strong>.<br />
+    Kein Eingriff in den Spielclient – alle Spieldaten, Loadouts &amp; Einstellungen bleiben lokal auf deinem PC.
   </p>
   <p>
+    <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">
+      <img src="https://img.shields.io/badge/WINDOWS--OVERLAY_(.EXE)_LADEN-%E2%86%92-F5B700?style=for-the-badge&labelColor=18181B" alt="Windows-Overlay (.exe) laden" />
+    </a>
     <a href="https://ovelalla.github.io/spacegame-credit-companion/">
-      <img src="https://img.shields.io/badge/LIVE--WEBAPP_JETZT_STARTEN-%E2%86%92-F5B700?style=for-the-badge&labelColor=18181B" alt="Live-WebApp jetzt starten" />
+      <img src="https://img.shields.io/badge/ONLINE--WEBAPP_(OPTIONAL)-%E2%86%92-27272A?style=for-the-badge&labelColor=18181B" alt="Online-WebApp starten" />
     </a><br />
-    <sub><a href="https://ovelalla.github.io/spacegame-credit-companion/">https://ovelalla.github.io/spacegame-credit-companion/</a></sub>
+    <sub>Overlay-Download: <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">GitHub Releases (SpaceGameCompanion.exe)</a> · Browser-Version: <a href="https://ovelalla.github.io/spacegame-credit-companion/">ovelalla.github.io/spacegame-credit-companion</a></sub>
   </p>
 </div>
 
@@ -44,23 +47,24 @@
 
 ## So nutzt du die App
 
-### 1. Direkt im Browser (empfohlen – ohne Download)
-Öffne einfach **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** – die App läuft sofort auf dem PC, Zweitmonitor oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.  
-*(Hinweis: Systemweite Hotkeys wie `Alt+F8` / `Alt+F9` / `Alt+F10` funktionieren technisch nur in der Windows-Download-Version – im Browser öffnen sie die kompakte Ansicht nicht über dem Spiel.)*
+### 1. Windows-Overlay-App (`SpaceGameCompanion.exe`) — empfohlen für Spieler
+* Lade **`SpaceGameCompanion.exe`** direkt unter [**GitHub Releases**](https://github.com/OvelAlla/spacegame-credit-companion/releases/latest) herunter und starte sie per Doppelklick.
+* **Keine Installation nötig:** Portable Single-File-`.exe` mit eingebauter Laufzeit – kein `.NET`-Install, kein ZIP-Entpacken, kein `cmd.exe` und kein Browser-Hack. *(Nutzt lediglich die in Windows 10/11 enthaltene Edge WebView2-Komponente.)*
+* **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild verdeckt Windows jedes Overlay und fängt `Alt+F8` ab)*.
+* **Windows SmartScreen-Hinweis:** Bei einer neuen, nicht kostenpflichtig signierten Open-Source-`.exe` zeigt Windows ggf. *„Der Computer wurde durch Windows geschützt“* → klicke auf **Weitere Informationen → Trotzdem ausführen**.
+* **Falls `Alt+F8` nicht reagiert:** Unten rechts in der Windows-Taskleiste erscheint das gelbe **Tray-Icon** (Rechtsklick-Menü steuert Ein-/Ausblenden, Transparenz & Immer im Vordergrund auch per Maus). Belegt NVIDIA/AMD/Discord `Alt+F8` oder läuft das Spiel als Administrator, starte `SpaceGameCompanion.exe` ebenfalls als Administrator.
 
-### 2. Als Windows-Overlay über dem Spiel (Always-on-Top)
-* Klicke oben rechts auf dieser Seite auf **Code → Download ZIP** und entpacke den Ordner.
-* **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild verdeckt Windows das Overlay und fängt `Alt+F8` ab)*.
-* Starte **`Start-Overlay.bat`** per Doppelklick *(nutzt Microsoft Edge oder Google Chrome im kompakten App-Fenster)*.
-* **Falls `Alt+F8` nicht reagiert:** Über das gelbe Symbol unten rechts in der Windows-Taskleiste (Tray-Icon → Rechtsklick) lässt sich alles direkt schalten; belegt NVIDIA/AMD/Discord `Alt+F8` oder läuft das Spiel als Administrator, starte `Start-Overlay.bat` ebenfalls als Administrator.
-* *(Wer die App lieber lokal im normalen Browser öffnet, startet einfach `Start-WebApp.bat`.)*
-
-| Tastenkombination | Funktion |
+| Steuerung | Funktion |
 | :--- | :--- |
 | **`Alt + F8`** | Overlay ein- / ausblenden |
-| **`Alt + F9`** | Transparenz wechseln (~95 % / ~78 % / ~61 %) |
+| **`Alt + F9`** | Transparenz wechseln (`100 %` / `85 %` / `70 %` / `55 %`) |
+| **`Deckkraft-Slider`** | Stufenlose Live-Transparenz (`40 % – 100 %`) direkt in der Statusleiste |
 | **`Alt + F10`** | Immer im Vordergrund (Always-on-Top) an / aus |
 | **`Strg + K`** | Globale Schnellsuche (Items, Schiffe, Module, Systeme, Guides) |
+
+### 2. Direkt im Browser (optional — ohne Download)
+Öffne **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** auf dem Zweitmonitor, Laptop oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.  
+*(Hinweis: Systemweite Hotkeys wie `Alt+F8` / `Alt+F9` / `Alt+F10` und das Schweben über dem Spiel funktionieren technisch nur in `SpaceGameCompanion.exe`.)*
 
 ### 3. OBS-Widget für Streamer
 * Direkt online als **Browser-Quelle** in OBS einbinden:
@@ -97,9 +101,10 @@ Lizenziert unter der [MIT License](LICENSE).
 ---
 
 <details>
-<summary>Für Entwickler: Desktop-EXE selbst bauen &amp; Tests ausführen</summary>
+<summary>Für Entwickler: Desktop-EXE selbst bauen, Legacy-Skripte &amp; Tests</summary>
 
-* **Desktop-App (`.NET 8` + WebView2) bauen:** Im Ordner `desktop/` liegt das WinForms-WebView2-Projekt. Mit installiertem **.NET 8 SDK** unter Windows einfach `Build-Exe.bat` ausführen → erzeugt eine portable `SpaceGameCompanion.exe`.
+* **Self-Contained Desktop-EXE (`.NET 8` + WebView2, `win-x64`) bauen:** Im Ordner `desktop/` liegt das WinForms-WebView2-Projekt. Mit installiertem **.NET 8 SDK** unter Windows einfach `Build-Exe.bat` ausführen (`--self-contained true` Single-File) → erzeugt die eigenständige `SpaceGameCompanion.exe`.
+* **Legacy-Skript-Fallbacks (falls gewünscht):** `Start-Overlay.bat` (PowerShell + Edge/Chrome `--app`) und `Start-WebApp.bat` bleiben als schlanke Skript-Varianten im Repo erhalten.
 * **Berechnungs-Tests ausführen:**
   ```powershell
   node companion/test-calculator.js

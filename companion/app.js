@@ -365,10 +365,13 @@
     };
   }
 
-  function applyOverlayOpacity(rawPct) {
+  function applyOverlayOpacity(rawPct, fromHost) {
     const num = Number(rawPct);
     const pct = Math.max(40, Math.min(100, Math.round(Number.isFinite(num) ? num : 100)));
     state.overlayOpacityPct = pct;
+    if (fromHost) {
+      saveState();
+    }
 
     const slider = document.getElementById('cfg-overlay-opacity');
     const lbl = document.getElementById('lbl-overlay-opacity');
@@ -389,11 +392,13 @@
       if (overlayToken) {
         document.title = `SPACE GAME Credit Companion [OV:${overlayToken}:OP:${pct}]`;
       }
-      try {
-        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
-          window.chrome.webview.postMessage({ type: 'setOpacity', pct });
-        }
-      } catch {}
+      if (!fromHost) {
+        try {
+          if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+            window.chrome.webview.postMessage({ type: 'setOpacity', pct });
+          }
+        } catch {}
+      }
     }
   }
 
@@ -433,12 +438,22 @@
       if (opSlider) opSlider.disabled = false;
       if (opField) opField.classList.remove('is-disabled');
       if (opHint) opHint.textContent = '(Alt+F9)';
+      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.addEventListener === 'function') {
+        window.chrome.webview.addEventListener('message', (ev) => {
+          try {
+            const msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+            if (msg && msg.type === 'opacityChanged' && msg.pct != null) {
+              applyOverlayOpacity(msg.pct, true);
+            }
+          } catch {}
+        });
+      }
       applyOverlayOpacity(state.overlayOpacityPct != null ? state.overlayOpacityPct : 100);
     } else {
       if (opSlider) opSlider.disabled = true;
       if (opField) opField.classList.add('is-disabled');
       if (opHint) {
-        opHint.innerHTML = '(nur im <button type="button" id="btn-opacity-overlay-help" class="footer-link-btn">Download-Overlay</button>)';
+        opHint.innerHTML = '(nur in der <button type="button" id="btn-opacity-overlay-help" class="footer-link-btn">Overlay-App (.exe)</button>)';
         const opHelpBtn = document.getElementById('btn-opacity-overlay-help');
         if (opHelpBtn) {
           opHelpBtn.addEventListener('click', (e) => {
@@ -457,7 +472,7 @@
       if (isNativeOverlay) {
         footerHints.innerHTML = 'Overlay aktiv: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Alt+F10</code> TopMost · <code>Strg+K</code> Suche';
       } else {
-        footerHints.innerHTML = 'WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> nur im <button type="button" id="btn-footer-overlay-help" class="footer-link-btn">Download-Overlay →</button>';
+        footerHints.innerHTML = 'WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> in der <button type="button" id="btn-footer-overlay-help" class="footer-link-btn">Windows-Overlay-App (.exe) →</button>';
         const helpBtn = document.getElementById('btn-footer-overlay-help');
         if (helpBtn) {
           helpBtn.addEventListener('click', () => {

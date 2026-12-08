@@ -390,10 +390,10 @@
 
     const modeBanner = ctx.isNativeOverlay
       ? `<div class="alert-banner">
-          <strong>Aktiver Modus: Windows-Overlay (Download-Version)</strong> — Globale Hotkeys (<code>Alt+F8</code> Ein/Aus, <code>Alt+F9</code> Transparenz, <code>Alt+F10</code> Immer im Vordergrund) sind aktiv. Wichtig: Stelle im Spiel <em>SPACE GAME</em> unter Grafik <strong>Vollbild (randlos)</strong> oder <strong>Fenstermodus</strong> ein, damit Windows das Overlay über dem Spiel anzeigen kann!
+          <strong>Aktiver Modus: Windows-Overlay-App</strong> — Globale Hotkeys (<code>Alt+F8</code> Ein/Aus, <code>Alt+F9</code> Transparenz, <code>Alt+F10</code> Immer im Vordergrund) sowie der Live-Deckkraft-Slider (40–100 %) in der Statusleiste sind aktiv. Wichtig: Stelle in <em>SPACE GAME</em> unter Grafik <strong>Vollbild (randlos)</strong> oder <strong>Fenstermodus</strong> ein, damit Windows das Overlay über dem Spiel anzeigen kann!
         </div>`
       : `<div class="alert-banner">
-          <strong>Aktiver Modus: Online-WebApp (Browser)</strong> — Im normalen Browser können Tasten wie <code>Alt+F8</code> technisch <strong>nicht</strong> systemweit über dem Spiel abgefangen werden. Für das schwebende Overlay mit globalen Hotkeys lade dir auf GitHub die kostenlose Download-Version (<em>Code → Download ZIP → Start-Overlay.bat</em>).
+          <strong>Aktiver Modus: Online-WebApp (optional, Browser)</strong> — Im normalen Browser können Tasten wie <code>Alt+F8</code> technisch <strong>nicht</strong> systemweit über dem Spiel abgefangen werden. Für das schwebende Overlay mit globalen Hotkeys &amp; Live-Deckkraft lade dir auf GitHub die eigenständige Windows-App <strong><code>SpaceGameCompanion.exe</code></strong> unter <em>Releases</em> herunter (keine Installation nötig).
         </div>`;
 
     el.innerHTML = `
@@ -401,7 +401,7 @@
       <div class="grid-2col">
         <div class="panel">
           <div class="panel-head">
-            <h2>WebApp vs. Download-Overlay</h2>
+            <h2>Overlay-App (.exe) vs. Online-WebApp</h2>
             <span class="badge">${ctx.isNativeOverlay ? 'Overlay aktiv' : 'WebApp aktiv'}</span>
           </div>
 
@@ -410,52 +410,47 @@
               <thead>
                 <tr>
                   <th>Funktion</th>
-                  <th>Online-WebApp (Browser)</th>
-                  <th>Download-Overlay (Windows)</th>
+                  <th>Windows-Overlay (<code>.exe</code>)</th>
+                  <th>Online-WebApp (optional)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Start &amp; Updates</strong></td>
-                  <td>Sofort per Link (immer aktuell)</td>
-                  <td><code>Start-Overlay.bat</code> (Edge/Chrome)</td>
+                  <td><strong>Start &amp; Voraussetzungen</strong></td>
+                  <td class="pos"><code>SpaceGameCompanion.exe</code> (portabel, ohne Installer &amp; ohne .NET)</td>
+                  <td>Sofort im Browser / Zweitmonitor / Handy</td>
                 </tr>
                 <tr>
                   <td><strong>Immer im Vordergrund (<code>Alt+F10</code>)</strong></td>
-                  <td>Nein (Tab / Zweitmonitor)</td>
                   <td class="pos">Ja — schwebt über dem Spiel</td>
+                  <td>Nein (Browser-Tab)</td>
                 </tr>
                 <tr>
                   <td><strong>Ein-/Ausblenden (<code>Alt+F8</code>)</strong></td>
-                  <td class="muted">Nein (Browser blockiert Hotkey)</td>
                   <td class="pos">Ja — global auch im Spiel</td>
+                  <td class="muted">Nein (Browser blockiert Hotkey)</td>
                 </tr>
                 <tr>
                   <td><strong>Transparenz (<code>Alt+F9</code>)</strong></td>
+                  <td class="pos">Ja (Live-Slider 40–100 % &amp; <code>Alt+F9</code>)</td>
                   <td class="muted">Nein</td>
-                  <td class="pos">Ja (~95 % / ~78 % / ~61 %)</td>
                 </tr>
                 <tr>
                   <td><strong>Schnellsuche (<code>Strg+K</code>)</strong></td>
-                  <td>Ja (im Browser-Tab)</td>
                   <td>Ja (im Overlay-Fenster)</td>
-                </tr>
-                <tr>
-                  <td><strong>Handy / Zweitmonitor</strong></td>
-                  <td class="pos">Ja (ideal ohne Download)</td>
-                  <td>Windows 10 / 11 PC</td>
+                  <td>Ja (im Browser-Tab)</td>
                 </tr>
                 <tr>
                   <td><strong>Datenspeicherung</strong></td>
+                  <td>Lokal in der Overlay-App</td>
                   <td>Lokal im Browser</td>
-                  <td>Lokal pro Overlay-Profil</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="step-block">
-            <h3>Overlay einrichten &amp; wenn <code>Alt+F8</code> nicht reagiert</h3>
+            <h3>Overlay-App einrichten &amp; wenn <code>Alt+F8</code> nicht reagiert</h3>
             <div class="stepper-list">
               <div class="stepper-item">
                 <span class="stepper-badge">1</span>
@@ -467,20 +462,20 @@
               <div class="stepper-item">
                 <span class="stepper-badge">2</span>
                 <div class="stepper-body">
-                  <div class="stepper-title">Download-Overlay statt Browser-Link nutzen</div>
-                  <div class="stepper-desc">Über die Webseite oder <code>Start-WebApp.bat</code> funktioniert <code>Alt+F8</code> nicht. Auf GitHub <strong>Code → Download ZIP</strong> laden, entpacken und <code>Start-Overlay.bat</code> starten.</div>
+                  <div class="stepper-title"><code>SpaceGameCompanion.exe</code> herunterladen &amp; starten</div>
+                  <div class="stepper-desc">Unter GitHub <strong>Releases</strong> laden und direkt per Doppelklick starten (kein .NET-Install, kein Entpacken, kein <code>cmd.exe</code> nötig). Falls Windows SmartScreen warnt: <em>„Weitere Informationen → Trotzdem ausführen“</em> (Open-Source-Fan-Tool ohne kostenpflichtige Signatur).</div>
                 </div>
               </div>
               <div class="stepper-item">
                 <span class="stepper-badge">3</span>
                 <div class="stepper-body">
                   <div class="stepper-title">Tray-Icon &amp; Hotkey-Konflikte prüfen</div>
-                  <div class="stepper-desc">Unten rechts in der Windows-Taskleiste erscheint das gelbe Companion-Symbol (Rechtsklick-Menü steuert auch ohne Hotkey). Belegt NVIDIA/AMD/Discord <code>Alt+F8</code> oder läuft das Spiel als Admin, <code>Start-Overlay.bat</code> ebenfalls als Admin starten.</div>
+                  <div class="stepper-desc">Unten rechts in der Windows-Taskleiste erscheint das gelbe Companion-Symbol (Rechtsklick-Menü steuert <code>Alt+F8</code>, <code>Alt+F9</code>, <code>Alt+F10</code> &amp; Deckkraft auch ohne Hotkey). Belegt NVIDIA/AMD/Discord <code>Alt+F8</code> oder läuft das Spiel als Admin, <code>SpaceGameCompanion.exe</code> ebenfalls als Admin starten.</div>
                 </div>
               </div>
             </div>
             <div class="btn-group" style="margin-top:10px;">
-              <a class="btn-mini accent-btn" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="https://github.com/OvelAlla/spacegame-credit-companion" target="_blank" rel="noopener noreferrer">GitHub &amp; Download-Overlay (ZIP) ↗</a>
+              <a class="btn-mini accent-btn" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest" target="_blank" rel="noopener noreferrer">Windows-Overlay (.exe) laden ↗</a>
               <a class="btn-mini" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="https://github.com/OvelAlla/spacegame-credit-companion/discussions" target="_blank" rel="noopener noreferrer">Community-Loadouts (Forum) ↗</a>
             </div>
           </div>
@@ -497,7 +492,7 @@
               <span class="stepper-badge">1</span>
               <div class="stepper-body">
                 <div class="stepper-title">Status-Leiste oben (einklappbar)</div>
-                <div class="stepper-desc">Klick auf <code>S1: tau Ceti | ... Cr | Lager: 100 %</code> öffnet System, Credits und Marktlager-Stand — alle Rechner aktualisieren sich sofort live.</div>
+                <div class="stepper-desc">Klick auf <code>S1: tau Ceti | ... Cr | Lager: 100 %</code> öffnet System, Credits, Marktlager-Stand und den Live-<strong>Overlay-Deckkraft-Slider (40 % – 100 %)</strong> — alle Rechner aktualisieren sich sofort live.</div>
               </div>
             </div>
             <div class="stepper-item">
