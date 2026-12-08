@@ -139,6 +139,12 @@ public static class SgOverlayNative {
         const uint WM_CLOSE = 0x0010;
         PostMessage(hWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
     }
+
+    public static string GetTitle(IntPtr hWnd) {
+        StringBuilder sb = new StringBuilder(512);
+        GetWindowText(hWnd, sb, sb.Capacity);
+        return sb.ToString();
+    }
 }
 
 public class SgHotkeyWindow : NativeWindow, IDisposable {
@@ -186,7 +192,7 @@ if (-not $browserPath) {
 }
 
 $ovToken = [System.Guid]::NewGuid().ToString("N").Substring(0, 8)
-$ovTitleTag = "[OV:$ovToken]"
+$ovTitleTag = "[OV:$ovToken"
 
 $indexPath = Join-Path $PSScriptRoot "index.html"
 $overlayUrl = ([System.Uri]::new($indexPath)).AbsoluteUri + "?overlay=1&ovtoken=$ovToken"
@@ -232,6 +238,7 @@ $script:isTopMost = $true
 $script:alphaLevels = @(255, 215, 170) # 100%, ~84%, ~67%
 $script:alphaIndex = 0
 $script:userRequestedClose = $false
+$script:lastTitleOpacity = -1
 
 [SgOverlayNative]::SetTopMost($script:hwnd, $true)
 
@@ -327,12 +334,25 @@ $hkWin.add_HotkeyPressed({
     }
 })
 
-# Monitor overlay window closure
+# Monitor overlay window closure & live title opacity sync
 $watchTimer = New-Object System.Windows.Forms.Timer
-$watchTimer.Interval = 1200
+$watchTimer.Interval = 150
 $watchTimer.Add_Tick({
     if (-not [SgOverlayNative]::IsWindow($script:hwnd)) {
         [System.Windows.Forms.Application]::Exit()
+        return
+    }
+    $curTitle = [SgOverlayNative]::GetTitle($script:hwnd)
+    if ($curTitle -match ':OP:(\d+)\]') {
+        $pct = [Math]::Max(40, [Math]::Min(100, [int]$matches[1]))
+        if ($pct -ne $script:lastTitleOpacity) {
+            $script:lastTitleOpacity = $pct
+            if ($pct -ge 100) {
+                [SgOverlayNative]::ClearOpacity($script:hwnd)
+            } else {
+                [SgOverlayNative]::SetOpacity($script:hwnd, [byte][Math]::Round($pct * 2.55))
+            }
+        }
     }
 })
 $watchTimer.Start()

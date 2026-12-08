@@ -90,7 +90,8 @@
     activeLoadoutId: 'preset_matsushima_miner',
     routeRuns: [],
     activeRouteTimer: null,
-    statsFilterLoadoutId: 'all'
+    statsFilterLoadoutId: 'all',
+    overlayOpacityPct: 100
   };
 
   function loadState() {
@@ -119,6 +120,7 @@
 
   let state = loadState();
   let isNativeOverlay = false;
+  let overlayToken = '';
 
   function saveState() {
     try {
@@ -363,13 +365,48 @@
     };
   }
 
+  function applyOverlayOpacity(rawPct) {
+    const num = Number(rawPct);
+    const pct = Math.max(40, Math.min(100, Math.round(Number.isFinite(num) ? num : 100)));
+    state.overlayOpacityPct = pct;
+
+    const slider = document.getElementById('cfg-overlay-opacity');
+    const lbl = document.getElementById('lbl-overlay-opacity');
+    const summaryEl = document.getElementById('summary-opacity');
+    if (slider) slider.value = String(pct);
+    if (lbl) lbl.textContent = pct + ' %';
+    if (summaryEl) {
+      if (isNativeOverlay && pct < 100) {
+        summaryEl.textContent = `· Deckkraft: ${pct} %`;
+        summaryEl.hidden = false;
+      } else {
+        summaryEl.textContent = '';
+        summaryEl.hidden = true;
+      }
+    }
+
+    if (isNativeOverlay) {
+      if (overlayToken) {
+        document.title = `SPACE GAME Credit Companion [OV:${overlayToken}:OP:${pct}]`;
+      }
+      try {
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+          window.chrome.webview.postMessage({ type: 'setOpacity', pct });
+        }
+      } catch {}
+    }
+  }
+
   function initLayoutMode() {
     const params = new URLSearchParams(window.location.search);
     const ovToken = params.get('ovtoken');
+    const host = window.location.hostname || '';
+    const isEmbeddedApp = host === 'appassets.example' || host === 'app.spacegame.local';
+    isNativeOverlay = params.get('overlay') === '1' || isEmbeddedApp;
     if (params.get('overlay') === '1' && ovToken && /^[a-zA-Z0-9_-]{4,24}$/.test(ovToken)) {
-      document.title = `SPACE GAME Credit Companion [OV:${ovToken}]`;
+      overlayToken = ovToken;
+      document.title = `SPACE GAME Credit Companion [OV:${overlayToken}]`;
     }
-    isNativeOverlay = params.get('overlay') === '1' || window.location.hostname === 'appassets.example';
     if (params.get('overlay') === '1') {
       document.body.classList.add('overlay-mode');
     }
@@ -388,6 +425,32 @@
       document.body.classList.toggle('overlay-mode');
       syncLabel();
     });
+
+    const opSlider = document.getElementById('cfg-overlay-opacity');
+    const opField = document.getElementById('overlay-opacity-field');
+    const opHint = document.getElementById('overlay-opacity-hint');
+    if (isNativeOverlay) {
+      if (opSlider) opSlider.disabled = false;
+      if (opField) opField.classList.remove('is-disabled');
+      if (opHint) opHint.textContent = '(Alt+F9)';
+      applyOverlayOpacity(state.overlayOpacityPct != null ? state.overlayOpacityPct : 100);
+    } else {
+      if (opSlider) opSlider.disabled = true;
+      if (opField) opField.classList.add('is-disabled');
+      if (opHint) {
+        opHint.innerHTML = '(nur im <button type="button" id="btn-opacity-overlay-help" class="footer-link-btn">Download-Overlay</button>)';
+        const opHelpBtn = document.getElementById('btn-opacity-overlay-help');
+        if (opHelpBtn) {
+          opHelpBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            switchTab('guide');
+            switchGuideSubtab('apphelp');
+          });
+        }
+      }
+      applyOverlayOpacity(100);
+    }
 
     const footerHints = document.getElementById('footer-mode-hints');
     if (footerHints) {
@@ -1011,6 +1074,15 @@
       renderAll();
     });
 
+    const opSlider = document.getElementById('cfg-overlay-opacity');
+    if (opSlider) {
+      opSlider.addEventListener('input', (e) => {
+        if (!isNativeOverlay) return;
+        applyOverlayOpacity(Number(e.target.value));
+        saveState();
+      });
+    }
+
     document.getElementById('cfg-ship').addEventListener('change', (e) => {
       state.shipId = e.target.value;
       const ship = DATA.ships.find((s) => s.id === state.shipId);
@@ -1209,7 +1281,8 @@
       host !== '' &&
       host !== 'localhost' &&
       host !== '127.0.0.1' &&
-      host !== 'appassets.example';
+      host !== 'appassets.example' &&
+      host !== 'app.spacegame.local';
     if (!isOnlineHosted) return;
 
     const s = document.createElement('script');

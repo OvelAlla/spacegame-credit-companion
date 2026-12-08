@@ -111,6 +111,7 @@
           <span id="summary-credits" class="param-accent">0 Cr</span>
           <span class="param-sep" aria-hidden="true">|</span>
           <span id="summary-stock">Lager: 100 %</span>
+          <span id="summary-opacity" class="param-opacity" hidden></span>
           <span id="lbl-flags-count" class="param-flags"></span>
         </span>
         <span class="param-chevron" aria-hidden="true">▾</span>
@@ -128,6 +129,10 @@
           <label class="field compact slider-field">
             <span>Marktlager: <strong id="lbl-stock-ratio">100 %</strong></span>
             <input id="cfg-stock-ratio" type="range" min="25" max="180" step="5" value="100" />
+          </label>
+          <label id="overlay-opacity-field" class="field compact slider-field overlay-opacity-field">
+            <span>Overlay-Deckkraft: <strong id="lbl-overlay-opacity">100 %</strong> <span id="overlay-opacity-hint" class="overlay-opacity-hint"></span></span>
+            <input id="cfg-overlay-opacity" type="range" min="40" max="100" step="5" value="100" />
           </label>
         </div>
       </div>

@@ -209,6 +209,30 @@ internal sealed class MainForm : Form
                 }
             };
 
+            core.WebMessageReceived += (_, args) =>
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(args.WebMessageAsJson);
+                    var root = doc.RootElement;
+                    if (root.TryGetProperty("type", out var typeProp) &&
+                        typeProp.GetString() == "setOpacity" &&
+                        root.TryGetProperty("pct", out var pctProp) &&
+                        pctProp.TryGetInt32(out int pct))
+                    {
+                        int clamped = Math.Clamp(pct, 40, 100);
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke(new Action(() => SetOpacityPercent(clamped)));
+                        }
+                    }
+                }
+                catch
+                {
+                    // Ignore malformed messages
+                }
+            };
+
             core.Navigate($"https://{VirtualHost}/index.html?overlay=1");
         }
         catch (WebView2RuntimeNotFoundException)
