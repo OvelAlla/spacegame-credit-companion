@@ -12,6 +12,7 @@ Add-Type -AssemblyName System.Drawing
 
 $csharpCode = @"
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
@@ -24,6 +25,9 @@ public static class SgOverlayNative {
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
     [DllImport("user32.dll")]
     public static extern bool IsWindowVisible(IntPtr hWnd);
@@ -53,18 +57,42 @@ public static class SgOverlayNative {
     public static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha, uint dwFlags);
 
     [DllImport("user32.dll")]
+    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
     public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
 
     [DllImport("user32.dll")]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
-    public static IntPtr FindWindowByTitleContains(string needle) {
+    public static IntPtr[] SnapshotVisibleWindows() {
+        List<IntPtr> list = new List<IntPtr>();
+        EnumWindows(delegate(IntPtr hWnd, IntPtr lParam) {
+            if (IsWindowVisible(hWnd)) {
+                list.Add(hWnd);
+            }
+            return true;
+        }, IntPtr.Zero);
+        return list.ToArray();
+    }
+
+    public static IntPtr FindNewOverlayWindow(string requiredToken, IntPtr[] excludedHwnds) {
+        HashSet<long> excluded = new HashSet<long>();
+        if (excludedHwnds != null) {
+            for (int i = 0; i < excludedHwnds.Length; i++) {
+                excluded.Add(excludedHwnds[i].ToInt64());
+            }
+        }
         IntPtr found = IntPtr.Zero;
         EnumWindows(delegate(IntPtr hWnd, IntPtr lParam) {
             if (!IsWindowVisible(hWnd)) return true;
+            if (excluded.Contains(hWnd.ToInt64())) return true;
+            StringBuilder cls = new StringBuilder(256);
+            GetClassName(hWnd, cls, cls.Capacity);
+            if (!string.Equals(cls.ToString(), "Chrome_WidgetWin_1", StringComparison.Ordinal)) return true;
             StringBuilder sb = new StringBuilder(512);
             GetWindowText(hWnd, sb, sb.Capacity);
-            if (sb.ToString().IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0) {
+            if (sb.ToString().IndexOf(requiredToken, StringComparison.OrdinalIgnoreCase) >= 0) {
                 found = hWnd;
                 return false;
             }
@@ -91,6 +119,25 @@ public static class SgOverlayNative {
             SetWindowLong32(hWnd, GWL_EXSTYLE, ex | (int)WS_EX_LAYERED);
         }
         SetLayeredWindowAttributes(hWnd, 0, alpha, LWA_ALPHA);
+    }
+
+    public static void ClearOpacity(IntPtr hWnd) {
+        const int GWL_EXSTYLE = -20;
+        const long WS_EX_LAYERED = 0x00080000L;
+        const uint LWA_ALPHA = 0x00000002;
+        SetLayeredWindowAttributes(hWnd, 0, 255, LWA_ALPHA);
+        if (IntPtr.Size == 8) {
+            long ex = GetWindowLongPtr64(hWnd, GWL_EXSTYLE).ToInt64();
+            SetWindowLongPtr64(hWnd, GWL_EXSTYLE, new IntPtr(ex & ~WS_EX_LAYERED));
+        } else {
+            int ex = GetWindowLong32(hWnd, GWL_EXSTYLE);
+            SetWindowLong32(hWnd, GWL_EXSTYLE, ex & ~(int)WS_EX_LAYERED);
+        }
+    }
+
+    public static void CloseWindow(IntPtr hWnd) {
+        const uint WM_CLOSE = 0x0010;
+        PostMessage(hWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
     }
 }
 
@@ -138,8 +185,11 @@ if (-not $browserPath) {
     exit 1
 }
 
+$ovToken = [System.Guid]::NewGuid().ToString("N").Substring(0, 8)
+$ovTitleTag = "[OV:$ovToken]"
+
 $indexPath = Join-Path $PSScriptRoot "index.html"
-$overlayUrl = ([System.Uri]::new($indexPath)).AbsoluteUri + "?overlay=1"
+$overlayUrl = ([System.Uri]::new($indexPath)).AbsoluteUri + "?overlay=1&ovtoken=$ovToken"
 $normalUrl = ([System.Uri]::new($indexPath)).AbsoluteUri
 $obsWidgetPath = Join-Path $PSScriptRoot "obs-widget.html"
 $obsWidgetUrl = ([System.Uri]::new($obsWidgetPath)).AbsoluteUri
@@ -147,6 +197,8 @@ $userDataDir = Join-Path $env:LOCALAPPDATA "SpaceGameCompanionOverlay"
 
 $edgeArgs = @(
     "--app=$overlayUrl",
+    "--new-window",
+    "--no-default-browser-check",
     "--window-size=$Width,$Height",
     "--window-position=$PosX,$PosY",
     "--user-data-dir=`"$userDataDir`"",
@@ -154,13 +206,14 @@ $edgeArgs = @(
     "--disable-features=msEdgeSidebarV2"
 )
 
+[IntPtr[]]$preWindows = [SgOverlayNative]::SnapshotVisibleWindows()
 $proc = Start-Process -FilePath $browserPath -ArgumentList $edgeArgs -PassThru
 
-# Poll for the isolated overlay window handle (up to 15 seconds)
+# Poll only for the newly spawned isolated overlay window handle (never an existing browser)
 $script:hwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 60; $i++) {
     Start-Sleep -Milliseconds 250
-    $script:hwnd = [SgOverlayNative]::FindWindowByTitleContains("SPACE GAME Credit Companion")
+    $script:hwnd = [SgOverlayNative]::FindNewOverlayWindow($ovTitleTag, [IntPtr[]]$preWindows)
     if ($script:hwnd -ne [IntPtr]::Zero) { break }
 }
 
@@ -176,11 +229,11 @@ if ($script:hwnd -eq [IntPtr]::Zero) {
 
 $script:isVisible = $true
 $script:isTopMost = $true
-$script:alphaLevels = @(242, 200, 155) # ~95%, ~78%, ~61%
+$script:alphaLevels = @(255, 215, 170) # 100%, ~84%, ~67%
 $script:alphaIndex = 0
+$script:userRequestedClose = $false
 
 [SgOverlayNative]::SetTopMost($script:hwnd, $true)
-[SgOverlayNative]::SetOpacity($script:hwnd, [byte]$script:alphaLevels[$script:alphaIndex])
 
 # Tray Icon
 $tray = New-Object System.Windows.Forms.NotifyIcon
@@ -212,7 +265,12 @@ $script:toggleVisibility = {
 $script:cycleOpacity = {
     if (-not [SgOverlayNative]::IsWindow($script:hwnd)) { return }
     $script:alphaIndex = ($script:alphaIndex + 1) % $script:alphaLevels.Length
-    [SgOverlayNative]::SetOpacity($script:hwnd, [byte]$script:alphaLevels[$script:alphaIndex])
+    $alpha = [byte]$script:alphaLevels[$script:alphaIndex]
+    if ($alpha -ge 255) {
+        [SgOverlayNative]::ClearOpacity($script:hwnd)
+    } else {
+        [SgOverlayNative]::SetOpacity($script:hwnd, $alpha)
+    }
 }
 
 $script:toggleTopMost = {
@@ -246,6 +304,7 @@ $miTopMost.Add_Click({ & $script:toggleTopMost })
 $miWeb.Add_Click({ Start-Process $normalUrl })
 $miObs.Add_Click({ Start-Process $obsWidgetUrl })
 $miExit.Add_Click({
+    $script:userRequestedClose = $true
     [System.Windows.Forms.Application]::Exit()
 })
 
@@ -291,4 +350,11 @@ try {
     $hkWin.Dispose()
     $tray.Visible = $false
     $tray.Dispose()
+    if ([SgOverlayNative]::IsWindow($script:hwnd)) {
+        [SgOverlayNative]::SetTopMost($script:hwnd, $false)
+        [SgOverlayNative]::ClearOpacity($script:hwnd)
+        if ($script:userRequestedClose) {
+            [SgOverlayNative]::CloseWindow($script:hwnd)
+        }
+    }
 }

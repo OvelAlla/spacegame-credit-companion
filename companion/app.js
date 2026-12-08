@@ -365,6 +365,10 @@
 
   function initLayoutMode() {
     const params = new URLSearchParams(window.location.search);
+    const ovToken = params.get('ovtoken');
+    if (params.get('overlay') === '1' && ovToken && /^[a-zA-Z0-9_-]{4,24}$/.test(ovToken)) {
+      document.title = `SPACE GAME Credit Companion [OV:${ovToken}]`;
+    }
     isNativeOverlay = params.get('overlay') === '1' || window.location.hostname === 'appassets.example';
     if (params.get('overlay') === '1') {
       document.body.classList.add('overlay-mode');
