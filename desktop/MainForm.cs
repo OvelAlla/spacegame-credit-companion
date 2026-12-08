@@ -28,10 +28,20 @@ internal sealed class MainForm : Form
     private const uint MF_CHECKED = 0x0008;
     private const uint MF_UNCHECKED = 0x0000;
 
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
+    private static readonly IntPtr HWND_NOTOPMOST = new(-2);
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOACTIVATE = 0x0010;
+
     private const uint MOD_ALT_NOREPEAT = 0x0001 | 0x4000;
+    private const uint MOD_CTRL_ALT_NOREPEAT = 0x0002 | 0x0001 | 0x4000;
     private const int HK_TOGGLE_VISIBILITY = 1;
     private const int HK_CYCLE_OPACITY = 2;
     private const int HK_TOGGLE_TOPMOST = 3;
+    private const int HK_TOGGLE_VISIBILITY_ALT = 11;
+    private const int HK_CYCLE_OPACITY_ALT = 12;
+    private const int HK_TOGGLE_TOPMOST_ALT = 13;
     private const uint VK_F8 = 0x77;
     private const uint VK_F9 = 0x78;
     private const uint VK_F10 = 0x79;
@@ -56,22 +66,38 @@ internal sealed class MainForm : Form
     [DllImport("user32.dll")]
     private static extern uint CheckMenuItem(IntPtr hMenu, uint uIDCheckItem, uint uCheck);
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
 
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     private readonly string _appDataDir;
     private readonly string _settingsPath;
     private readonly WebView2 _webView;
     private readonly NotifyIcon _trayIcon;
     private readonly ContextMenuStrip _trayMenu;
+    private readonly ToolStripMenuItem _trayToggleItem;
     private readonly ToolStripMenuItem _trayTopMostItem;
+    private readonly ToolStripMenuItem _trayCycleOpacityItem;
     private readonly ToolStripMenuItem _trayOpacity100Item;
     private readonly ToolStripMenuItem _trayOpacity85Item;
     private readonly ToolStripMenuItem _trayOpacity70Item;
     private readonly ToolStripMenuItem _trayOpacity55Item;
+    private readonly System.Windows.Forms.Timer _topMostWatchdog;
+    private bool _hkF8Registered;
+    private bool _hkF9Registered;
+    private bool _hkF10Registered;
+    private bool _hkF8FallbackRegistered;
+    private bool _hkF9FallbackRegistered;
+    private bool _hkF10FallbackRegistered;
+    private long _lastInWindowHotkeyTick;
     private WindowSettings _settings;
 
     public MainForm()
@@ -83,10 +109,10 @@ internal sealed class MainForm : Form
         _settingsPath = Path.Combine(_appDataDir, "window.json");
         _settings = LoadWindowSettings();
 
-        Text = AppTitle;
         BackColor = Color.FromArgb(255, 9, 9, 11);
         MinimumSize = new Size(380, 520);
         ApplyWindowSettings(_settings);
+        Text = _settings.TopMost ? $"{AppTitle} [Immer im Vordergrund]" : AppTitle;
 
         try
         {
@@ -102,14 +128,14 @@ internal sealed class MainForm : Form
         }
 
         _trayMenu = new ContextMenuStrip();
-        var miToggle = new ToolStripMenuItem("Ein- / Ausblenden (Alt+F8)");
-        miToggle.Click += (_, _) => ToggleVisibility();
+        _trayToggleItem = new ToolStripMenuItem("Ein- / Ausblenden (Alt+F8)");
+        _trayToggleItem.Click += (_, _) => ToggleVisibility();
 
         _trayTopMostItem = new ToolStripMenuItem("Immer im Vordergrund (Alt+F10)");
         _trayTopMostItem.Click += (_, _) => ToggleTopMost();
 
-        var miCycleOpacity = new ToolStripMenuItem("Transparenz wechseln (Alt+F9)");
-        miCycleOpacity.Click += (_, _) => CycleOpacity();
+        _trayCycleOpacityItem = new ToolStripMenuItem("Transparenz wechseln (Alt+F9)");
+        _trayCycleOpacityItem.Click += (_, _) => CycleOpacity();
 
         _trayOpacity100Item = new ToolStripMenuItem("100 %");
         _trayOpacity100Item.Click += (_, _) => SetOpacityPercent(100, notifyWebView: true);
@@ -140,9 +166,9 @@ internal sealed class MainForm : Form
 
         _trayMenu.Items.AddRange(new ToolStripItem[]
         {
-            miToggle,
+            _trayToggleItem,
             _trayTopMostItem,
-            miCycleOpacity,
+            _trayCycleOpacityItem,
             miOpacitySub,
             new ToolStripSeparator(),
             miResetBounds,
@@ -165,11 +191,47 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill,
             DefaultBackgroundColor = Color.FromArgb(255, 9, 9, 11)
         };
+        _webView.KeyDown += (_, e) =>
+        {
+            if (!e.Alt || e.Control || e.Shift) return;
+            if (e.KeyCode == Keys.F8 && !_hkF8Registered)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                TriggerInWindowHotkey(ToggleVisibility);
+            }
+            else if (e.KeyCode == Keys.F9 && !_hkF9Registered)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                TriggerInWindowHotkey(CycleOpacity);
+            }
+            else if (e.KeyCode == Keys.F10 && !_hkF10Registered)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                TriggerInWindowHotkey(ToggleTopMost);
+            }
+        };
         Controls.Add(_webView);
 
+        _topMostWatchdog = new System.Windows.Forms.Timer { Interval = 1000 };
+        _topMostWatchdog.Tick += (_, _) => EnforceTopMostNoActivate();
+        _topMostWatchdog.Start();
+
+        Shown += (_, _) => ApplyTopMost(_settings.TopMost, notifyWebView: true);
+        Deactivate += (_, _) =>
+        {
+            if (_settings.TopMost && Visible && IsHandleCreated)
+            {
+                BeginInvoke(new Action(EnforceTopMostNoActivate));
+            }
+        };
         Load += async (_, _) => await InitializeAsync();
         FormClosing += (_, _) =>
         {
+            _topMostWatchdog.Stop();
+            _topMostWatchdog.Dispose();
             SaveWindowSettings();
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
@@ -183,6 +245,10 @@ internal sealed class MainForm : Form
         EnableDarkTitleBar();
         InitializeSystemMenu();
         RegisterGlobalHotkeys();
+        if (_settings.TopMost)
+        {
+            SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
         UpdateMenuChecks();
     }
 
@@ -192,6 +258,27 @@ internal sealed class MainForm : Form
         base.OnHandleDestroyed(e);
     }
 
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        bool isRepeat = (msg.LParam.ToInt64() & (1L << 30)) != 0;
+        if (keyData == (Keys.Alt | Keys.F8) && !_hkF8Registered)
+        {
+            if (!isRepeat) TriggerInWindowHotkey(ToggleVisibility);
+            return true;
+        }
+        if (keyData == (Keys.Alt | Keys.F9) && !_hkF9Registered)
+        {
+            if (!isRepeat) TriggerInWindowHotkey(CycleOpacity);
+            return true;
+        }
+        if (keyData == (Keys.Alt | Keys.F10) && !_hkF10Registered)
+        {
+            if (!isRepeat) TriggerInWindowHotkey(ToggleTopMost);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == WM_HOTKEY)
@@ -199,12 +286,15 @@ internal sealed class MainForm : Form
             switch (m.WParam.ToInt32())
             {
                 case HK_TOGGLE_VISIBILITY:
+                case HK_TOGGLE_VISIBILITY_ALT:
                     ToggleVisibility();
                     return;
                 case HK_CYCLE_OPACITY:
+                case HK_CYCLE_OPACITY_ALT:
                     CycleOpacity();
                     return;
                 case HK_TOGGLE_TOPMOST:
+                case HK_TOGGLE_TOPMOST_ALT:
                     ToggleTopMost();
                     return;
             }
@@ -245,14 +335,33 @@ internal sealed class MainForm : Form
         base.WndProc(ref m);
     }
 
+    private void TriggerInWindowHotkey(Action action)
+    {
+        long now = Environment.TickCount64;
+        if (now - _lastInWindowHotkeyTick < 150) return;
+        _lastInWindowHotkeyTick = now;
+        if (IsHandleCreated)
+        {
+            BeginInvoke(action);
+        }
+    }
+
     private void RegisterGlobalHotkeys()
     {
         if (!IsHandleCreated) return;
         try
         {
-            RegisterHotKey(Handle, HK_TOGGLE_VISIBILITY, MOD_ALT_NOREPEAT, VK_F8);
-            RegisterHotKey(Handle, HK_CYCLE_OPACITY, MOD_ALT_NOREPEAT, VK_F9);
-            RegisterHotKey(Handle, HK_TOGGLE_TOPMOST, MOD_ALT_NOREPEAT, VK_F10);
+            _hkF8Registered = RegisterHotKey(Handle, HK_TOGGLE_VISIBILITY, MOD_ALT_NOREPEAT, VK_F8);
+            _hkF8FallbackRegistered = !_hkF8Registered && RegisterHotKey(Handle, HK_TOGGLE_VISIBILITY_ALT, MOD_CTRL_ALT_NOREPEAT, VK_F8);
+
+            _hkF9Registered = RegisterHotKey(Handle, HK_CYCLE_OPACITY, MOD_ALT_NOREPEAT, VK_F9);
+            _hkF9FallbackRegistered = !_hkF9Registered && RegisterHotKey(Handle, HK_CYCLE_OPACITY_ALT, MOD_CTRL_ALT_NOREPEAT, VK_F9);
+
+            _hkF10Registered = RegisterHotKey(Handle, HK_TOGGLE_TOPMOST, MOD_ALT_NOREPEAT, VK_F10);
+            _hkF10FallbackRegistered = !_hkF10Registered && RegisterHotKey(Handle, HK_TOGGLE_TOPMOST_ALT, MOD_CTRL_ALT_NOREPEAT, VK_F10);
+
+            UpdateHotkeyLabels();
+            SendHostStateToWebView();
         }
         catch
         {
@@ -268,11 +377,28 @@ internal sealed class MainForm : Form
             UnregisterHotKey(Handle, HK_TOGGLE_VISIBILITY);
             UnregisterHotKey(Handle, HK_CYCLE_OPACITY);
             UnregisterHotKey(Handle, HK_TOGGLE_TOPMOST);
+            UnregisterHotKey(Handle, HK_TOGGLE_VISIBILITY_ALT);
+            UnregisterHotKey(Handle, HK_CYCLE_OPACITY_ALT);
+            UnregisterHotKey(Handle, HK_TOGGLE_TOPMOST_ALT);
         }
         catch
         {
             // Ignore cleanup errors during window teardown.
         }
+    }
+
+    private void UpdateHotkeyLabels()
+    {
+        string f8Label = _hkF8Registered ? "Alt+F8" : (_hkF8FallbackRegistered ? "Strg+Alt+F8" : "Tray");
+        string f9Label = _hkF9Registered ? "Alt+F9" : (_hkF9FallbackRegistered ? "Strg+Alt+F9" : "Menü");
+        string f10Label = _hkF10Registered ? "Alt+F10" : (_hkF10FallbackRegistered ? "Strg+Alt+F10" : "Klick");
+
+        _trayToggleItem.Text = $"Ein- / Ausblenden ({f8Label})";
+        _trayCycleOpacityItem.Text = $"Transparenz wechseln ({f9Label})";
+        _trayTopMostItem.Text = $"Immer im Vordergrund ({f10Label})";
+
+        string summary = $"SPACE GAME Companion ({f8Label} / {f10Label})";
+        _trayIcon.Text = summary.Length > 63 ? summary[..63] : summary;
     }
 
     private void ShowAndFocusOverlay()
@@ -285,7 +411,7 @@ internal sealed class MainForm : Form
         {
             WindowState = FormWindowState.Normal;
         }
-        TopMost = _settings.TopMost;
+        ApplyTopMost(_settings.TopMost, notifyWebView: false);
         BringToFront();
         Activate();
         UpdateMenuChecks();
@@ -305,9 +431,53 @@ internal sealed class MainForm : Form
 
     private void ToggleTopMost()
     {
-        TopMost = !TopMost;
-        _settings.TopMost = TopMost;
+        ApplyTopMost(!_settings.TopMost, notifyWebView: true);
+    }
+
+    private void ApplyTopMost(bool topMost, bool notifyWebView)
+    {
+        _settings.TopMost = topMost;
+        TopMost = topMost;
+        Text = topMost ? $"{AppTitle} [Immer im Vordergrund]" : AppTitle;
+
+        if (IsHandleCreated)
+        {
+            SetWindowPos(
+                Handle,
+                topMost ? HWND_TOPMOST : HWND_NOTOPMOST,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+            );
+        }
+
         UpdateMenuChecks();
+        SaveWindowSettings();
+
+        if (notifyWebView)
+        {
+            SendHostStateToWebView();
+        }
+    }
+
+    private void EnforceTopMostNoActivate()
+    {
+        if (!_settings.TopMost || !Visible || WindowState == FormWindowState.Minimized || !IsHandleCreated)
+        {
+            return;
+        }
+        if (_trayMenu.Visible)
+        {
+            return;
+        }
+        if (GetForegroundWindow() == Handle)
+        {
+            return;
+        }
+
+        SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     private void CycleOpacity()
@@ -360,7 +530,7 @@ internal sealed class MainForm : Form
 
     private void UpdateMenuChecks()
     {
-        _trayTopMostItem.Checked = TopMost;
+        _trayTopMostItem.Checked = _settings.TopMost;
         _trayOpacity100Item.Checked = _settings.OpacityPct == 100;
         _trayOpacity85Item.Checked = _settings.OpacityPct == 85;
         _trayOpacity70Item.Checked = _settings.OpacityPct == 70;
@@ -370,11 +540,36 @@ internal sealed class MainForm : Form
         IntPtr menu = GetSystemMenu(Handle, false);
         if (menu == IntPtr.Zero) return;
 
-        CheckMenuItem(menu, CMD_TOPMOST, TopMost ? MF_CHECKED : MF_UNCHECKED);
+        CheckMenuItem(menu, CMD_TOPMOST, _settings.TopMost ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(menu, CMD_OPACITY_100, _settings.OpacityPct == 100 ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(menu, CMD_OPACITY_85, _settings.OpacityPct == 85 ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(menu, CMD_OPACITY_70, _settings.OpacityPct == 70 ? MF_CHECKED : MF_UNCHECKED);
         CheckMenuItem(menu, CMD_OPACITY_55, _settings.OpacityPct == 55 ? MF_CHECKED : MF_UNCHECKED);
+    }
+
+    private void SendHostStateToWebView()
+    {
+        if (_webView.CoreWebView2 == null) return;
+        try
+        {
+            string payload = JsonSerializer.Serialize(new
+            {
+                type = "hostState",
+                topMost = _settings.TopMost,
+                opacityPct = _settings.OpacityPct,
+                hkF8Ok = _hkF8Registered,
+                hkF9Ok = _hkF9Registered,
+                hkF10Ok = _hkF10Registered,
+                hkF8FallbackOk = _hkF8FallbackRegistered,
+                hkF9FallbackOk = _hkF9FallbackRegistered,
+                hkF10FallbackOk = _hkF10FallbackRegistered
+            });
+            _webView.CoreWebView2.PostWebMessageAsJson(payload);
+        }
+        catch
+        {
+            // Ignore WebView messaging errors during initialization/teardown.
+        }
     }
 
     private void SetOpacityPercent(int pct, bool notifyWebView = false)
@@ -444,8 +639,10 @@ internal sealed class MainForm : Form
                 {
                     using var doc = JsonDocument.Parse(args.WebMessageAsJson);
                     var root = doc.RootElement;
-                    if (root.TryGetProperty("type", out var typeProp) &&
-                        typeProp.GetString() == "setOpacity" &&
+                    if (!root.TryGetProperty("type", out var typeProp)) return;
+                    string? msgType = typeProp.GetString();
+
+                    if (msgType == "setOpacity" &&
                         root.TryGetProperty("pct", out var pctProp) &&
                         pctProp.TryGetInt32(out int pct))
                     {
@@ -455,6 +652,30 @@ internal sealed class MainForm : Form
                             BeginInvoke(new Action(() => SetOpacityPercent(clamped, notifyWebView: false)));
                         }
                     }
+                    else if (msgType == "getHostState")
+                    {
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke(new Action(SendHostStateToWebView));
+                        }
+                    }
+                    else if (msgType == "toggleTopMost")
+                    {
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke(new Action(ToggleTopMost));
+                        }
+                    }
+                    else if (msgType == "setTopMost" &&
+                             root.TryGetProperty("value", out var valProp) &&
+                             (valProp.ValueKind == JsonValueKind.True || valProp.ValueKind == JsonValueKind.False))
+                    {
+                        bool target = valProp.GetBoolean();
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke(new Action(() => ApplyTopMost(target, notifyWebView: true)));
+                        }
+                    }
                 }
                 catch
                 {
@@ -462,7 +683,19 @@ internal sealed class MainForm : Form
                 }
             };
 
+            core.NavigationCompleted += (_, _) =>
+            {
+                if (IsHandleCreated)
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        ApplyTopMost(_settings.TopMost, notifyWebView: true);
+                    }));
+                }
+            };
+
             core.Navigate($"https://{VirtualHost}/index.html?overlay=1");
+            ApplyTopMost(_settings.TopMost, notifyWebView: false);
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -538,7 +771,15 @@ internal sealed class MainForm : Form
             if (File.Exists(_settingsPath))
             {
                 var loaded = JsonSerializer.Deserialize<WindowSettings>(File.ReadAllText(_settingsPath));
-                if (loaded != null) return loaded;
+                if (loaded != null)
+                {
+                    if (loaded.SettingsVersion < 2)
+                    {
+                        loaded.TopMost = true;
+                        loaded.SettingsVersion = 2;
+                    }
+                    return loaded;
+                }
             }
         }
         catch
@@ -546,7 +787,7 @@ internal sealed class MainForm : Form
             // Fall back to defaults on corrupt settings file.
         }
 
-        return new WindowSettings();
+        return new WindowSettings { SettingsVersion = 2 };
     }
 
     private void ApplyWindowSettings(WindowSettings s)
@@ -586,12 +827,18 @@ internal sealed class MainForm : Form
     {
         try
         {
-            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-            _settings.Width = Math.Max(MinimumSize.Width, bounds.Width);
-            _settings.Height = Math.Max(MinimumSize.Height, bounds.Height);
-            _settings.X = bounds.X;
-            _settings.Y = bounds.Y;
-            _settings.TopMost = TopMost;
+            if (IsHandleCreated)
+            {
+                Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                if (bounds.Width > 0 && bounds.Height > 0)
+                {
+                    _settings.Width = Math.Max(MinimumSize.Width, bounds.Width);
+                    _settings.Height = Math.Max(MinimumSize.Height, bounds.Height);
+                    _settings.X = bounds.X;
+                    _settings.Y = bounds.Y;
+                }
+            }
+            _settings.SettingsVersion = 2;
 
             Directory.CreateDirectory(_appDataDir);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings));
@@ -604,6 +851,7 @@ internal sealed class MainForm : Form
 
     private sealed class WindowSettings
     {
+        public int SettingsVersion { get; set; } = 0;
         public int Width { get; set; } = DefaultWidth;
         public int Height { get; set; } = DefaultHeight;
         public int? X { get; set; }

@@ -121,6 +121,71 @@
   let state = loadState();
   let isNativeOverlay = false;
   let overlayToken = '';
+  let overlayTopMost = true;
+  let hostHotkeyInfo = {
+    f8Ok: true,
+    f9Ok: true,
+    f10Ok: true,
+    f8FallbackOk: false,
+    f9FallbackOk: false,
+    f10FallbackOk: false
+  };
+
+  function hasWebViewHost() {
+    return Boolean(
+      window.chrome &&
+      window.chrome.webview &&
+      typeof window.chrome.webview.postMessage === 'function'
+    );
+  }
+
+  function updateTopMostUI() {
+    const hasHost = hasWebViewHost();
+    const pinBtn = document.getElementById('btn-pin-topmost');
+    if (pinBtn) {
+      if (isNativeOverlay && hasHost) {
+        pinBtn.hidden = false;
+        pinBtn.classList.toggle('active', overlayTopMost);
+        pinBtn.setAttribute('aria-pressed', overlayTopMost ? 'true' : 'false');
+        const stateText = overlayTopMost ? 'AN' : 'AUS';
+        let hkText = 'Alt+F10';
+        if (!hostHotkeyInfo.f10Ok) {
+          hkText = hostHotkeyInfo.f10FallbackOk
+            ? 'Strg+Alt+F10 oder Klick — Alt+F10 ist von einer anderen App wie NVIDIA belegt'
+            : 'Klick oder Tray-Icon — Alt+F10 ist von einer anderen App belegt';
+        }
+        const label = `Immer im Vordergrund: ${stateText} (${hkText})`;
+        pinBtn.title = label;
+        pinBtn.setAttribute('aria-label', label);
+      } else {
+        pinBtn.hidden = true;
+      }
+    }
+
+    const opHint = document.getElementById('overlay-opacity-hint');
+    if (opHint && isNativeOverlay && hasHost) {
+      const hk9 = hostHotkeyInfo.f9Ok ? 'Alt+F9' : (hostHotkeyInfo.f9FallbackOk ? 'Strg+Alt+F9' : 'Slider');
+      opHint.textContent = `(${hk9})`;
+    }
+
+    const footerHints = document.getElementById('footer-mode-hints');
+    if (footerHints && isNativeOverlay) {
+      if (hasHost) {
+        const hk8 = hostHotkeyInfo.f8Ok ? 'Alt+F8' : (hostHotkeyInfo.f8FallbackOk ? 'Strg+Alt+F8' : 'Tray-Icon');
+        const hk9 = hostHotkeyInfo.f9Ok ? 'Alt+F9' : (hostHotkeyInfo.f9FallbackOk ? 'Strg+Alt+F9' : 'Slider');
+        const hk10 = hostHotkeyInfo.f10Ok ? 'Alt+F10' : (hostHotkeyInfo.f10FallbackOk ? 'Strg+Alt+F10' : 'Pin-Button');
+        const tmText = overlayTopMost ? 'TopMost: AN' : 'TopMost: AUS';
+        footerHints.innerHTML =
+          `Overlay (<code>${esc(tmText)}</code>): ` +
+          `<code>${esc(hk8)}</code> An/Aus · ` +
+          `<code>${esc(hk9)}</code> Transparenz · ` +
+          `<code>${esc(hk10)}</code> TopMost · ` +
+          `<code>Strg+K</code> Suche`;
+      } else {
+        footerHints.innerHTML = 'Overlay aktiv: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Alt+F10</code> TopMost · <code>Strg+K</code> Suche';
+      }
+    }
+  }
 
   function saveState() {
     try {
@@ -431,6 +496,17 @@
       syncLabel();
     });
 
+    const pinBtn = document.getElementById('btn-pin-topmost');
+    if (pinBtn) {
+      pinBtn.addEventListener('click', () => {
+        if (hasWebViewHost()) {
+          try {
+            window.chrome.webview.postMessage({ type: 'toggleTopMost' });
+          } catch {}
+        }
+      });
+    }
+
     const opSlider = document.getElementById('cfg-overlay-opacity');
     const opField = document.getElementById('overlay-opacity-field');
     const opHint = document.getElementById('overlay-opacity-hint');
@@ -442,13 +518,31 @@
         window.chrome.webview.addEventListener('message', (ev) => {
           try {
             const msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
-            if (msg && msg.type === 'opacityChanged' && msg.pct != null) {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'opacityChanged' && msg.pct != null) {
               applyOverlayOpacity(msg.pct, true);
+            } else if (msg.type === 'hostState' || msg.type === 'topMostChanged') {
+              if (msg.topMost !== undefined) {
+                overlayTopMost = Boolean(msg.topMost);
+              }
+              if ('hkF8Ok' in msg) hostHotkeyInfo.f8Ok = Boolean(msg.hkF8Ok);
+              if ('hkF9Ok' in msg) hostHotkeyInfo.f9Ok = Boolean(msg.hkF9Ok);
+              if ('hkF10Ok' in msg) hostHotkeyInfo.f10Ok = Boolean(msg.hkF10Ok);
+              if ('hkF8FallbackOk' in msg) hostHotkeyInfo.f8FallbackOk = Boolean(msg.hkF8FallbackOk);
+              if ('hkF9FallbackOk' in msg) hostHotkeyInfo.f9FallbackOk = Boolean(msg.hkF9FallbackOk);
+              if ('hkF10FallbackOk' in msg) hostHotkeyInfo.f10FallbackOk = Boolean(msg.hkF10FallbackOk);
+              updateTopMostUI();
             }
           } catch {}
         });
       }
       applyOverlayOpacity(state.overlayOpacityPct != null ? state.overlayOpacityPct : 100);
+      updateTopMostUI();
+      if (hasWebViewHost()) {
+        try {
+          window.chrome.webview.postMessage({ type: 'getHostState' });
+        } catch {}
+      }
     } else {
       if (opSlider) opSlider.disabled = true;
       if (opField) opField.classList.add('is-disabled');
@@ -470,7 +564,7 @@
     const footerHints = document.getElementById('footer-mode-hints');
     if (footerHints) {
       if (isNativeOverlay) {
-        footerHints.innerHTML = 'Overlay aktiv: <code>Alt+F8</code> An/Aus · <code>Alt+F9</code> Transparenz · <code>Alt+F10</code> TopMost · <code>Strg+K</code> Suche';
+        updateTopMostUI();
       } else {
         footerHints.innerHTML = 'WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> in der <button type="button" id="btn-footer-overlay-help" class="footer-link-btn">Windows-Overlay-App (.exe) →</button>';
         const helpBtn = document.getElementById('btn-footer-overlay-help');
