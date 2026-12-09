@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -18,8 +19,20 @@ internal sealed class MainForm : Form
     private const string AppTitle = "SPACE GAME Credit Companion";
     private const string VirtualHost = "app.spacegame.local";
     private const string EmbeddedPrefix = "web/";
+    private const string GitHubLatestReleaseApi = "https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest";
+    private const string GitHubReleasesPage = "https://github.com/OvelAlla/spacegame-credit-companion/releases/latest";
     private const int DefaultWidth = 500;
     private const int DefaultHeight = 820;
+
+    private static readonly HttpClient UpdateHttpClient = CreateUpdateHttpClient();
+
+    private static HttpClient CreateUpdateHttpClient()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SpaceGameCompanion/0.6.1-alpha.4");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/vnd.github+json");
+        return client;
+    }
 
     private const int WM_SYSCOMMAND = 0x0112;
     private const int WM_HOTKEY = 0x0312;
@@ -158,6 +171,13 @@ internal sealed class MainForm : Form
         var miResetBounds = new ToolStripMenuItem("Standardgröße & Position zurücksetzen");
         miResetBounds.Click += (_, _) => ResetWindowBounds();
 
+        var miCheckUpdate = new ToolStripMenuItem("Nach Updates suchen");
+        miCheckUpdate.Click += (_, _) =>
+        {
+            ShowAndFocusOverlay();
+            _ = CheckForUpdatesAsync(openModal: true);
+        };
+
         var miWebApp = new ToolStripMenuItem("Online-WebApp im Browser öffnen");
         miWebApp.Click += (_, _) => OpenExternalUrl("https://ovelalla.github.io/spacegame-credit-companion/");
 
@@ -172,6 +192,7 @@ internal sealed class MainForm : Form
             miOpacitySub,
             new ToolStripSeparator(),
             miResetBounds,
+            miCheckUpdate,
             miWebApp,
             new ToolStripSeparator(),
             miExit
@@ -676,6 +697,11 @@ internal sealed class MainForm : Form
                             BeginInvoke(new Action(() => ApplyTopMost(target, notifyWebView: true)));
                         }
                     }
+                    else if (msgType == "checkUpdates")
+                    {
+                        bool openModal = root.TryGetProperty("openModal", out var omProp) && omProp.ValueKind == JsonValueKind.True;
+                        _ = CheckForUpdatesAsync(openModal);
+                    }
                 }
                 catch
                 {
@@ -720,6 +746,110 @@ internal sealed class MainForm : Form
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error
             );
+        }
+    }
+
+    private async Task CheckForUpdatesAsync(bool openModal)
+    {
+        try
+        {
+            using var resp = await UpdateHttpClient.GetAsync(GitHubLatestReleaseApi).ConfigureAwait(false);
+            if (!resp.IsSuccessStatusCode)
+            {
+                PostUpdateCheckResult(new
+                {
+                    type = "updateCheckResult",
+                    ok = false,
+                    openModal,
+                    error = $"GitHub API Status {(int)resp.StatusCode}"
+                });
+                return;
+            }
+
+            string json = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            string tagName = root.TryGetProperty("tag_name", out var tagProp) ? (tagProp.GetString() ?? string.Empty) : string.Empty;
+            string title = root.TryGetProperty("name", out var nameProp) ? (nameProp.GetString() ?? tagName) : tagName;
+            string htmlUrl = root.TryGetProperty("html_url", out var htmlProp) ? (htmlProp.GetString() ?? GitHubReleasesPage) : GitHubReleasesPage;
+            if (!htmlUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
+            {
+                htmlUrl = GitHubReleasesPage;
+            }
+
+            string publishedAt = root.TryGetProperty("published_at", out var pubProp) ? (pubProp.GetString() ?? string.Empty) : string.Empty;
+            string body = root.TryGetProperty("body", out var bodyProp) ? (bodyProp.GetString() ?? string.Empty) : string.Empty;
+            if (body.Length > 1200)
+            {
+                body = body[..1200] + "\n...";
+            }
+
+            string downloadUrl = string.Empty;
+            if (root.TryGetProperty("assets", out var assetsProp) && assetsProp.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var asset in assetsProp.EnumerateArray())
+                {
+                    string assetName = asset.TryGetProperty("name", out var an) ? (an.GetString() ?? string.Empty) : string.Empty;
+                    string dlUrl = asset.TryGetProperty("browser_download_url", out var du) ? (du.GetString() ?? string.Empty) : string.Empty;
+                    if (assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                        dlUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        downloadUrl = dlUrl;
+                        break;
+                    }
+                }
+            }
+
+            PostUpdateCheckResult(new
+            {
+                type = "updateCheckResult",
+                ok = true,
+                openModal,
+                tagName,
+                title,
+                htmlUrl,
+                downloadUrl,
+                publishedAt,
+                notes = body
+            });
+        }
+        catch (Exception ex)
+        {
+            PostUpdateCheckResult(new
+            {
+                type = "updateCheckResult",
+                ok = false,
+                openModal,
+                error = ex.Message
+            });
+        }
+    }
+
+    private void PostUpdateCheckResult(object payload)
+    {
+        if (!IsHandleCreated || IsDisposed || _webView.CoreWebView2 == null) return;
+        try
+        {
+            string json = JsonSerializer.Serialize(payload);
+            BeginInvoke(new Action(() =>
+            {
+                if (!IsDisposed && _webView.CoreWebView2 != null)
+                {
+                    try
+                    {
+                        _webView.CoreWebView2.PostWebMessageAsJson(json);
+                    }
+                    catch
+                    {
+                        // Ignore WebView teardown race.
+                    }
+                }
+            }));
+        }
+        catch
+        {
+            // Ignore closed/disposed handle races.
         }
     }
 

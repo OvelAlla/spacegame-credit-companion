@@ -3018,6 +3018,51 @@
     };
   }
 
+  function parseReleaseTag(raw) {
+    const cleaned = String(raw == null ? '' : raw).trim().replace(/^v/i, '');
+    const dashIdx = cleaned.indexOf('-');
+    const coreStr = dashIdx >= 0 ? cleaned.slice(0, dashIdx) : cleaned;
+    const preStr = dashIdx >= 0 ? cleaned.slice(dashIdx + 1) : '';
+    const core = coreStr.split('.').map((part) => {
+      const n = parseInt(part, 10);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    });
+    while (core.length < 3) core.push(0);
+    const pre = preStr
+      ? preStr.split('.').map((tok) => (/^\d+$/.test(tok) ? Number(tok) : tok.toLowerCase()))
+      : [];
+    return { core, pre };
+  }
+
+  function compareReleaseTags(tagA, tagB) {
+    const a = parseReleaseTag(tagA);
+    const b = parseReleaseTag(tagB);
+    const maxCore = Math.max(a.core.length, b.core.length);
+    for (let i = 0; i < maxCore; i++) {
+      const av = a.core[i] || 0;
+      const bv = b.core[i] || 0;
+      if (av !== bv) return av < bv ? -1 : 1;
+    }
+    if (a.pre.length === 0 && b.pre.length === 0) return 0;
+    if (a.pre.length === 0) return 1;
+    if (b.pre.length === 0) return -1;
+
+    const maxPre = Math.max(a.pre.length, b.pre.length);
+    for (let i = 0; i < maxPre; i++) {
+      if (i >= a.pre.length) return -1;
+      if (i >= b.pre.length) return 1;
+      const ap = a.pre[i];
+      const bp = b.pre[i];
+      if (ap === bp) continue;
+      const aNum = typeof ap === 'number';
+      const bNum = typeof bp === 'number';
+      if (aNum && bNum) return ap < bp ? -1 : 1;
+      if (aNum !== bNum) return aNum ? -1 : 1;
+      return ap < bp ? -1 : 1;
+    }
+    return 0;
+  }
+
   const API = {
     clamp,
     getJumpDistance,
@@ -3052,7 +3097,8 @@
     simulateStackSellPlan,
     getStackOptimizerComparison,
     getMarketPriceCurve,
-    getMarketResetMovers
+    getMarketResetMovers,
+    compareReleaseTags
   };
 
   if (typeof module !== 'undefined' && module.exports) {

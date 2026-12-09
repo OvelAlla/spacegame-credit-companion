@@ -395,4 +395,22 @@ const movers = Calc.getMarketResetMovers('system_1', { itemStockRatios: { mat_ir
 assert.ok(movers.risers.length >= 2 && movers.risers[0].itemId === 'mat_iron' && movers.risers[0].deltaPct > 0, 'Scarce user flag must surface at top of risers');
 assert.ok(movers.fallers.length >= 2 && movers.fallers[0].deltaPct < 0, 'Fallers must report steepest bulk-dump price drops');
 
+// 23. GitHub Release Tag SemVer + Prerelease Comparison
+const orderedTags = [
+  'v0.6.1-alpha',
+  'v0.6.1-alpha.2',
+  'v0.6.1-alpha.3',
+  'v0.6.1-alpha.4',
+  'v0.6.1-alpha.10',
+  'v0.6.1-beta.1',
+  'v0.6.1',
+  'v0.6.2-alpha',
+  'v0.7.0'
+];
+for (let i = 0; i < orderedTags.length - 1; i++) {
+  assert.strictEqual(Calc.compareReleaseTags(orderedTags[i], orderedTags[i + 1]), -1, `${orderedTags[i]} must be < ${orderedTags[i + 1]}`);
+  assert.strictEqual(Calc.compareReleaseTags(orderedTags[i + 1], orderedTags[i]), 1, `${orderedTags[i + 1]} must be > ${orderedTags[i]}`);
+}
+assert.strictEqual(Calc.compareReleaseTags('v0.6.1-alpha.4', '0.6.1-alpha.4'), 0, 'Leading v must not change equality');
+
 console.log('ALL TESTS PASSED!');

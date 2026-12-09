@@ -211,6 +211,98 @@ body.overlay-mode .app-shell {
   border: 1px solid #09090B;
 }
 
+.header-update-btn {
+  position: relative;
+}
+.header-update-btn.has-update {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--accent);
+}
+@keyframes sgUpdateSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.header-update-btn.is-checking .update-icon {
+  animation: sgUpdateSpin 0.9s linear infinite;
+}
+.update-status-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #09090B;
+  background: transparent;
+  display: none;
+}
+.update-status-dot.ok {
+  display: block;
+  background: #16A34A;
+}
+.update-status-dot.checking {
+  display: block;
+  background: #F5B700;
+}
+.update-status-dot.offline {
+  display: block;
+  background: #71717A;
+}
+@keyframes sgUpdatePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.78; }
+}
+.update-status-dot.available {
+  display: block;
+  background: #EF4444;
+  animation: sgUpdatePulse 1.4s ease-in-out infinite;
+}
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(245, 183, 0, 0.12);
+  border: 1px solid rgba(245, 183, 0, 0.42);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+}
+.update-banner[hidden] {
+  display: none;
+}
+.update-banner-text {
+  font-size: 12px;
+  color: var(--text);
+}
+.update-modal-card {
+  width: min(540px, 92vw);
+}
+.update-modal-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.update-notes-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  line-height: 1.45;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
 /* ---------- Narrow Timer Line (under Header, still on Amber) ---------- */
 .timer-info-bar {
   display: flex;

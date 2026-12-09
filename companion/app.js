@@ -8,6 +8,11 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
+  const APP_RELEASE_TAG = 'v0.6.1-alpha.4';
+  const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
+  const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
+  const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
+  const UPDATE_CACHE_TTL_MS = 30 * 60 * 1000;
 
   const SHIP_IMAGES = {
     hull_starter_utility: 'ships/hull_starter_utility.png',
@@ -140,6 +145,226 @@
     f9FallbackOk: false,
     f10FallbackOk: false
   };
+  let updateState = {
+    status: 'idle',
+    latestTag: null,
+    title: '',
+    htmlUrl: GITHUB_RELEASES_PAGE,
+    downloadUrl: '',
+    publishedAt: '',
+    notes: '',
+    checkedAt: 0,
+    error: '',
+    dismissedTag: null
+  };
+
+  function isSafeGitHubUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://github.com/');
+  }
+
+  function renderUpdateUI() {
+    const btn = document.getElementById('btn-check-update');
+    const dot = document.getElementById('update-status-dot');
+    const banner = document.getElementById('update-banner');
+    const bannerText = document.getElementById('update-banner-text');
+    const bannerDl = document.getElementById('btn-update-banner-download');
+    const modalBody = document.getElementById('update-modal-body');
+
+    const st = updateState.status;
+    if (dot) {
+      dot.className = 'update-status-dot' + (st !== 'idle' ? ' ' + st : '');
+    }
+    if (btn) {
+      btn.classList.toggle('is-checking', st === 'checking');
+      btn.classList.toggle('has-update', st === 'available');
+      let btnTitle = `Nach Updates suchen (Installiert: ${APP_RELEASE_TAG})`;
+      if (st === 'ok') btnTitle = `Aktuell (${APP_RELEASE_TAG}) — Klicken zum erneuten Prüfen`;
+      else if (st === 'available') btnTitle = `Neues Update verfügbar: ${updateState.latestTag} (Installiert: ${APP_RELEASE_TAG})`;
+      else if (st === 'checking') btnTitle = 'Suche nach Updates auf GitHub...';
+      else if (st === 'offline') btnTitle = `Update-Prüfung nicht erreichbar (Offline) · Installiert: ${APP_RELEASE_TAG}`;
+      btn.title = btnTitle;
+      btn.setAttribute('aria-label', btnTitle);
+    }
+
+    const showBanner = st === 'available' && updateState.latestTag && updateState.dismissedTag !== updateState.latestTag;
+    if (banner) {
+      banner.hidden = !showBanner;
+      if (showBanner && bannerText) {
+        bannerText.innerHTML = `<strong>Update verfügbar: ${esc(updateState.latestTag)}</strong> <span class="muted">(installiert: ${esc(APP_RELEASE_TAG)})</span>`;
+      }
+      if (showBanner && bannerDl) {
+        const targetHref = (isNativeOverlay && isSafeGitHubUrl(updateState.downloadUrl))
+          ? updateState.downloadUrl
+          : (isSafeGitHubUrl(updateState.htmlUrl) ? updateState.htmlUrl : GITHUB_RELEASES_PAGE);
+        bannerDl.href = targetHref;
+      }
+    }
+
+    if (modalBody) {
+      const checkedStr = updateState.checkedAt > 0
+        ? new Date(updateState.checkedAt).toLocaleString('de-DE')
+        : 'noch nicht geprüft';
+      const pubStr = updateState.publishedAt
+        ? new Date(updateState.publishedAt).toLocaleDateString('de-DE')
+        : '—';
+
+      let statusBannerHtml = '<div class="muted">Klicke auf „Jetzt prüfen“, um GitHub auf neue Releases abzufragen.</div>';
+      if (st === 'checking') {
+        statusBannerHtml = '<div class="alert-banner">Suche auf GitHub nach der neuesten Version...</div>';
+      } else if (st === 'available') {
+        statusBannerHtml = `<div class="alert-banner"><strong>Neue Version ${esc(updateState.latestTag)} verfügbar!</strong> Empfohlen: Neue Datei direkt bei GitHub herunterladen.</div>`;
+      } else if (st === 'ok') {
+        statusBannerHtml = `<div class="alert-banner" style="border-left-color:var(--green);background:var(--green-dim);border-color:rgba(34,197,94,0.35);"><strong>Alles aktuell!</strong> Du nutzt bereits die neueste veröffentlichte Version (${esc(APP_RELEASE_TAG)}).</div>`;
+      } else if (st === 'offline') {
+        statusBannerHtml = `<div class="muted">GitHub aktuell nicht erreichbar (${esc(updateState.error || 'Offline')}). Alle Offline-Rechner funktionieren normal weiter.</div>`;
+      }
+
+      const relUrl = isSafeGitHubUrl(updateState.htmlUrl) ? updateState.htmlUrl : GITHUB_RELEASES_PAGE;
+      const dlUrl = isSafeGitHubUrl(updateState.downloadUrl) ? updateState.downloadUrl : '';
+
+      modalBody.innerHTML = `
+        ${statusBannerHtml}
+        <div class="hero-kpis" style="margin:0;">
+          <div class="kpi-box">
+            <div class="kpi-label">Installierte Version</div>
+            <div class="kpi-val ice">${esc(APP_RELEASE_TAG)}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Neueste auf GitHub</div>
+            <div class="kpi-val ${st === 'available' ? '' : 'ice'}">${esc(updateState.latestTag || '—')}</div>
+          </div>
+        </div>
+        <div class="muted" style="font-size:11px;">
+          Veröffentlicht: <strong>${esc(pubStr)}</strong> · Letzte Prüfung: <strong>${esc(checkedStr)}</strong>
+        </div>
+        ${updateState.title ? `<div style="font-size:12.5px;"><strong>${esc(updateState.title)}</strong></div>` : ''}
+        ${updateState.notes ? `<div class="update-notes-box">${esc(updateState.notes)}</div>` : ''}
+        <div class="btn-group">
+          ${dlUrl ? `<a class="btn-mini accent-btn" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="${esc(dlUrl)}" target="_blank" rel="noopener noreferrer">SpaceGameCompanion.exe laden ↗</a>` : ''}
+          <a class="btn-mini" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="${esc(relUrl)}" target="_blank" rel="noopener noreferrer">Release-Seite auf GitHub ↗</a>
+        </div>`;
+    }
+  }
+
+  function openUpdateModal() {
+    renderUpdateUI();
+    const modal = document.getElementById('update-modal');
+    if (modal) {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeUpdateModal() {
+    const modal = document.getElementById('update-modal');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function applyUpdateCheckResult(res, openModal, fromCache) {
+    if (!res || !res.ok || !res.tagName) {
+      updateState.status = 'offline';
+      updateState.error = (res && res.error) ? String(res.error) : 'Keine Verbindung zu GitHub';
+      updateState.checkedAt = Date.now();
+    } else {
+      const cmp = Calc.compareReleaseTags(APP_RELEASE_TAG, res.tagName);
+      updateState.status = cmp < 0 ? 'available' : 'ok';
+      updateState.latestTag = String(res.tagName);
+      updateState.title = String(res.title || res.tagName);
+      updateState.htmlUrl = isSafeGitHubUrl(res.htmlUrl) ? res.htmlUrl : GITHUB_RELEASES_PAGE;
+      updateState.downloadUrl = isSafeGitHubUrl(res.downloadUrl) ? res.downloadUrl : '';
+      updateState.publishedAt = String(res.publishedAt || '');
+      updateState.notes = String(res.notes || '');
+      updateState.error = '';
+      updateState.checkedAt = fromCache && res.checkedAt ? res.checkedAt : Date.now();
+      if (!fromCache) {
+        try {
+          localStorage.setItem(UPDATE_CACHE_KEY, JSON.stringify({
+            ok: true,
+            tagName: updateState.latestTag,
+            title: updateState.title,
+            htmlUrl: updateState.htmlUrl,
+            downloadUrl: updateState.downloadUrl,
+            publishedAt: updateState.publishedAt,
+            notes: updateState.notes,
+            checkedAt: updateState.checkedAt
+          }));
+        } catch {}
+      }
+    }
+
+    renderUpdateUI();
+    if (openModal) {
+      openUpdateModal();
+    }
+  }
+
+  function triggerUpdateCheck(opts) {
+    const o = opts || {};
+    const manual = Boolean(o.manual);
+    const openModal = Boolean(o.openModal);
+
+    if (!manual) {
+      try {
+        const raw = localStorage.getItem(UPDATE_CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && cached.ok && cached.tagName && cached.checkedAt && (Date.now() - cached.checkedAt < UPDATE_CACHE_TTL_MS)) {
+            applyUpdateCheckResult(cached, openModal, true);
+            return;
+          }
+        }
+      } catch {}
+    }
+
+    updateState.status = 'checking';
+    renderUpdateUI();
+    if (openModal) {
+      openUpdateModal();
+    }
+
+    if (hasWebViewHost()) {
+      try {
+        window.chrome.webview.postMessage({ type: 'checkUpdates', openModal });
+        return;
+      } catch {}
+    }
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+    fetch(GITHUB_RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`GitHub API Status ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const exeAsset = assets.find((a) => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.exe'));
+        applyUpdateCheckResult({
+          ok: true,
+          tagName: data.tag_name || '',
+          title: data.name || data.tag_name || '',
+          htmlUrl: data.html_url || GITHUB_RELEASES_PAGE,
+          downloadUrl: exeAsset ? (exeAsset.browser_download_url || '') : '',
+          publishedAt: data.published_at || '',
+          notes: data.body ? String(data.body).slice(0, 1200) : ''
+        }, openModal, false);
+      })
+      .catch((err) => {
+        applyUpdateCheckResult({
+          ok: false,
+          error: err && err.message ? err.message : 'Netzwerkfehler'
+        }, openModal, false);
+      })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+      });
+  }
 
   function hasWebViewHost() {
     return Boolean(
@@ -531,6 +756,8 @@
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'opacityChanged' && msg.pct != null) {
               applyOverlayOpacity(msg.pct, true);
+            } else if (msg.type === 'updateCheckResult') {
+              applyUpdateCheckResult(msg, Boolean(msg.openModal), false);
             } else if (msg.type === 'hostState' || msg.type === 'topMostChanged') {
               if (msg.topMost !== undefined) {
                 overlayTopMost = Boolean(msg.topMost);
@@ -1116,10 +1343,46 @@
     if (navClose) navClose.addEventListener('click', closeNavDrawer);
     if (navBackdrop) navBackdrop.addEventListener('click', closeNavDrawer);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) {
-        closeNavDrawer();
+      if (e.key === 'Escape') {
+        if (drawer && drawer.classList.contains('open')) {
+          closeNavDrawer();
+        }
+        const updModal = document.getElementById('update-modal');
+        if (updModal && updModal.classList.contains('open')) {
+          closeUpdateModal();
+        }
       }
     });
+
+    const btnCheckUpdate = document.getElementById('btn-check-update');
+    if (btnCheckUpdate) {
+      btnCheckUpdate.addEventListener('click', () => triggerUpdateCheck({ manual: true, openModal: true }));
+    }
+    const btnRecheck = document.getElementById('btn-update-recheck');
+    if (btnRecheck) {
+      btnRecheck.addEventListener('click', () => triggerUpdateCheck({ manual: true, openModal: true }));
+    }
+    const btnUpdDetails = document.getElementById('btn-update-banner-details');
+    if (btnUpdDetails) {
+      btnUpdDetails.addEventListener('click', openUpdateModal);
+    }
+    const btnUpdDismiss = document.getElementById('btn-update-banner-dismiss');
+    if (btnUpdDismiss) {
+      btnUpdDismiss.addEventListener('click', () => {
+        updateState.dismissedTag = updateState.latestTag;
+        renderUpdateUI();
+      });
+    }
+    const btnUpdClose = document.getElementById('btn-update-modal-close');
+    if (btnUpdClose) {
+      btnUpdClose.addEventListener('click', closeUpdateModal);
+    }
+    const updBackdrop = document.getElementById('update-modal');
+    if (updBackdrop) {
+      updBackdrop.addEventListener('click', (e) => {
+        if (e.target === updBackdrop) closeUpdateModal();
+      });
+    }
 
     const paramWrap = document.getElementById('param-bar-wrap');
     const paramBtn = document.getElementById('btn-param-toggle');
@@ -1386,6 +1649,8 @@
     renderAll();
     Extra.startClockTick(ctx);
     initVisitorCounter();
+    renderUpdateUI();
+    setTimeout(() => triggerUpdateCheck({ manual: false, openModal: false }), 1800);
   }
 
   if (document.readyState === 'loading') {
