@@ -766,9 +766,55 @@
     const hero = document.getElementById('top-recommendation');
 
     if (best) {
+      let planHtml = '';
+      if (best.details) {
+        const facSteps = best.details.factorySteps || [];
+        const sellItems = best.details.sellItems || [];
+        if (facSteps.length > 0) {
+          const facDur = best.details.durationsSec && best.details.durationsSec.factory > 0
+            ? fmtDur(best.details.durationsSec.factory)
+            : '';
+          planHtml = `
+            <div class="hero-plan">
+              <div class="hero-plan-head">
+                <span>In der Fabrik herstellen</span>
+                <span class="badge green">${facSteps.length} ${facSteps.length === 1 ? 'Rezept' : 'Rezepte'}${facDur ? ' · ' + esc(facDur) : ''}</span>
+              </div>
+              <div class="hero-plan-list">
+                ${facSteps.map((s) => {
+                  const outText = Object.entries(s.outputs || {})
+                    .map(([id, q]) => `${q}× ${esc(DATA.items[id]?.name || id)}`)
+                    .join(', ');
+                  return `
+                    <div class="hero-plan-row">
+                      <span><strong>${s.batches}×</strong> ${esc(s.name)}</span>
+                      <span class="hero-plan-out">→ ${outText}</span>
+                    </div>`;
+                }).join('')}
+              </div>
+              ${sellItems.length > 0 ? `<div class="hero-plan-sell"><span class="muted">Danach verkaufen:</span> ${sellItems.map((it) => `<strong>${it.qty}×</strong> ${esc(it.name)}`).join(' · ')}</div>` : ''}
+            </div>`;
+        } else if (sellItems.length > 0) {
+          planHtml = `
+            <div class="hero-plan">
+              <div class="hero-plan-head">
+                <span>Verarbeitung &amp; Verkauf</span>
+                <span class="badge">Direktverkauf (keine Fabrik nötig)</span>
+              </div>
+              <div class="hero-plan-list">
+                ${sellItems.map((it) => `
+                  <div class="hero-plan-row">
+                    <span><strong>${it.qty}×</strong> ${esc(it.name)}</span>
+                    <span class="pos">${fmtCr(it.credits)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+        }
+      }
+
       let upgradeHint = '';
       if (topAvailable && topAvailable !== best && topAvailable.crPerHour > best.crPerHour) {
-        upgradeHint = `<div class="tag warn" style="margin-top:6px;">Tipp: Mit <strong>${esc(topAvailable.requiresModule)}</strong> steigt der Ertrag auf <strong>${topAvailable.crPerHour.toLocaleString('de-DE')} Cr/h</strong> (${esc(topAvailable.title)}).</div>`;
+        upgradeHint = `<div class="tag warn hero-upgrade-hint">Tipp: Mit <strong>${esc(topAvailable.requiresModule)}</strong> steigt der Ertrag auf <strong>${topAvailable.crPerHour.toLocaleString('de-DE')} Cr/h</strong> (${esc(topAvailable.title)}).</div>`;
       }
       hero.innerHTML = `
         <div>
@@ -790,6 +836,7 @@
             <div class="kpi-val amber">${best.tripMinutes} Min.</div>
           </div>
         </div>
+        ${planHtml}
         <div class="act-advice">${esc(best.advice)}</div>
         ${best.cargoWarning ? `<div class="cargo-warn-box">${esc(best.cargoWarning)}</div>` : ''}
         ${upgradeHint}

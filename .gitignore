@@ -11,7 +11,7 @@ desktop/publish/
 SpaceGameCompanion.exe
 
 # Personal YouTube / local media assets
-fuer-immer-kostenlos-greenscreen.png
+*-greenscreen.png
 
 # Local-only patch sync scripts
 companion/sync-game-data.ps1

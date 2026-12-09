@@ -764,10 +764,11 @@
           const netProfit = opt.netAfterFees - travel.totalCost - lensCost;
           const crPerHour = totalSec > 0 ? Math.round((netProfit / totalSec) * 3600) : 0;
 
+          const usesFactory = hasFactory && opt.factorySteps.length > 0;
           activities.push({
             id: `mine_ref_${oreId}`,
             type: 'mining',
-            title: `${site.oreName} → Raffinerie${hasFactory ? ' + Fabrik' : ''}`,
+            title: `${site.oreName} → Raffinerie${usesFactory ? ' + Fabrik' : ''}`,
             subtitle: `${site.placeName} (~${site.avgAu} AU) · ${fit.fullBatches}× ${batchSize} = ${usableCargo} m³ (${fit.cyclesForFullBatches} Zyklen)`,
             crPerHour,
             crPerTrip: Math.round(netProfit),
@@ -777,7 +778,7 @@
             cargoFit: fit,
             cargoWarning: fit.warning,
             tags: [
-              hasFactory ? 'Fabrik-Veredelung' : 'Raffinerie',
+              usesFactory ? 'Fabrik-Veredelung' : 'Raffinerie',
               `${fit.fullBatches}× ${batchSize}er`,
               `${fit.cyclesForFullBatches} Zyklen`,
               `${site.avgAu} AU`
@@ -830,10 +831,11 @@
         const netProfit = postOpt.netAfterFees - travel.totalCost - lensCost;
         const crPerHour = totalSec > 0 ? Math.round((netProfit / totalSec) * 3600) : 0;
 
+        const usesFactory = hasFactory && postOpt.factorySteps.length > 0;
         activities.push({
           id: `mine_ship_${oreId}`,
           type: 'mining_smelt',
-          title: `${site.oreName} (Bord-Schmelze im Gürtel)${hasFactory ? ' + Fabrik' : ''}`,
+          title: `${site.oreName} (Bord-Schmelze im Gürtel)${usesFactory ? ' + Fabrik' : ''}`,
           subtitle: `${site.placeName} (~${site.avgAu} AU) · ${cappedBatches}× schmelzen (${rawMined} m³ Erz → ${Math.round(cappedBatches * compressedVol)} m³, ${smeltCycles} Zyklen)`,
           crPerHour,
           crPerTrip: Math.round(netProfit),
@@ -845,7 +847,9 @@
             'Schlacke abwerfen',
             `${cappedBatches}× Charge`
           ],
-          advice: `Direkt im Gürtel schmelzen (Schlacke ins All werfen!). Spart Warp-Kosten – ${hasFactory && postOpt.factorySteps.length ? 'danach in der Fabrik zu ' + postOpt.factorySteps[0].name + ' weiterverarbeiten.' : 'danach direkt verkaufen.'}`,
+          advice: usesFactory
+            ? `Direkt im Gürtel schmelzen (Schlacke ins All werfen!). Spart Warp-Kosten – danach in der Fabrik verarbeiten: ${postOpt.factorySteps.slice(0, 3).map((s) => `${s.batches}× ${s.name}`).join(', ')}.`
+            : 'Direkt im Gürtel schmelzen (Schlacke ins All werfen!). Spart Warp-Kosten – danach direkt am Stationsmarkt verkaufen.',
           details: postOpt
         });
       }
@@ -879,6 +883,7 @@
         const netLarge = optLarge.netAfterFees + boxEv - scrapTravel.totalCost;
         const crPerHourLarge = totalSecLarge > 0 ? Math.round((netLarge / totalSecLarge) * 3600) : 0;
 
+        const usesFactory = hasFactory && optLarge.factorySteps.length > 0;
         activities.push({
           id: 'scrap_large_hunt',
           type: 'scrap',
@@ -895,7 +900,7 @@
             'Keine Linsen nötig',
             '60 Min Respawn'
           ],
-          advice: `Große Teile aufschneiden & Lootkisten einsammeln (10 % Chance auf Startkultur, bis 8.000 Cr Kapsel), dann ${hasRefinery ? 'in Raffinerie schmelzen' : 'an Bord schmelzen'}${hasFactory ? ' + Fabrik' : ''}.`,
+          advice: `Große Teile aufschneiden & Lootkisten einsammeln (10 % Chance auf Startkultur, bis 8.000 Cr Kapsel), dann ${hasRefinery ? 'in Raffinerie schmelzen' : 'an Bord schmelzen'}${usesFactory ? ' & in der Fabrik veredeln' : ' & direkt verkaufen'}.`,
           details: optLarge
         });
       }
@@ -919,6 +924,7 @@
         const totalSecRaw = scrapTravel.roundTripSec + vacuumSec + optRaw.durationsSec.totalProcessing + 45;
         const netRaw = optRaw.netAfterFees + nestLootEv - scrapTravel.totalCost;
 
+        const usesFactoryRaw = hasFactory && optRaw.factorySteps.length > 0;
         activities.push({
           id: 'scrap_raw_vacuum',
           type: 'scrap_raw',
@@ -932,7 +938,8 @@
           cargoFit: rawFit,
           cargoWarning: rawFit.warning,
           tags: ['0 Munitions-/Linsenkosten', 'Sehr entspannt'],
-          advice: 'Schrott-Häufchen abfliegen und einsaugen (ideal mit Großem Sammler), anschließend schmelzen & in der Fabrik veredeln.'
+          advice: 'Schrott-Häufchen abfliegen und einsaugen (ideal mit Großem Sammler), anschließend schmelzen' + (usesFactoryRaw ? ' & in der Fabrik veredeln.' : ' & direkt verkaufen.'),
+          details: optRaw
         });
       }
     }

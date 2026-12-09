@@ -77,6 +77,14 @@ const ironRef = ranked.find((a) => a.id === 'mine_ref_ore_iron_nickel');
 assert.strictEqual(ironRef.cargoFit.fullBatches, 3, 'With 155 m3 free, only 3 full 40er batches (120 m3) fit');
 assert.strictEqual(ironRef.cargoFit.cyclesForFullBatches, 8, '120 m3 at 15 m3/cycle takes exactly 8 cycles');
 assert.ok(ironRef.cargoWarning && ironRef.cargoWarning.includes('Chargen-Falle'), 'Must warn about 35 m3 unused / missing 5 m3');
+assert.ok(ironRef.details && ironRef.details.factorySteps.length > 0 && ironRef.details.sellItems.length > 0, 'ironRef must include factorySteps and sellItems in details');
+const carbShip = ranked.find((a) => a.id === 'mine_ship_ore_carbonaceous');
+assert.ok(carbShip && carbShip.details && carbShip.details.factorySteps.length === 0, 'Carbonaceous ship-smelt uses no factory recipes');
+assert.ok(!carbShip.title.includes('+ Fabrik'), 'Activity without factorySteps must not show + Fabrik in title');
+const scrapLarge = ranked.find((a) => a.id === 'scrap_large_hunt');
+assert.ok(scrapLarge && scrapLarge.details && scrapLarge.details.factorySteps.length > 0 && scrapLarge.details.sellItems.length > 0, 'scrap_large_hunt must include factorySteps and sellItems in details');
+const scrapRaw = ranked.find((a) => a.id === 'scrap_raw_vacuum');
+assert.ok(scrapRaw && scrapRaw.details && Array.isArray(scrapRaw.details.sellItems) && scrapRaw.details.sellItems.length > 0, 'scrap_raw_vacuum must include details with sellItems');
 
 // 5. Inter-system trade routes for Weasel (250 m³)
 const trade = Calc.rankInterSystemTradeRoutes({ shipId: 'hull_allrounder', cargoCapacity: 250, stockRatio: 1.0 });
