@@ -718,19 +718,86 @@
       <!-- TAB 8: MARKT & ROUTEN -->
       <section id="tab-market" class="tab-panel">
         <div class="subtab-bar">
-          <button class="btn-ghost active" data-subtab="recipes">Rezepte &amp; Marktcheck</button>
+          <button class="btn-ghost active" data-subtab="exchange">Börse &amp; Preis-Chart</button>
+          <button class="btn-ghost" data-subtab="recipes">Rezepte &amp; Rechner</button>
+          <button class="btn-ghost" data-subtab="ores">Erz-Vergleich</button>
           <button class="btn-ghost" data-subtab="routes">Handelsrouten (S1–S4)</button>
           <button class="btn-ghost" data-subtab="flags">Eigene Marktlage-Flags</button>
         </div>
 
-        <div id="subtab-recipes" class="subtab-panel active">
+        <div id="subtab-exchange" class="subtab-panel active">
           <div class="panel">
             <div class="panel-head">
-              <h2>Rezept- &amp; Markt-Check</h2>
-              <span class="muted">Werte passen sich live an System, Marktlager &amp; Flags an</span>
+              <h2>Interstellare Markt-Börse &amp; Reset-Analyse</h2>
+              <div class="btn-group">
+                <button type="button" id="mkt-chart-mode-cycles" class="btn-ghost active" data-chart-mode="cycles">Zyklus &amp; Reset-Verlauf</button>
+                <button type="button" id="mkt-chart-mode-curve" class="btn-ghost" data-chart-mode="curve">Lagerstand-Kurve (0–300 %)</button>
+              </div>
+            </div>
+
+            <div class="quick-chips-section" style="margin-bottom:8px;">
+              <div id="mkt-quick-chips" class="chips-wrap"></div>
+            </div>
+
+            <div class="exchange-controls-grid">
+              <label class="field">
+                <span>Item / Ware</span>
+                <select id="mkt-item-select"></select>
+              </label>
+              <label class="field">
+                <span>Menge (Stk)</span>
+                <input id="mkt-item-qty" type="number" min="1" value="100" />
+              </label>
+              <label class="field">
+                <span>Stack / Zyklus</span>
+                <input id="mkt-stack-size" type="number" min="1" value="20" />
+              </label>
+              <label class="field">
+                <span>Reset-Zyklus</span>
+                <select id="mkt-reset-sec">
+                  <option value="15">15 Sek.</option>
+                  <option value="30" selected>30 Sek.</option>
+                  <option value="60">60 Sek.</option>
+                  <option value="120">2 Min.</option>
+                  <option value="300">5 Min.</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Erholung / Reset</span>
+                <select id="mkt-recovery-pct">
+                  <option value="100" selected>100 % (Voll-Reset)</option>
+                  <option value="50">50 % (Teil-Reset)</option>
+                  <option value="25">25 % (Langsam)</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="mkt-exchange-ticker" class="exchange-ticker-bar"></div>
+            <div id="mkt-chart-panel"></div>
+          </div>
+
+          <div class="grid-2col" style="margin-top: 12px;">
+            <div class="panel" id="mkt-stack-optimizer-wrap"></div>
+            <div class="panel" id="mkt-movers-wrap"></div>
+          </div>
+
+          <div class="panel" style="margin-top: 12px;">
+            <div class="panel-head">
+              <h2>4-System-Preisvergleich</h2>
+              <span class="muted">inkl. Sprung-Aufschlag, Markt-Tiefe &amp; 15 % Spread</span>
+            </div>
+            <div id="mkt-compare-grid" class="mkt-grid"></div>
+          </div>
+        </div>
+
+        <div id="subtab-recipes" class="subtab-panel">
+          <div class="panel" style="margin-bottom: 12px;">
+            <div class="panel-head">
+              <h2>Rezept- &amp; Profit-Katalog (alle 134 Rezepte)</h2>
+              <span class="muted">Live nach System, Bewertung, Top-20-Rang &amp; deinem Optimierer-Lager</span>
             </div>
             <div class="filter-bar">
-              <input id="rec-search" type="search" placeholder="Suche nach Rezept oder Item..." />
+              <input id="rec-search" type="search" placeholder="Suche nach Rezept, Zutat oder Ergebnis..." />
               <select id="rec-facility">
                 <option value="all">Alle Anlagen</option>
                 <option value="factory">Fabrik (100%)</option>
@@ -739,24 +806,39 @@
                 <option value="lab">Labor / Kolonie (100%)</option>
                 <option value="shipyard">Werft</option>
               </select>
+              <select id="rec-sort" title="Sortierung der Rezepte">
+                <option value="crPerHour">Sortieren: Cr / Stunde</option>
+                <option value="netGain">Sortieren: Gewinn / Durchgang</option>
+                <option value="marginPct">Sortieren: Marge (%)</option>
+                <option value="duration">Sortieren: Kürzeste Dauer</option>
+              </select>
+              <select id="rec-val-mode" title="Wie werden Zutaten & Vorprodukte bewertet?">
+                <option value="sell">Zutaten: Markt-Verkaufswert</option>
+                <option value="craft">Zutaten: Eigenbau-Kosten</option>
+                <option value="farmed">Zutaten: Gefarmt / Loot gratis</option>
+              </select>
+              <label class="check-chip" title="Rezepte mit Deuterium (40 Eridani B) aktivieren oder sperren">
+                <input id="rec-allow-s2" type="checkbox" checked />
+                <span>40 Eridani B aktiv</span>
+              </label>
               <label class="check-chip">
                 <input id="rec-only-profit" type="checkbox" checked />
                 <span>Nur Gewinn (&gt; 0 Cr)</span>
               </label>
             </div>
+            <div id="recipe-detail-panel" style="margin-bottom: 12px;"></div>
             <div id="recipes-table-wrap" class="table-wrap"></div>
           </div>
+        </div>
 
-          <div class="panel" style="margin-top: 12px;">
+        <div id="subtab-ores" class="subtab-panel">
+          <div class="panel">
             <div class="panel-head">
-              <h2>Marktpreis-Abfrage (Alle 4 Systeme)</h2>
-              <span class="muted">inkl. Sprung-Aufschlag &amp; 15% Spread</span>
+              <h2>Erz- &amp; Schrott-Vergleich (Roh vs. Raffinerie vs. Bord-Schmelze)</h2>
+              <span class="muted">Unabhängig vom Optimierer · inklusive Gebühren</span>
             </div>
-            <div class="add-custom-row">
-              <select id="mkt-item-select"></select>
-              <input id="mkt-item-qty" type="number" min="1" value="10" />
-            </div>
-            <div id="mkt-compare-grid" class="mkt-grid"></div>
+            <div id="ore-compare-summary" class="alert-banner" style="margin-bottom: 10px;"></div>
+            <div id="ore-compare-table-wrap" class="table-wrap"></div>
           </div>
         </div>
 
@@ -862,6 +944,7 @@
   <script src="ui-extra.js"></script>
   <script src="ui-guide.js"></script>
   <script src="ui-loadouts.js"></script>
+  <script src="ui-market.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

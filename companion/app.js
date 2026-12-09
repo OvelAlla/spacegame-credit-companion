@@ -6,6 +6,7 @@
   const Extra = window.SpaceGameExtraUI;
   const Guide = window.SpaceGameGuideUI;
   const Loadouts = window.SpaceGameLoadoutsUI;
+  const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
 
   const SHIP_IMAGES = {
@@ -23,7 +24,7 @@
 
   const DEFAULT_STATE = {
     activeTab: 'paths',
-    activeMarketSubtab: 'recipes',
+    activeMarketSubtab: 'exchange',
     activeFittingSubtab: 'config',
     activeGuideSubtab: 'weasel',
     activeTimerSubtab: 'routes',
@@ -46,9 +47,18 @@
     noPvpRoutes: false,
     recipeSearch: '',
     recipeFacility: 'all',
+    recipeSortBy: 'crPerHour',
+    recipeValMode: 'sell',
+    recipeAllowS2: true,
     recipeOnlyProfit: true,
+    selectedRecipeId: null,
+    selectedRecipeBatches: 10,
     mktItemId: 'mat_iron',
-    mktQty: 50,
+    mktQty: 100,
+    mktChartMode: 'cycles',
+    mktStackSize: 20,
+    mktResetSec: 30,
+    mktRecoveryPct: 100,
     inventory: {},
     fitShipId: 'hull_starter_utility',
     fitAu: 1.5,
@@ -376,9 +386,9 @@
     const mktSel = document.getElementById('mkt-item-select');
     if (mktSel) mktSel.value = itemId;
     saveState();
-    renderRecipesAndMarket();
+    MarketUI.renderMarketSuite(getCtx());
     switchTab('market');
-    switchMarketSubtab('recipes');
+    switchMarketSubtab('exchange');
   }
 
   function openRecipeSearch(query) {
@@ -389,7 +399,7 @@
     if (sInp) sInp.value = state.recipeSearch;
     if (profCb) profCb.checked = false;
     saveState();
-    renderRecipesAndMarket();
+    MarketUI.renderMarketSuite(getCtx());
     switchTab('market');
     switchMarketSubtab('recipes');
   }
@@ -672,9 +682,15 @@
     document.getElementById('opt-credit-recipes').checked = state.allowCreditFeeRecipes;
     document.getElementById('rec-search').value = state.recipeSearch;
     document.getElementById('rec-facility').value = state.recipeFacility;
+    document.getElementById('rec-sort').value = state.recipeSortBy || 'crPerHour';
+    document.getElementById('rec-val-mode').value = state.recipeValMode || 'sell';
+    document.getElementById('rec-allow-s2').checked = state.recipeAllowS2 !== false;
     document.getElementById('rec-only-profit').checked = state.recipeOnlyProfit;
     document.getElementById('routes-no-pvp').checked = state.noPvpRoutes;
     document.getElementById('mkt-item-qty').value = state.mktQty;
+    document.getElementById('mkt-stack-size').value = state.mktStackSize || 20;
+    document.getElementById('mkt-reset-sec').value = String(state.mktResetSec || 30);
+    document.getElementById('mkt-recovery-pct').value = String(state.mktRecoveryPct != null ? state.mktRecoveryPct : 100);
 
     document.getElementById('ship-role-badge').textContent = ship ? `${ship.role.toUpperCase()} · ${ship.cpu} CPU` : '';
     updateParamSummary();
@@ -1009,90 +1025,6 @@
     });
   }
 
-  function renderRecipesAndMarket() {
-    const search = state.recipeSearch.trim().toLowerCase();
-    const facFilter = state.recipeFacility;
-    const onlyProfit = state.recipeOnlyProfit;
-
-    const rows = [];
-    for (const r of DATA.recipes) {
-      if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) continue;
-      if (facFilter !== 'all' && !r.facilities.includes(facFilter)) continue;
-
-      const chosenFac = facFilter !== 'all' ? facFilter : (r.facilities.includes('factory') ? 'factory' : (r.facilities.includes('refinery') ? 'refinery' : r.facilities[0]));
-      const ev = Calc.evaluateRecipe(r.id, 1, chosenFac, state.systemId, {
-        stockRatio: state.stockRatio,
-        itemStockRatios: state.itemStockRatios
-      });
-      if (!ev) continue;
-      if (onlyProfit && ev.netGain <= 0) continue;
-
-      const inText = Object.entries(r.inputs || {})
-        .filter(([k]) => k !== 'credits')
-        .map(([k, q]) => `${q} ${DATA.items[k]?.name || k}`)
-        .concat(r.inputs?.credits ? [`${r.inputs.credits.toLocaleString('de-DE')} Cr`] : [])
-        .join(' + ');
-      const outText = Object.entries(ev.outputs || {})
-        .map(([k, q]) => `${q} ${DATA.items[k]?.name || k}`)
-        .join(', ');
-
-      if (search) {
-        const hay = `${ev.name} ${inText} ${outText} ${ev.facilityName}`.toLowerCase();
-        if (!hay.includes(search)) continue;
-      }
-
-      rows.push({ ev, inText, outText });
-    }
-
-    rows.sort((a, b) => b.ev.marginPct - a.ev.marginPct);
-
-    document.getElementById('recipes-table-wrap').innerHTML = `
-      <table>
-        <thead>
-          <tr>
-            <th>Rezept &amp; Anlage</th>
-            <th>Zutaten</th>
-            <th>Ergebnis</th>
-            <th class="num">Gewinn</th>
-            <th class="num">Marge</th>
-            <th class="num">Cr/Min</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.slice(0, 100).map(({ ev, inText, outText }) => `
-            <tr>
-              <td><strong>${esc(ev.name)}</strong><br><span class="muted">${esc(ev.facilityName)} · ${fmtDur(ev.durationSingleSec)}</span></td>
-              <td>${esc(inText)}</td>
-              <td>${esc(outText)}</td>
-              <td class="num ${ev.netGain >= 0 ? 'pos' : 'neg'}">${ev.netGain >= 0 ? '+' : ''}${fmtCr(ev.netGain)}</td>
-              <td class="num ${ev.marginPct >= 0 ? 'pos' : 'neg'}">${ev.marginPct}%</td>
-              <td class="num">${ev.crPerMin.toLocaleString('de-DE')}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-
-    const itemId = state.mktItemId;
-    const qty = Math.max(1, Number(state.mktQty || 1));
-    document.getElementById('mkt-compare-grid').innerHTML = Object.values(DATA.systems).map((sys, idx) => {
-      const ratios = sys.id === state.systemId ? state.itemStockRatios : {};
-      const sell = Calc.simulateMarketSell(itemId, qty, sys.id, ratios[itemId] ?? state.stockRatio);
-      const buy = Calc.simulateMarketBuy(itemId, qty, sys.id, ratios[itemId] ?? state.stockRatio);
-      const soldHere = Calc.isItemSoldAtSystem(itemId, sys.id);
-      const range = Calc.getItemPriceRange(itemId, sys.id);
-      return `
-        <div class="mkt-card">
-          <div class="mkt-sys">S${idx + 1}: ${esc(sys.name)}</div>
-          <div class="step-line"><span>Verkauf (${qty}×):</span><span class="pos">${fmtCr(sell.totalCredits)}</span></div>
-          <div class="step-line"><span>Ø Verkauf/Stk:</span><span>${fmtCr(sell.avgUnitPrice)}</span></div>
-          <div class="step-line"><span>Einkauf (${qty}×):</span><span>${soldHere ? fmtCr(buy.totalCredits) : 'nicht verkauft'}</span></div>
-          <div class="muted" style="margin-top:4px;">Min (voll): ${fmtCr(range.minSellPrice)} · Max (leer): ${fmtCr(range.maxBuyPrice)}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
   function renderRoutes() {
     const res = Calc.rankInterSystemTradeRoutes({
       shipId: state.shipId,
@@ -1151,7 +1083,7 @@
     updateParamSummary();
     renderPaths();
     renderOptimizer();
-    renderRecipesAndMarket();
+    MarketUI.renderMarketSuite(ctx);
     renderRoutes();
     Extra.renderFitting(ctx);
     Extra.renderGoalCalculator(ctx);
@@ -1206,7 +1138,7 @@
     document.querySelectorAll('[data-subtab]').forEach((btn) => {
       btn.addEventListener('click', () => switchMarketSubtab(btn.dataset.subtab));
     });
-    switchMarketSubtab(state.activeMarketSubtab || 'recipes');
+    switchMarketSubtab(state.activeMarketSubtab || 'exchange');
 
     document.getElementById('cfg-system').addEventListener('change', (e) => {
       state.systemId = e.target.value;
@@ -1396,32 +1328,6 @@
       renderOptimizer();
     });
 
-    document.getElementById('rec-search').addEventListener('input', (e) => {
-      state.recipeSearch = e.target.value;
-      saveState();
-      renderRecipesAndMarket();
-    });
-    document.getElementById('rec-facility').addEventListener('change', (e) => {
-      state.recipeFacility = e.target.value;
-      saveState();
-      renderRecipesAndMarket();
-    });
-    document.getElementById('rec-only-profit').addEventListener('change', (e) => {
-      state.recipeOnlyProfit = e.target.checked;
-      saveState();
-      renderRecipesAndMarket();
-    });
-    document.getElementById('mkt-item-select').addEventListener('change', (e) => {
-      state.mktItemId = e.target.value;
-      saveState();
-      renderRecipesAndMarket();
-    });
-    document.getElementById('mkt-item-qty').addEventListener('input', (e) => {
-      state.mktQty = Math.max(1, Number(e.target.value) || 1);
-      saveState();
-      renderRecipesAndMarket();
-    });
-
     document.getElementById('routes-no-pvp').addEventListener('change', (e) => {
       state.noPvpRoutes = e.target.checked;
       saveState();
@@ -1471,6 +1377,7 @@
     Extra.initColonyUI(ctx);
     Extra.initCombatUI(ctx);
     Extra.initFlagsUI(ctx);
+    MarketUI.initMarketUI(ctx);
     Guide.initGuideUI(ctx);
     Guide.initFittingSubtabsAndTools(ctx);
     Guide.initGlobalSearch(ctx);

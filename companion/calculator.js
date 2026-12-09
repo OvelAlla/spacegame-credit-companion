@@ -2397,6 +2397,627 @@
     };
   }
 
+  // ---------- 7. Exchange Charts, Stack-Selling & Advanced Recipe Analytics ----------
+
+  const RAW_FREE_GROUPS = new Set([
+    'Rohstoffe/Erze',
+    'Rohstoffe/Schrott',
+    'Loot/Splitter',
+    'Loot/Baupläne',
+    'Loot/Bergungsgut',
+    'Handelswaren/Alien-Funde',
+    'Handelswaren/Fundstücke aus dem Gestein',
+    'Kolonie/Erzeugnisse'
+  ]);
+
+  function resolveRatioForItem(itemId, stockRatio, itemStockRatios) {
+    if (itemStockRatios && itemStockRatios[itemId] != null) {
+      return Number(itemStockRatios[itemId]);
+    }
+    return stockRatio != null ? Number(stockRatio) : 1.0;
+  }
+
+  function getReferenceSellUnitPrice(itemId, systemId, stockRatio, itemStockRatios, data) {
+    const D = getData(data);
+    const item = D.items[itemId];
+    if (!item || itemId === 'credits' || item.basePrice <= 0) return 0;
+    const sysBase = getSystemBasePrice(item, systemId, D);
+    const spreadSell = 1 - D.marketConfig.spread / 2;
+    if (item.notBought) {
+      return sysBase * spreadSell;
+    }
+    const startSt = resolveStockForItem(itemId, systemId, stockRatio, itemStockRatios, D);
+    return simulateMarketSell(itemId, 1, systemId, null, startSt, D).avgUnitPrice;
+  }
+
+  function pickDefaultRecipeFacility(recipe, useRefinery) {
+    const facs = Array.isArray(recipe.facilities) ? recipe.facilities : ['factory'];
+    if (facs.includes('refinery') || facs.includes('ship_smelter')) {
+      if (useRefinery && facs.includes('refinery')) return 'refinery';
+      if (!useRefinery && facs.includes('ship_smelter')) return 'ship_smelter';
+      return facs.includes('refinery') ? 'refinery' : facs[0];
+    }
+    if (facs.includes('factory')) return 'factory';
+    if (facs.includes('lab')) return 'lab';
+    return facs[0] || 'factory';
+  }
+
+  function computeSelfCraftCosts(systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const rawFree = Boolean(opts.rawFree);
+    const useRefinery = opts.useRefinery !== false;
+    const allowS2 = opts.allowS2 !== false;
+
+    const costs = {};
+    const baseSellPrices = {};
+
+    for (const [id, item] of Object.entries(D.items)) {
+      const sell1 = getReferenceSellUnitPrice(id, sysId, stockRatio, itemStockRatios, D);
+      baseSellPrices[id] = sell1;
+      costs[id] = (rawFree && RAW_FREE_GROUPS.has(item.group)) ? 0 : sell1;
+    }
+
+    for (let pass = 0; pass < 8; pass++) {
+      let changed = false;
+      for (const r of D.recipes) {
+        const outKeys = Object.keys(r.outputs || {});
+        if (outKeys.some((o) => o.startsWith('hull_'))) continue;
+        if (!allowS2 && (r.id === 'make_deuterium' || (r.inputs && r.inputs.mat_deuterium > 0))) continue;
+
+        const facId = pickDefaultRecipeFacility(r, useRefinery);
+        const { outputs, refineryFee, creditFee } = getRecipeOutputs(r, 1, facId, D);
+        const outEntries = Object.entries(outputs);
+        if (outEntries.length === 0) continue;
+
+        let inputCost = refineryFee + creditFee;
+        for (const [inId, q] of Object.entries(r.inputs || {})) {
+          if (inId === 'credits') continue;
+          inputCost += q * (costs[inId] != null ? costs[inId] : 0);
+        }
+
+        let totalOutRev = 0;
+        let totalOutUnits = 0;
+        for (const [outId, outQty] of outEntries) {
+          totalOutRev += outQty * (baseSellPrices[outId] || 0);
+          totalOutUnits += outQty;
+        }
+
+        for (const [outId, outQty] of outEntries) {
+          const share = totalOutRev > 0
+            ? (outQty * (baseSellPrices[outId] || 0)) / totalOutRev
+            : (outQty / Math.max(1, totalOutUnits));
+          const unitCost = (inputCost * share) / Math.max(1, outQty);
+          if (Number.isFinite(unitCost) && unitCost >= 0 && unitCost + 1e-6 < (costs[outId] ?? Infinity)) {
+            costs[outId] = unitCost;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+
+    return { costs, baseSellPrices };
+  }
+
+  function evaluateRecipeAdvanced(recipeId, batches, facilityId, systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const valuationMode = opts.valuationMode || 'sell';
+    const useRefinery = opts.useRefinery !== false;
+    const allowS2 = opts.allowS2 !== false;
+    const inventory = opts.inventory || null;
+    const bCount = Math.max(1, Math.floor(batches || 1));
+
+    const recipe = D.recipes.find((r) => r.id === recipeId);
+    if (!recipe) return null;
+
+    const chosenFac = facilityId || pickDefaultRecipeFacility(recipe, useRefinery);
+    const fac = D.facilities[chosenFac] || D.facilities.factory;
+    const { outputs, refineryFee, creditFee } = getRecipeOutputs(recipe, bCount, chosenFac, D);
+
+    const selfRes = opts.selfCraftCosts || computeSelfCraftCosts(sysId, {
+      stockRatio,
+      itemStockRatios,
+      rawFree: valuationMode === 'farmed',
+      useRefinery,
+      allowS2
+    }, D);
+    const craftMap = selfRes.costs || {};
+
+    const ingredients = [];
+    let ingredientsCostTotal = 0;
+    let rawInputsSellTotal = 0;
+    let inputVolume = 0;
+    let maxCraftableBatches = Infinity;
+    let hasItemInputs = false;
+
+    for (const [inId, q] of Object.entries(recipe.inputs || {})) {
+      if (inId === 'credits') continue;
+      hasItemInputs = true;
+      const totalQty = q * bCount;
+      const startSt = resolveStockForItem(inId, sysId, stockRatio, itemStockRatios, D);
+      const rawSim = simulateMarketSell(inId, totalQty, sysId, null, startSt, D);
+      const raw1 = getReferenceSellUnitPrice(inId, sysId, stockRatio, itemStockRatios, D);
+      const fallbackRaw = rawSim.totalCredits > 0 ? rawSim.totalCredits : raw1 * totalQty;
+      rawInputsSellTotal += fallbackRaw;
+      inputVolume += totalQty * (D.items[inId]?.volume || 0);
+
+      let unitCost;
+      let ingCost;
+      if (valuationMode === 'sell') {
+        ingCost = fallbackRaw;
+        unitCost = totalQty > 0 ? ingCost / totalQty : raw1;
+      } else {
+        unitCost = craftMap[inId] != null ? craftMap[inId] : raw1;
+        ingCost = unitCost * totalQty;
+      }
+      ingredientsCostTotal += ingCost;
+
+      const inStock = inventory && inventory[inId] > 0 ? Math.floor(inventory[inId]) : 0;
+      const maxForItem = q > 0 ? Math.floor(inStock / q) : 0;
+      if (maxForItem < maxCraftableBatches) maxCraftableBatches = maxForItem;
+
+      ingredients.push({
+        id: inId,
+        name: D.items[inId]?.name || inId,
+        qtyPerBatch: q,
+        totalQty,
+        unitCost: Number(unitCost.toFixed(2)),
+        totalCost: Math.round(ingCost),
+        rawSellValue: Math.round(fallbackRaw),
+        inStock,
+        maxBatchesFromStock: maxForItem
+      });
+    }
+    if (!hasItemInputs) maxCraftableBatches = 0;
+
+    let outputSellValue = 0;
+    let outputVolume = 0;
+    const rawOutList = [];
+    for (const [outId, totalQty] of Object.entries(outputs)) {
+      const startSt = resolveStockForItem(outId, sysId, stockRatio, itemStockRatios, D);
+      const sellSim = simulateMarketSell(outId, totalQty, sysId, null, startSt, D);
+      const sellTotal = sellSim.totalCredits;
+      outputSellValue += sellTotal;
+      outputVolume += totalQty * (D.items[outId]?.volume || 0);
+      rawOutList.push({
+        id: outId,
+        name: D.items[outId]?.name || outId,
+        qtyPerBatch: Math.round(totalQty / bCount),
+        totalQty,
+        unitSellPrice: Math.round(sellSim.avgUnitPrice),
+        totalSellValue: Math.round(sellTotal)
+      });
+    }
+
+    const totalFees = refineryFee + creditFee;
+    const totalCost = ingredientsCostTotal + totalFees;
+    const totalOutUnits = rawOutList.reduce((acc, o) => acc + o.totalQty, 0);
+    const outputList = rawOutList.map((o) => {
+      const share = outputSellValue > 0 ? o.totalSellValue / outputSellValue : (o.totalQty / Math.max(1, totalOutUnits));
+      const unitCraft = o.totalQty > 0 ? (totalCost * share) / o.totalQty : 0;
+      return {
+        ...o,
+        selfCraftUnitCost: Number(unitCraft.toFixed(2))
+      };
+    });
+
+    const netGain = outputSellValue - totalCost;
+    const gainVsRawSell = outputSellValue - totalFees - rawInputsSellTotal;
+    const marginPct = totalCost > 0 ? (netGain / totalCost) * 100 : 0;
+
+    const singleSec = Math.round(recipe.duration * (fac.durationFactor || 1) * bCount);
+    const lines = fac.lines || 1;
+    const parallelBatches = Math.ceil(bCount / lines);
+    const parallelSec = Math.round(recipe.duration * (fac.durationFactor || 1) * parallelBatches);
+
+    let lockedReason = null;
+    if (!allowS2 && (recipe.id === 'make_deuterium' || (recipe.inputs && recipe.inputs.mat_deuterium > 0))) {
+      lockedReason = '40 Eridani B gesperrt';
+    } else if (Object.keys(recipe.outputs || {}).some((k) => k === 'hull_luxus')) {
+      lockedReason = 'Procyon (Werft)';
+    }
+
+    return {
+      recipeId: recipe.id,
+      name: recipe.name,
+      facilityId: chosenFac,
+      facilityName: fac.name,
+      batches: bCount,
+      inputs: recipe.inputs,
+      outputs,
+      ingredients,
+      outputList,
+      inputVolume: Number(inputVolume.toFixed(2)),
+      outputVolume: Number(outputVolume.toFixed(2)),
+      inputSellValue: Math.round(rawInputsSellTotal),
+      ingredientsCostTotal: Math.round(ingredientsCostTotal),
+      outputSellValue: Math.round(outputSellValue),
+      refineryFee,
+      creditFee,
+      totalFees,
+      totalCost: Math.round(totalCost),
+      netGain: Math.round(netGain),
+      netGainPerBatch: Math.round(netGain / bCount),
+      gainVsRawSell: Math.round(gainVsRawSell),
+      marginPct: Number(marginPct.toFixed(1)),
+      durationSingleSec: singleSec,
+      durationParallelSec: parallelSec,
+      crPerMin: parallelSec > 0 ? Math.round((netGain / parallelSec) * 60) : 0,
+      crPerHour: parallelSec > 0 ? Math.round((netGain / parallelSec) * 3600) : 0,
+      maxCraftableBatches: Number.isFinite(maxCraftableBatches) ? maxCraftableBatches : 0,
+      lockedReason
+    };
+  }
+
+  function getOreRefiningComparison(systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const recipeIds = [
+      'smelt_silicate',
+      'smelt_iron_nickel',
+      'smelt_carbon',
+      'melt_comet_ice',
+      'extract_helium3',
+      'smelt_scrap_raw',
+      'smelt_scrap_large',
+      'sort_alien_shards',
+      'melt_alien_metal'
+    ];
+
+    const rows = [];
+    for (const rid of recipeIds) {
+      const r = D.recipes.find((rec) => rec.id === rid);
+      if (!r) continue;
+      const inEntry = Object.entries(r.inputs || {}).find(([k]) => k !== 'credits');
+      if (!inEntry) continue;
+      const [inputId, inputQty] = inEntry;
+      const inputName = D.items[inputId]?.name || inputId;
+      const startSt = resolveStockForItem(inputId, sysId, stockRatio, itemStockRatios, D);
+      const rawSellBatch = Math.round(simulateMarketSell(inputId, inputQty, sysId, null, startSt, D).totalCredits);
+
+      const evalPath = (facId) => {
+        if (!r.facilities.includes(facId)) return null;
+        const ev = evaluateRecipeAdvanced(rid, 1, facId, sysId, {
+          stockRatio,
+          itemStockRatios,
+          valuationMode: 'sell'
+        }, D);
+        if (!ev) return null;
+        return {
+          facilityId: facId,
+          facilityName: ev.facilityName,
+          revenue: ev.outputSellValue,
+          fee: ev.totalFees,
+          netGain: ev.netGain,
+          gainPerUnit: Number((ev.netGain / Math.max(1, inputQty)).toFixed(1)),
+          crPerHour: ev.crPerHour,
+          durationSec: ev.durationParallelSec,
+          outputsText: ev.outputList.map((o) => `${o.totalQty}× ${o.name}`).join(', ')
+        };
+      };
+
+      const primaryFac = !r.facilities.includes('refinery') && r.facilities.includes('factory') ? 'factory' : 'refinery';
+      const refPath = evalPath(primaryFac);
+      const shipPath = evalPath('ship_smelter');
+
+      const refGain = refPath ? refPath.netGain : -Infinity;
+      const shipGain = shipPath ? shipPath.netGain : -Infinity;
+      const bestGain = Math.max(refGain, shipGain);
+
+      let recommendation = 'sell_raw';
+      if (bestGain > 0) {
+        if (shipPath && shipGain >= refGain) recommendation = 'ship_smelter';
+        else recommendation = primaryFac === 'factory' ? 'factory' : 'refinery';
+      }
+
+      const basisGain = bestGain > -Infinity ? bestGain : 0;
+      rows.push({
+        recipeId: rid,
+        recipeName: r.name,
+        inputId,
+        inputName,
+        inputQty,
+        rawSellBatch,
+        refPath,
+        shipPath,
+        recommendation,
+        bestGainPerUnit: Number((basisGain / Math.max(1, inputQty)).toFixed(1)),
+        bestCrPerHour: Math.max(refPath ? refPath.crPerHour : 0, shipPath ? shipPath.crPerHour : 0)
+      });
+    }
+
+    rows.sort((a, b) => b.bestGainPerUnit - a.bestGainPerUnit || b.bestCrPerHour - a.bestCrPerHour);
+    return rows;
+  }
+
+  function simulateStackSellPlan(itemId, totalQty, stackSize, systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const qtyTotal = Math.max(1, Math.floor(totalQty || 1));
+    const effStack = clamp(Math.floor(stackSize || qtyTotal), 1, qtyTotal);
+    const resetSec = Math.max(5, Number(opts.resetSec != null ? opts.resetSec : 30));
+    const recoveryPct = clamp(Number(opts.recoveryPct != null ? opts.recoveryPct : 100), 0, 100);
+    const recoveryRate = recoveryPct / 100;
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const startStock = resolveStockForItem(itemId, sysId, stockRatio, itemStockRatios, D);
+
+    const cycles = [];
+    let remaining = qtyTotal;
+    let curStock = startStock;
+    let totalRevenue = 0;
+    let cycleIdx = 0;
+
+    while (remaining > 0) {
+      cycleIdx++;
+      const q = Math.min(effStack, remaining);
+      const timeSec = (cycleIdx - 1) * resetSec;
+      const sim = simulateMarketSell(itemId, q, sysId, null, curStock, D);
+      cycles.push({
+        cycle: cycleIdx,
+        timeSec,
+        qty: q,
+        startPrice: Math.round(sim.startUnitPrice),
+        endPrice: Math.round(sim.endUnitPrice),
+        avgPrice: Math.round(sim.avgUnitPrice),
+        revenue: Math.round(sim.totalCredits),
+        stockBefore: curStock,
+        stockAfter: sim.endStock
+      });
+      totalRevenue += sim.totalCredits;
+      remaining -= q;
+      curStock = Math.round(sim.endStock - (sim.endStock - startStock) * recoveryRate);
+    }
+
+    const immediate = simulateMarketSell(itemId, qtyTotal, sysId, null, startStock, D);
+    const totalWaitSec = Math.max(0, cycles.length - 1) * resetSec;
+    const totalRevRounded = Math.round(totalRevenue);
+    const immRevRounded = Math.round(immediate.totalCredits);
+    const gainVsImmediate = totalRevRounded - immRevRounded;
+    const gainVsImmediatePct = immRevRounded > 0
+      ? Number(((gainVsImmediate / immRevRounded) * 100).toFixed(1))
+      : 0;
+    const effectiveSec = totalWaitSec > 0 ? totalWaitSec : 10;
+    const unitCost = opts.unitCost != null ? Number(opts.unitCost) : null;
+    const netProfit = unitCost != null ? Math.round(totalRevenue - unitCost * qtyTotal) : null;
+
+    return {
+      itemId,
+      systemId: sysId,
+      totalQty: qtyTotal,
+      stackSize: effStack,
+      resetSec,
+      recoveryPct,
+      startStock,
+      cyclesCount: cycles.length,
+      totalWaitSec,
+      avgUnitPrice: Number((totalRevenue / qtyTotal).toFixed(1)),
+      totalRevenue: totalRevRounded,
+      immediateRevenue: immRevRounded,
+      immediateAvgPrice: Number(immediate.avgUnitPrice.toFixed(1)),
+      gainVsImmediate,
+      gainVsImmediatePct,
+      netProfit,
+      gainCrPerHour: Math.round((gainVsImmediate / effectiveSec) * 3600),
+      profitCrPerHour: netProfit != null
+        ? Math.round((netProfit / effectiveSec) * 3600)
+        : Math.round((totalRevenue / effectiveSec) * 3600),
+      cycles
+    };
+  }
+
+  function getStackOptimizerComparison(itemId, totalQty, systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const qtyTotal = Math.max(1, Math.floor(totalQty || 1));
+
+    const candidateSet = new Set([qtyTotal]);
+    for (const s of [1, 5, 10, 20, 30, 50, 100]) {
+      if (s < qtyTotal) candidateSet.add(s);
+    }
+    if (opts.stackSize != null) {
+      candidateSet.add(clamp(Math.floor(opts.stackSize), 1, qtyTotal));
+    }
+
+    const sizes = Array.from(candidateSet).sort((a, b) => a - b);
+    const plans = sizes.map((sz) => simulateStackSellPlan(itemId, qtyTotal, sz, sysId, opts, D));
+
+    let bestScore = -Infinity;
+    let recommendedStackSize = qtyTotal;
+    for (const p of plans) {
+      if (p.stackSize === qtyTotal || p.gainVsImmediatePct < 1.0) continue;
+      // Weight gain against realistic per-reset wait (+30s base effort per sell trip)
+      const score = p.gainVsImmediate / (p.totalWaitSec + 30);
+      if (score > bestScore) {
+        bestScore = score;
+        recommendedStackSize = p.stackSize;
+      }
+    }
+
+    return {
+      itemId,
+      systemId: sysId,
+      totalQty: qtyTotal,
+      recommendedStackSize,
+      plans
+    };
+  }
+
+  function getMarketPriceCurve(itemId, systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const item = D.items[itemId];
+    const ratios = [0, 0.15, 0.3, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0];
+
+    if (!item || item.basePrice <= 0) {
+      return {
+        itemId,
+        systemId: sysId,
+        points: ratios.map((r) => ({ ratio: r, stock: 0, sellPrice: 0, buyPrice: 0 })),
+        baseSellPrice: 0,
+        baseBuyPrice: 0,
+        currentRatio: 1,
+        currentSellPrice: 0,
+        currentBuyPrice: 0,
+        targetStock: 0,
+        maxStock: 0,
+        minSellPrice: 0,
+        maxBuyPrice: 0,
+        deltaPctVsBase: 0
+      };
+    }
+
+    const effTarget = getEffectiveTargetStock(item, sysId, D);
+    const maxStock = getEffectiveMaxStock(item, sysId, D);
+    const soldHere = isItemSoldAtSystem(itemId, sysId, D);
+
+    const points = ratios.map((ratio) => {
+      const st = getStartStock(itemId, sysId, ratio, null, D);
+      const sellP = item.notBought ? 0 : Math.round(simulateMarketSell(itemId, 1, sysId, null, st, D).avgUnitPrice);
+      const buyP = soldHere ? Math.round(simulateMarketBuy(itemId, 1, sysId, null, st, D).avgUnitPrice) : 0;
+      return { ratio, stock: st, sellPrice: sellP, buyPrice: buyP };
+    });
+
+    const basePt = points.find((p) => p.ratio === 1.0) || points[5];
+    const currentRatio = resolveRatioForItem(itemId, opts.stockRatio, opts.itemStockRatios);
+    const curStock = getStartStock(itemId, sysId, currentRatio, null, D);
+    const currentSellPrice = item.notBought ? 0 : Math.round(simulateMarketSell(itemId, 1, sysId, null, curStock, D).avgUnitPrice);
+    const currentBuyPrice = soldHere ? Math.round(simulateMarketBuy(itemId, 1, sysId, null, curStock, D).avgUnitPrice) : 0;
+    const deltaPctVsBase = basePt.sellPrice > 0
+      ? Number((((currentSellPrice - basePt.sellPrice) / basePt.sellPrice) * 100).toFixed(1))
+      : 0;
+    const range = getItemPriceRange(itemId, sysId, D);
+
+    return {
+      itemId,
+      systemId: sysId,
+      points,
+      baseSellPrice: basePt.sellPrice,
+      baseBuyPrice: basePt.buyPrice,
+      currentRatio,
+      currentSellPrice,
+      currentBuyPrice,
+      targetStock: effTarget,
+      maxStock,
+      minSellPrice: range.minSellPrice,
+      maxBuyPrice: range.maxBuyPrice,
+      deltaPctVsBase
+    };
+  }
+
+  function getMarketResetMovers(systemId, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = systemId || 'system_1';
+    const itemStockRatios = opts.itemStockRatios || {};
+    const spreadSell = 1 - D.marketConfig.spread / 2;
+
+    const risers = [];
+    const seenRiserIds = new Set();
+
+    // User-flagged scarce items first
+    for (const [id, rVal] of Object.entries(itemStockRatios)) {
+      const ratio = Number(rVal);
+      const item = D.items[id];
+      if (!item || item.notBought || item.basePrice <= 0 || ratio >= 0.85) continue;
+      const baseSell = Math.round(simulateMarketSell(id, 1, sysId, 1.0, null, D).avgUnitPrice);
+      const curSell = Math.round(simulateMarketSell(id, 1, sysId, ratio, null, D).avgUnitPrice);
+      const deltaPct = baseSell > 0 ? Math.round(((curSell - baseSell) / baseSell) * 100) : 0;
+      if (deltaPct > 0) {
+        seenRiserIds.add(id);
+        risers.push({
+          itemId: id,
+          name: item.name,
+          reason: `Marktlage-Flag (${Math.round(ratio * 100)}% Lager)`,
+          normalPrice: baseSell,
+          bonusPrice: curSell,
+          deltaPct,
+          consumptionPerDay: 0,
+          source: 'flag'
+        });
+      }
+    }
+
+    // Weekly bonus demand items for active system
+    const weeklyList = (D.weeklyDemand && D.weeklyDemand[sysId]) || [];
+    for (const wd of weeklyList) {
+      if (seenRiserIds.has(wd.item)) continue;
+      const item = D.items[wd.item];
+      if (!item || item.basePrice <= 0) continue;
+      const normalSell = Math.round(getSystemBasePrice(item, sysId, D) * spreadSell);
+      const bonusSell = Math.round(item.basePrice * (1 + (wd.markup || 0)) * spreadSell);
+      const deltaPct = normalSell > 0 ? Math.round(((bonusSell - normalSell) / normalSell) * 100) : Math.round((wd.markup || 0) * 100);
+      if (deltaPct <= 0) continue;
+      risers.push({
+        itemId: wd.item,
+        name: item.name,
+        reason: `Wöchentl. Nachfrage-Pool (+${deltaPct}%)`,
+        normalPrice: normalSell,
+        bonusPrice: bonusSell,
+        deltaPct,
+        consumptionPerDay: wd.consumptionPerDay || 0,
+        source: 'weekly'
+      });
+    }
+
+    risers.sort((a, b) => (b.source === 'flag' ? 1 : 0) - (a.source === 'flag' ? 1 : 0) || b.deltaPct - a.deltaPct);
+
+    const fallers = [];
+    for (const [id, item] of Object.entries(D.items)) {
+      if (!item || id === 'credits' || item.notBought || item.fixedPrice || item.basePrice <= 0) continue;
+      if (item.group && item.group.startsWith('Schiffe')) continue;
+      const p100 = Math.round(simulateMarketSell(id, 1, sysId, 1.0, null, D).avgUnitPrice);
+      if (p100 <= 0) continue;
+
+      const userRatio = itemStockRatios[id] != null ? Number(itemStockRatios[id]) : null;
+      let comparePrice;
+      let reason;
+      if (userRatio != null && userRatio > 1.2) {
+        comparePrice = Math.round(simulateMarketSell(id, 1, sysId, userRatio, null, D).avgUnitPrice);
+        reason = `Flag: ${Math.round(userRatio * 100)}% Überangebot`;
+      } else {
+        const bulk = simulateMarketSell(id, 50, sysId, 1.0, null, D);
+        comparePrice = Math.round(bulk.endUnitPrice);
+        reason = `50er-Dump (Ziel ${getEffectiveTargetStock(item, sysId, D)})`;
+      }
+
+      const dropPct = Math.round(((comparePrice - p100) / p100) * 100);
+      if (dropPct < -5) {
+        fallers.push({
+          itemId: id,
+          name: item.name,
+          reason,
+          normalPrice: p100,
+          dumpPrice: comparePrice,
+          deltaPct: dropPct,
+          targetStock: getEffectiveTargetStock(item, sysId, D)
+        });
+      }
+    }
+
+    fallers.sort((a, b) => a.deltaPct - b.deltaPct || b.normalPrice - a.normalPrice);
+
+    return {
+      systemId: sysId,
+      risers: risers.slice(0, 8),
+      fallers: fallers.slice(0, 8)
+    };
+  }
+
   const API = {
     clamp,
     getJumpDistance,
@@ -2424,7 +3045,14 @@
     getModuleComparisonList,
     getItemPriceRange,
     computeLoadoutStats,
-    extractShipConfigFromFitting
+    extractShipConfigFromFitting,
+    computeSelfCraftCosts,
+    evaluateRecipeAdvanced,
+    getOreRefiningComparison,
+    simulateStackSellPlan,
+    getStackOptimizerComparison,
+    getMarketPriceCurve,
+    getMarketResetMovers
   };
 
   if (typeof module !== 'undefined' && module.exports) {

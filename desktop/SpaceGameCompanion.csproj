@@ -35,6 +35,7 @@
     <EmbeddedResource Include="..\companion\ui-extra.js" LogicalName="web/ui-extra.js" />
     <EmbeddedResource Include="..\companion\ui-guide.js" LogicalName="web/ui-guide.js" />
     <EmbeddedResource Include="..\companion\ui-loadouts.js" LogicalName="web/ui-loadouts.js" />
+    <EmbeddedResource Include="..\companion\ui-market.js" LogicalName="web/ui-market.js" />
     <EmbeddedResource Include="..\companion\app.js" LogicalName="web/app.js" />
     <EmbeddedResource Include="..\companion\logo.png" LogicalName="web/logo.png" />
     <EmbeddedResource Include="..\companion\favicon.ico" LogicalName="web/favicon.ico" />

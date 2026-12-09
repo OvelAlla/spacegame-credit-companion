@@ -362,4 +362,37 @@ const gx3Ranked = Calc.rankActivities({
 assert.ok(gx3Ranked.length >= 1 && gx3Ranked.every((a) => Number.isFinite(a.crPerHour)), 'GX3 (0 high slots) must still rank valid finite activities');
 assert.ok(!gx3Ranked.some((a) => a.type === 'mining' || a.type === 'mining_smelt' || a.id === 'scrap_large_hunt'), 'GX3 (0 high slots) must exclude ore mining and scrap cutter activities');
 
+// 22. Exchange Charts, Stack Optimizer, Ore Comparison & Advanced Recipe Analytics
+const selfSell = Calc.computeSelfCraftCosts('system_1', { rawFree: false });
+const selfFarm = Calc.computeSelfCraftCosts('system_1', { rawFree: true });
+assert.ok(Number.isFinite(selfSell.costs.mat_iron) && selfSell.costs.mat_iron < selfSell.baseSellPrices.mat_iron, 'Self-craft Eisen cost must be below station sell price');
+assert.strictEqual(selfFarm.costs.ore_silicate, 0, 'Raw ores must cost 0 in rawFree mode');
+
+const evCraft = Calc.evaluateRecipeAdvanced('make_conductors', 5, 'factory', 'system_1', {
+  valuationMode: 'craft',
+  inventory: { mat_iron: 25, mat_nickel: 6 }
+});
+assert.strictEqual(evCraft.batches, 5);
+assert.strictEqual(evCraft.maxCraftableBatches, 6, '25 Eisen (3/Run) + 6 Nickel (1/Run) allows 6 batches');
+const evDeutLocked = Calc.evaluateRecipeAdvanced('fill_jump_tank', 1, 'refinery', 'system_1', { allowS2: false });
+assert.strictEqual(evDeutLocked.lockedReason, '40 Eridani B gesperrt', 'Deuterium recipe must lock when 40 Eridani B is disabled');
+
+const oreComp = Calc.getOreRefiningComparison('system_1');
+assert.strictEqual(oreComp.length, 9, 'Should compare all 9 ore/scrap/shard refining recipes');
+assert.strictEqual(oreComp.find((o) => o.recipeId === 'melt_alien_metal').recommendation, 'sell_raw', 'Metallsplitter einschmelzen must recommend sell_raw');
+assert.strictEqual(oreComp.find((o) => o.recipeId === 'smelt_scrap_large').recommendation, 'refinery', 'Große Schrottteile must recommend refinery');
+
+const stackOpt = Calc.getStackOptimizerComparison('mat_iron', 200, 'system_1', { resetSec: 30, recoveryPct: 100 });
+const stack10 = Calc.simulateStackSellPlan('mat_iron', 200, 10, 'system_1', { resetSec: 30, recoveryPct: 100 });
+assert.ok(stack10.totalRevenue > stack10.immediateRevenue, 'Stack selling with reset recovery must earn more than dumping 200 Iron immediately');
+assert.ok(stackOpt.plans.length >= 4 && stackOpt.recommendedStackSize <= 200);
+
+const priceCurve = Calc.getMarketPriceCurve('mat_iron', 'system_1', { stockRatio: 1.0 });
+assert.strictEqual(priceCurve.points.length, 11, 'Market curve must have 11 sampled stock ratio points');
+assert.ok(priceCurve.points[0].sellPrice > priceCurve.points[5].sellPrice && priceCurve.points[5].sellPrice > priceCurve.points[10].sellPrice, 'Sell price must strictly decrease as market stock rises from 0% to 300%');
+
+const movers = Calc.getMarketResetMovers('system_1', { itemStockRatios: { mat_iron: 0.45 } });
+assert.ok(movers.risers.length >= 2 && movers.risers[0].itemId === 'mat_iron' && movers.risers[0].deltaPct > 0, 'Scarce user flag must surface at top of risers');
+assert.ok(movers.fallers.length >= 2 && movers.fallers[0].deltaPct < 0, 'Fallers must report steepest bulk-dump price drops');
+
 console.log('ALL TESTS PASSED!');
