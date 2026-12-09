@@ -5,8 +5,10 @@
     <strong>by <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw">Quiq Aerospace</a></strong>
   </p>
   <p>
+    <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest"><img src="https://img.shields.io/github/v/release/OvelAlla/spacegame-credit-companion?include_prereleases&label=Release&color=F5B700&style=flat-square&labelColor=18181B" alt="Aktuelles Release" /></a>
+    <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases"><img src="https://img.shields.io/github/downloads/OvelAlla/spacegame-credit-companion/total?label=Downloads&color=22C55E&style=flat-square&labelColor=18181B" alt="GitHub Downloads" /></a>
     <img src="https://img.shields.io/badge/SPACE_GAME-0.6.1--alpha-F5B700?style=flat-square&labelColor=18181B" alt="SPACE GAME 0.6.1-alpha" />
-    <img src="https://img.shields.io/badge/100%25_Offline-Kein_Server-22C55E?style=flat-square&labelColor=18181B" alt="100% Offline" />
+    <img src="https://img.shields.io/badge/100%25_Offline--Kern-Kein_Server-22C55E?style=flat-square&labelColor=18181B" alt="100% Offline-Kern" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-A1A1AA?style=flat-square&labelColor=18181B" alt="MIT License" /></a>
     <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw"><img src="https://img.shields.io/badge/YouTube-Quiq_Aerospace-F5B700?style=flat-square&logo=youtube&logoColor=FF0000&labelColor=18181B" alt="YouTube Quiq Aerospace" /></a>
   </p>
@@ -24,6 +26,16 @@
     <sub>Overlay-Download: <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">GitHub Releases (SpaceGameCompanion.exe)</a> · Browser-Version: <a href="https://ovelalla.github.io/spacegame-credit-companion/">ovelalla.github.io/spacegame-credit-companion</a></sub>
   </p>
 </div>
+
+---
+
+## Highlights der aktuellen Version
+
+* **Interstellare Markt-Börse & Preis-Chart (100 % offline SVG):** Interaktives Börsendiagramm mit umschaltbarem *Zyklus- & Reset-Verlauf* vs. *Lagerstand-Kurve (0–300 %)*, **Stack-Verkaufs-Optimizer** (Sofortverkauf vs. optimale Stückelung), **Markt-Reset-Radar (`▲ Mehr wert` / `▼ Preisdruck`)** und **4-System-Bestpreis-Vergleich**.
+* **Erweiterter Rezepte-Rechner & Erz-Vergleich:** Klickbarer Detailrechner (`1× / 5× / 10× / 20×`) mit Top-20-Ranking, Bewertungs-Modi (*Markt-Verkaufswert*, *Eigenbau-Kosten*, *Gefarmt*), `40 Eridani B`-Deuterium-Toggle, Live-Lagerabgleich sowie direktem *Roh vs. Raffinerie (90 %) vs. Bord-Schmelze (70 %)*-Erz-Vergleich.
+* **Direkter Fabrik- & Verkaufsplan in „Beste Wege“:** Zeigt direkt in der `#1 Empfehlung für dein Setup`, was genau aus dem gefarmten Material in der Fabrik hergestellt oder direkt verkauft werden sollte.
+* **Integrierter Update-Check:** Prüft beim Start automatisch (und jederzeit per Button oben rechts oder im Tray-Menü) gegen GitHub Releases und zeigt neue Versionen sofort mit Changelog & Direkt-Download an.
+* **Gehärtetes Windows-Overlay:** Pin-Button (*Immer im Vordergrund*) im Header, Win32-Z-Order-Watchdog, automatischer `Strg + Alt + F8 / F9 / F10`-Fallback (bei NVIDIA-/AMD-/Discord-Hotkey-Konflikt), Single-Instance-Schutz und stufenloser Live-Deckkraft-Slider (`40 % – 100 %`).
 
 ---
 
@@ -50,21 +62,24 @@
 ### 1. Windows-Overlay-App (`SpaceGameCompanion.exe`) — empfohlen für Spieler
 * Lade **`SpaceGameCompanion.exe`** direkt unter [**GitHub Releases**](https://github.com/OvelAlla/spacegame-credit-companion/releases/latest) herunter und starte sie per Doppelklick.
 * **Keine Installation nötig:** Portable Single-File-`.exe` mit eingebauter Laufzeit – kein `.NET`-Install, kein ZIP-Entpacken, kein `cmd.exe` und kein Browser-Hack. *(Nutzt lediglich die in Windows 10/11 enthaltene Edge WebView2-Komponente.)*
-* **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild verdeckt Windows jedes Overlay und fängt `Alt+F8` ab)*.
+* **Immer aktuell:** Der **Update-Button oben rechts** und der Menüpunkt *„Nach Updates suchen“* im Tray-Icon prüfen auf Wunsch bzw. beim Start automatisch gegen GitHub Releases und verlinken direkt auf das neue Release (ohne riskante Selbst-Überschreibung).
+* **Single-Instance & Tray-Icon:** Ein erneuter Doppelklick auf die `.exe` holt ein ausgeblendetes Overlay sofort wieder nach vorn. Unten rechts in der Windows-Taskleiste steuert das gelbe **Tray-Icon** Ein-/Ausblenden, Transparenz, *Immer im Vordergrund* und den Update-Check jederzeit per Maus.
+* **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild überdeckt Windows jedes Overlay und fängt systemweite Hotkeys ab)*.
+* **Hotkey-Konflikte (NVIDIA App / GeForce Experience / AMD / Discord):** Sind `Alt + F8 / F9 / F10` bereits durch ein anderes Programm belegt, weicht das Overlay automatisch auf **`Strg + Alt + F8 / F9 / F10`** aus und zeigt den aktuell aktiven Hotkey im UI an. Läuft das Spiel als Administrator, starte `SpaceGameCompanion.exe` ebenfalls als Administrator.
 * **Windows SmartScreen-Hinweis:** Bei einer neuen, nicht kostenpflichtig signierten Open-Source-`.exe` zeigt Windows ggf. *„Der Computer wurde durch Windows geschützt“* → klicke auf **Weitere Informationen → Trotzdem ausführen**.
-* **Falls `Alt+F8` nicht reagiert:** Unten rechts in der Windows-Taskleiste erscheint das gelbe **Tray-Icon** (Rechtsklick-Menü steuert Ein-/Ausblenden, Transparenz & Immer im Vordergrund auch per Maus). Belegt NVIDIA/AMD/Discord `Alt+F8` oder läuft das Spiel als Administrator, starte `SpaceGameCompanion.exe` ebenfalls als Administrator.
 
 | Steuerung | Funktion |
 | :--- | :--- |
-| **`Alt + F8`** | Overlay ein- / ausblenden |
-| **`Alt + F9`** | Transparenz wechseln (`100 %` / `85 %` / `70 %` / `55 %`) |
+| **`Alt + F8`** *(Fallback: `Strg + Alt + F8`)* | Overlay ein- / ausblenden |
+| **`Alt + F9`** *(Fallback: `Strg + Alt + F9`)* | Transparenz wechseln (`100 %` / `85 %` / `70 %` / `55 %`) |
 | **`Deckkraft-Slider`** | Stufenlose Live-Transparenz (`40 % – 100 %`) direkt in der Statusleiste |
-| **`Alt + F10`** | Immer im Vordergrund (Always-on-Top) an / aus |
+| **`Alt + F10`** *(Fallback: `Strg + Alt + F10`)* / **Pin-Button** | Immer im Vordergrund (Always-on-Top) an / aus (inkl. Titelzeilen-Hinweis `[Immer im Vordergrund]`) |
+| **Update-Button (oben rechts)** | Manuelle Prüfung gegen GitHub Releases + Anzeige verfügbarer Updates *(grün = aktuell, rot pulsierend = Update verfügbar)* |
 | **`Strg + K`** | Globale Schnellsuche (Items, Schiffe, Module, Systeme, Guides) |
 
 ### 2. Direkt im Browser (optional — ohne Download)
-Öffne **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** auf dem Zweitmonitor, Laptop oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert.  
-*(Hinweis: Systemweite Hotkeys wie `Alt+F8` / `Alt+F9` / `Alt+F10` und das Schweben über dem Spiel funktionieren technisch nur in `SpaceGameCompanion.exe`.)*
+Öffne **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** auf dem Zweitmonitor, Laptop oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert (inkl. Update-Hinweis in der Titelzeile).  
+*(Hinweis: Systemweite Hotkeys wie `Alt + F8 / F9 / F10` und das Schweben über dem Spiel funktionieren technisch nur in `SpaceGameCompanion.exe`.)*
 
 ### 3. OBS-Widget für Streamer
 * Direkt online als **Browser-Quelle** in OBS einbinden:
@@ -77,14 +92,14 @@
 ## Module & Features
 
 1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (inkl. Wiki-Combat-Preset), *Nach der Weasel* (Sprungantrieb I, Stargate, Sprungtanks & nächste Schiffe), *App-Hilfe & Overlay*, *Erste Schritte & Steuerung*, *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
-2. **Beste Wege** – Ranking profitabler Aktivitäten pro Stunde inkl. exakter Berücksichtigung von Abbau-Zyklen und übrigem Frachtraum-Restplatz (verhindert unnötige Leerfahrten).
-3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets.
-4. **Markt & Routen** – Marktpreise mit Min-/Max-Spannen, Handelsrouten, kompletter Modulvergleich sowie Warp- & Sprung-Rechner.
-5. **Fitting-Sim** – Schiffs-Ausstattung mit Idle-/Peak-Energiebilanz (CPU, Powergrid, Harness/Akku/Solar) sowie lokalen Loadouts inkl. JSON-Export/-Import.
-6. **Ziel-Rechner** – Ressourcen- & Zeitplanung als Multi-Ziel-Warenkorb mit Vergleich für 1 vs. 3 Produktionslinien.
-7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Performance-Statistiken, Countdown-Timer (Marktwechsel, Staffel 2, Fabrik/Booster), Session-Log & OBS-Ziele.
-8. **Kolonie** – Kolonie-Planer für Module, Arbeitskräfte, Versorgung und Produktion.
-9. **PvE-Kampf** – Gegnerwellen-, DPS- und Tank-/Überlebens-Rechner für PvE-Kampfgebiete.
+2. **Beste Wege** – Aktivitäten-Ranking (`Cr/h`) inkl. Warp-Verschleiß, Sprit, Linsen, exakter 30s-Abbau-Zyklen und Frachtraum-Restplatz-Check – plus **direkter Fabrik- & Verkaufsplan** in `#1 Empfehlung für dein Setup`, dynamische High-Slots (bis 4× Laser, z. B. auf der Moskva) und Meilenstein-Roadmap.
+3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets und automatischem Lagerabgleich mit dem Rezepte-Rechner.
+4. **Markt & Routen** – Fünf Unterbereiche: **Börse & Preis-Chart** (interaktives offline SVG-Börsendiagramm für *Zyklus- & Reset-Verlauf* und *Lagerstand-Kurve 0–300 %*, **Stack-Verkaufs-Optimizer**, **Markt-Reset-Radar** und **4-System-Bestpreis**), **Rezepte & Rechner** (`1×–20×` Batch, Top-20-Ranking, Bewertungs-Modi *Markt / Eigenbau / Gefarmt*, `40 Eridani B`-Toggle, Lager-Check), **Erz-Vergleich** (*Roh vs. Raffinerie 90 % vs. Bord-Schmelze 70 %*), **Handelsrouten (S1–S4)** sowie **Eigene Marktlage-Flags** (*Knapp / Normal / Voll*).
+5. **Fitting-Sim** – Schiffs-Ausstattung mit Idle-/Peak-Energiebilanz (CPU, Powergrid, Kabelbaum/Akku/Solar) und lokalen Loadouts inkl. JSON-Export/-Import – plus **Modulvergleich** (alle High-/Mid-/Low-/Antriebs-/Kabelbaum-Module) und **Warp- & Sprung-Rechner**.
+6. **Ziel-Rechner** – Rekursive Ressourcen- & Zeitplanung bis zum Roherz als Multi-Ziel-Warenkorb mit Farming-Checkliste und Vergleich für 1 vs. 3 Produktionslinien.
+7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Leistungsstatistiken, Countdown-Timer (wöchentlicher Marktwechsel Di 11:00, Staffel 2, Fabrik/Booster), Session-Log & OBS-Ziele.
+8. **Kolonie** – Agrarkolonie-Planer für Module (bis 35 Gebäude), Arbeitskräfte, Versorgung, Presets (*Booster / Whisky / Hanf*) und Genussmittel-Boost.
+9. **PvE-Kampf** – Kampfgebiete, Gegnerwellen-, Schadensarten-Matrix-, DPS- und Tank-/Überlebens-Rechner.
 
 ---
 
@@ -92,7 +107,7 @@
 
 * **Inoffizielles Community- / Fan-Tool** von [**Quiq Aerospace**](https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw).
 * Dieses Tool liest **keinen** Arbeitsspeicher aus, manipuliert keine Netzwerkdaten und greift in keiner Weise in den laufenden Spielclient ein. Alle Berechnungen basieren auf statischen Katalog- und Community-Daten.
-* **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal in deinem Browser. Die Online-Version auf GitHub Pages nutzt lediglich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)); lokal und im Overlay bleibt die App vollständig offline.
+* **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal auf deinem Gerät. Für den optionalen Update-Check fragt die App anonym und lesend lediglich das neueste öffentliche GitHub-Release (`api.github.com`) ab – ohne Nutzerdaten oder Cookies; ohne Internet funktioniert die gesamte App uneingeschränkt offline. Die Online-WebApp auf GitHub Pages nutzt zusätzlich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)).
 * **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
 
