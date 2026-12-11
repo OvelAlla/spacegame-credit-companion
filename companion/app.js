@@ -8,7 +8,7 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
-  const APP_RELEASE_TAG = 'v0.6.1-alpha.4';
+  const APP_RELEASE_TAG = 'v0.6.1-alpha.5';
   const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
   const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
@@ -106,7 +106,13 @@
     routeRuns: [],
     activeRouteTimer: null,
     statsFilterLoadoutId: 'all',
-    overlayOpacityPct: 100
+    overlayOpacityPct: 100,
+    fontScalePct: 100,
+    optSearchQuery: '',
+    optSearchCat: 'all',
+    optSearchSort: 'name',
+    optOnlyCraftable: false,
+    optHideZeroVol: false
   };
 
   function loadState() {
@@ -234,10 +240,10 @@
             <div class="kpi-val ${st === 'available' ? '' : 'ice'}">${esc(updateState.latestTag || '—')}</div>
           </div>
         </div>
-        <div class="muted" style="font-size:11px;">
+        <div class="muted" style="font-size:calc(11px * var(--font-scale, 1));">
           Veröffentlicht: <strong>${esc(pubStr)}</strong> · Letzte Prüfung: <strong>${esc(checkedStr)}</strong>
         </div>
-        ${updateState.title ? `<div style="font-size:12.5px;"><strong>${esc(updateState.title)}</strong></div>` : ''}
+        ${updateState.title ? `<div style="font-size:calc(12.5px * var(--font-scale, 1));"><strong>${esc(updateState.title)}</strong></div>` : ''}
         ${updateState.notes ? `<div class="update-notes-box">${esc(updateState.notes)}</div>` : ''}
         <div class="btn-group">
           ${dlUrl ? `<a class="btn-mini accent-btn" style="text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;" href="${esc(dlUrl)}" target="_blank" rel="noopener noreferrer">SpaceGameCompanion.exe laden ↗</a>` : ''}
@@ -665,6 +671,41 @@
     };
   }
 
+  let isFontPopoverOpen = false;
+
+  function applyFontScale(rawPct) {
+    const num = Number(rawPct);
+    const pct = Math.max(80, Math.min(140, Math.round(Number.isFinite(num) ? num : 100)));
+    state.fontScalePct = pct;
+    const scale = pct / 100;
+    document.documentElement.style.setProperty('--font-scale', scale.toFixed(3));
+    document.documentElement.style.setProperty('--header-grad-scale', Math.max(1, scale).toFixed(3));
+
+    const lbl = document.getElementById('lbl-font-scale');
+    const slider = document.getElementById('cfg-font-scale');
+    const btn = document.getElementById('btn-font-size');
+    if (lbl) lbl.textContent = pct + ' %';
+    if (slider) slider.value = String(pct);
+    document.querySelectorAll('[data-font-preset]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.fontPreset) === pct);
+    });
+    if (btn) {
+      btn.title = `Schriftgröße anpassen (${pct} %)`;
+      btn.classList.toggle('active', isFontPopoverOpen || pct !== 100);
+    }
+  }
+
+  function setFontPopoverOpen(open) {
+    const pop = document.getElementById('font-size-popover');
+    const btn = document.getElementById('btn-font-size');
+    isFontPopoverOpen = Boolean(open);
+    if (pop) pop.hidden = !isFontPopoverOpen;
+    if (btn) {
+      btn.setAttribute('aria-expanded', isFontPopoverOpen ? 'true' : 'false');
+      btn.classList.toggle('active', isFontPopoverOpen || (state.fontScalePct != null && Number(state.fontScalePct) !== 100));
+    }
+  }
+
   function applyOverlayOpacity(rawPct, fromHost) {
     const num = Number(rawPct);
     const pct = Math.max(40, Math.min(100, Math.round(Number.isFinite(num) ? num : 100)));
@@ -815,6 +856,127 @@
     }
   }
 
+  const TRADEABLE_ITEMS = Object.values(DATA.items || {})
+    .filter((it) => it.id !== 'credits' && it.id !== 'energy' && !(it.group || '').startsWith('Schiffe'))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+  const CRAFTABLE_INPUT_IDS = new Set();
+  (DATA.recipes || []).forEach((r) => {
+    Object.keys(r.inputs || {}).forEach((id) => CRAFTABLE_INPUT_IDS.add(id));
+  });
+
+  function matchesOptimizerCategory(item, cat) {
+    if (!cat || cat === 'all') return true;
+    const g = item.group || '';
+    if (cat === 'mining') {
+      return g === 'Rohstoffe/Erze' || g === 'Rohstoffe/Schrott' || g === 'Loot/Splitter' || g === 'Loot/Bergungsgut';
+    }
+    if (cat === 'materials') {
+      return g === 'Materialien' || g.startsWith('Treibstoff und Verbrauch');
+    }
+    if (cat === 'crafting') {
+      return g === 'Bauteile' || g === 'Baugruppen';
+    }
+    if (cat === 'colony_trade') {
+      return (g.startsWith('Kolonie/') && g !== 'Kolonie/Gebäude' && g !== 'Kolonie/Gangnetz') || g.startsWith('Handelswaren/');
+    }
+    if (cat === 'modules_bp') {
+      return g.startsWith('Module/') || g === 'Kolonie/Gebäude' || g === 'Kolonie/Gangnetz' || g === 'Container' || g === 'Loot/Baupläne';
+    }
+    return true;
+  }
+
+  function getUnitSellPreview(itemId) {
+    const effRatio = (state.itemStockRatios && state.itemStockRatios[itemId] != null)
+      ? state.itemStockRatios[itemId]
+      : state.stockRatio;
+    return (Calc.simulateMarketSell(itemId, 1, state.systemId, effRatio).startUnitPrice) || 0;
+  }
+
+  function refreshOptimizerItemSelect() {
+    const sel = document.getElementById('opt-add-select');
+    if (!sel) return;
+
+    const prevSelected = sel.value;
+    const q = String(state.optSearchQuery || '').trim().toLowerCase();
+    const cat = state.optSearchCat || 'all';
+    const sortBy = state.optSearchSort || 'name';
+    const onlyCraftable = Boolean(state.optOnlyCraftable);
+    const hideZeroVol = Boolean(state.optHideZeroVol);
+
+    const filtered = TRADEABLE_ITEMS.filter((it) => {
+      if (cat !== 'all' && !matchesOptimizerCategory(it, cat)) return false;
+      if (onlyCraftable && !CRAFTABLE_INPUT_IDS.has(it.id)) return false;
+      if (hideZeroVol && !(Number(it.volume) > 0)) return false;
+      if (q) {
+        const hay = `${it.name} ${it.group || ''} ${it.id}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const priceMap = new Map();
+    filtered.forEach((it) => {
+      priceMap.set(it.id, getUnitSellPreview(it.id));
+    });
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'price_desc') {
+        const diff = (priceMap.get(b.id) || 0) - (priceMap.get(a.id) || 0);
+        if (Math.abs(diff) > 0.01) return diff;
+      } else if (sortBy === 'vol_desc') {
+        const diff = (b.volume || 0) - (a.volume || 0);
+        if (diff !== 0) return diff;
+      } else if (q) {
+        const aPre = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+        const bPre = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+        if (aPre !== bPre) return aPre - bPre;
+      }
+      return a.name.localeCompare(b.name, 'de');
+    });
+
+    if (filtered.length === 0) {
+      sel.innerHTML = '<option value="">Keine passenden Items gefunden</option>';
+      sel.value = '';
+    } else {
+      sel.innerHTML = filtered.map((it) => {
+        const price = priceMap.get(it.id) || 0;
+        const priceTxt = price > 0 ? ` · ~${Math.round(price).toLocaleString('de-DE')} Cr` : '';
+        return `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³${priceTxt})</option>`;
+      }).join('');
+      if (prevSelected && filtered.some((it) => it.id === prevSelected)) {
+        sel.value = prevSelected;
+      } else if (!prevSelected && filtered.some((it) => it.id === 'mat_silicon')) {
+        sel.value = 'mat_silicon';
+      } else {
+        sel.value = filtered[0].id;
+      }
+    }
+
+    const addBtn = document.getElementById('btn-opt-add');
+    if (addBtn) addBtn.disabled = filtered.length === 0;
+
+    const countEl = document.getElementById('opt-search-count');
+    if (countEl) countEl.textContent = `${filtered.length} / ${TRADEABLE_ITEMS.length} Items`;
+
+    const isFiltered = Boolean(q || cat !== 'all' || sortBy !== 'name' || onlyCraftable || hideZeroVol);
+    const resetBtn = document.getElementById('btn-opt-search-reset');
+    if (resetBtn) resetBtn.hidden = !isFiltered;
+
+    const hitsEl = document.getElementById('opt-search-hits');
+    if (hitsEl) {
+      if (q && filtered.length > 0) {
+        hitsEl.innerHTML = filtered.slice(0, 8).map((it) => (
+          `<button type="button" class="item-chip" data-opt-hit-id="${esc(it.id)}" title="${esc(it.name)} mit der gewählten Menge hinzufügen">+ ${esc(it.name)} (${it.volume} m³)</button>`
+        )).join('');
+        hitsEl.hidden = false;
+      } else {
+        hitsEl.innerHTML = '';
+        hitsEl.hidden = true;
+      }
+    }
+  }
+
   function populateSelectors() {
     document.getElementById('meta-version').textContent = DATA.meta.gameVersion;
     document.getElementById('footer-version').textContent = DATA.meta.gameVersion;
@@ -855,16 +1017,10 @@
       renderOptimizer();
     });
 
-    const tradeableItems = Object.values(DATA.items)
-      .filter((it) => it.id !== 'credits' && it.id !== 'energy' && !it.group.startsWith('Schiffe'))
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
-
-    const optHtml = tradeableItems.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³)</option>`).join('');
-    document.getElementById('opt-add-select').innerHTML = optHtml;
-    document.getElementById('opt-add-select').value = 'mat_silicon';
+    refreshOptimizerItemSelect();
 
     const mktSel = document.getElementById('mkt-item-select');
-    mktSel.innerHTML = optHtml;
+    mktSel.innerHTML = TRADEABLE_ITEMS.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³)</option>`).join('');
     mktSel.value = state.mktItemId;
   }
 
@@ -918,6 +1074,18 @@
     document.getElementById('mkt-stack-size').value = state.mktStackSize || 20;
     document.getElementById('mkt-reset-sec').value = String(state.mktResetSec || 30);
     document.getElementById('mkt-recovery-pct').value = String(state.mktRecoveryPct != null ? state.mktRecoveryPct : 100);
+
+    const optSearchEl = document.getElementById('opt-item-search');
+    if (optSearchEl) optSearchEl.value = state.optSearchQuery || '';
+    const optCatEl = document.getElementById('opt-item-cat');
+    if (optCatEl) optCatEl.value = state.optSearchCat || 'all';
+    const optSortEl = document.getElementById('opt-item-sort');
+    if (optSortEl) optSortEl.value = state.optSearchSort || 'name';
+    const optCraftEl = document.getElementById('opt-only-craftable');
+    if (optCraftEl) optCraftEl.checked = Boolean(state.optOnlyCraftable);
+    const optZeroEl = document.getElementById('opt-hide-zerovol');
+    if (optZeroEl) optZeroEl.checked = Boolean(state.optHideZeroVol);
+    refreshOptimizerItemSelect();
 
     document.getElementById('ship-role-badge').textContent = ship ? `${ship.role.toUpperCase()} · ${ship.cpu} CPU` : '';
     updateParamSummary();
@@ -1126,6 +1294,7 @@
   }
 
   function renderOptimizer() {
+    refreshOptimizerItemSelect();
     const listEl = document.getElementById('inv-items-list');
     const entries = Object.entries(state.inventory).filter(([, q]) => q > 0);
 
@@ -1351,7 +1520,73 @@
         if (updModal && updModal.classList.contains('open')) {
           closeUpdateModal();
         }
+        if (isFontPopoverOpen) {
+          setFontPopoverOpen(false);
+        }
       }
+      if (e.ctrlKey && !e.altKey && !e.shiftKey) {
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          applyFontScale((state.fontScalePct || 100) + 5);
+          saveState();
+        } else if (e.key === '-') {
+          e.preventDefault();
+          applyFontScale((state.fontScalePct || 100) - 5);
+          saveState();
+        } else if (e.key === '0') {
+          e.preventDefault();
+          applyFontScale(100);
+          saveState();
+        }
+      }
+    });
+
+    const btnFontSize = document.getElementById('btn-font-size');
+    const fontPopover = document.getElementById('font-size-popover');
+    if (btnFontSize && fontPopover) {
+      btnFontSize.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFontPopoverOpen(!isFontPopoverOpen);
+      });
+      document.addEventListener('click', (e) => {
+        if (!isFontPopoverOpen) return;
+        if (fontPopover.contains(e.target) || btnFontSize.contains(e.target)) return;
+        setFontPopoverOpen(false);
+      });
+    }
+    const fontSlider = document.getElementById('cfg-font-scale');
+    if (fontSlider) {
+      fontSlider.addEventListener('input', (e) => {
+        applyFontScale(Number(e.target.value));
+        saveState();
+      });
+    }
+    const btnFontDec = document.getElementById('btn-font-dec');
+    if (btnFontDec) {
+      btnFontDec.addEventListener('click', () => {
+        applyFontScale((state.fontScalePct || 100) - 5);
+        saveState();
+      });
+    }
+    const btnFontInc = document.getElementById('btn-font-inc');
+    if (btnFontInc) {
+      btnFontInc.addEventListener('click', () => {
+        applyFontScale((state.fontScalePct || 100) + 5);
+        saveState();
+      });
+    }
+    const btnFontReset = document.getElementById('btn-font-reset');
+    if (btnFontReset) {
+      btnFontReset.addEventListener('click', () => {
+        applyFontScale(100);
+        saveState();
+      });
+    }
+    document.querySelectorAll('[data-font-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFontScale(Number(btn.dataset.fontPreset));
+        saveState();
+      });
     });
 
     const btnCheckUpdate = document.getElementById('btn-check-update');
@@ -1547,6 +1782,86 @@
       renderOptimizer();
     });
 
+    const optSearchInp = document.getElementById('opt-item-search');
+    if (optSearchInp) {
+      optSearchInp.addEventListener('input', (e) => {
+        state.optSearchQuery = e.target.value;
+        saveState();
+        refreshOptimizerItemSelect();
+      });
+      optSearchInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const sel = document.getElementById('opt-add-select');
+          const id = sel && sel.value;
+          const qty = Math.max(1, Math.floor(Number(document.getElementById('opt-add-qty').value) || 1));
+          if (!id) return;
+          state.inventory[id] = (state.inventory[id] || 0) + qty;
+          saveState();
+          renderOptimizer();
+        }
+      });
+    }
+    const optCatSel = document.getElementById('opt-item-cat');
+    if (optCatSel) {
+      optCatSel.addEventListener('change', (e) => {
+        state.optSearchCat = e.target.value;
+        saveState();
+        refreshOptimizerItemSelect();
+      });
+    }
+    const optSortSel = document.getElementById('opt-item-sort');
+    if (optSortSel) {
+      optSortSel.addEventListener('change', (e) => {
+        state.optSearchSort = e.target.value;
+        saveState();
+        refreshOptimizerItemSelect();
+      });
+    }
+    const optCraftChk = document.getElementById('opt-only-craftable');
+    if (optCraftChk) {
+      optCraftChk.addEventListener('change', (e) => {
+        state.optOnlyCraftable = e.target.checked;
+        saveState();
+        refreshOptimizerItemSelect();
+      });
+    }
+    const optZeroChk = document.getElementById('opt-hide-zerovol');
+    if (optZeroChk) {
+      optZeroChk.addEventListener('change', (e) => {
+        state.optHideZeroVol = e.target.checked;
+        saveState();
+        refreshOptimizerItemSelect();
+      });
+    }
+    const btnOptSearchReset = document.getElementById('btn-opt-search-reset');
+    if (btnOptSearchReset) {
+      btnOptSearchReset.addEventListener('click', () => {
+        state.optSearchQuery = '';
+        state.optSearchCat = 'all';
+        state.optSearchSort = 'name';
+        state.optOnlyCraftable = false;
+        state.optHideZeroVol = false;
+        saveState();
+        syncInputsFromState();
+      });
+    }
+    const optHitsWrap = document.getElementById('opt-search-hits');
+    if (optHitsWrap) {
+      optHitsWrap.addEventListener('click', (e) => {
+        const hitBtn = e.target.closest('[data-opt-hit-id]');
+        if (!hitBtn) return;
+        const id = hitBtn.dataset.optHitId;
+        const qty = Math.max(1, Math.floor(Number(document.getElementById('opt-add-qty').value) || 1));
+        if (!id) return;
+        const sel = document.getElementById('opt-add-select');
+        if (sel) sel.value = id;
+        state.inventory[id] = (state.inventory[id] || 0) + qty;
+        saveState();
+        renderOptimizer();
+      });
+    }
+
     const invList = document.getElementById('inv-items-list');
     invList.addEventListener('input', (e) => {
       const inp = e.target.closest('[data-inv-qty]');
@@ -1630,6 +1945,7 @@
   }
 
   function boot() {
+    applyFontScale(state.fontScalePct != null ? state.fontScalePct : 100);
     initLayoutMode();
     populateSelectors();
     syncInputsFromState();

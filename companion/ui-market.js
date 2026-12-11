@@ -360,7 +360,7 @@
         <div class="exchange-ticker-main">
           <div>
             <div class="hero-kicker">${esc(sys.name)} · ${esc(sys.traderName || 'Stationsmarkt')} ${flagged ? '· Eigener Flag aktiv' : ''}</div>
-            <div class="exchange-item-title">${esc(item.name)} <span class="muted" style="font-weight:500;font-size:12px;">(${esc(item.group)} · ${item.volume} m³/Stk)</span></div>
+            <div class="exchange-item-title">${esc(item.name)} <span class="muted" style="font-weight:500;font-size:calc(12px * var(--font-scale, 1));">(${esc(item.group)} · ${item.volume} m³/Stk)</span></div>
           </div>
           <div class="exchange-price-hero">
             <span class="exchange-big-price">${item.notBought ? 'Kein Ankauf' : fmtCr(curve.currentSellPrice)}</span>

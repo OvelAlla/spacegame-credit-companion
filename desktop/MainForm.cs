@@ -29,7 +29,7 @@ internal sealed class MainForm : Form
     private static HttpClient CreateUpdateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SpaceGameCompanion/0.6.1-alpha.4");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SpaceGameCompanion/0.6.1-alpha.5");
         client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/vnd.github+json");
         return client;
     }
