@@ -619,16 +619,30 @@
     const facFilter = state.recipeFacility || 'all';
     const sortBy = state.recipeSortBy || 'crPerHour';
     const valMode = state.recipeValMode || 'sell';
+    const sellModel = state.recipeSellModel || 'best';
+    const tierFilter = state.recipeTier || 'all';
     const allowS2 = state.recipeAllowS2 !== false;
     const onlyProfit = Boolean(state.recipeOnlyProfit);
+    const onlyStock = Boolean(state.recipeOnlyStock);
+    const includeMining = Boolean(state.recipeIncludeMining);
+    const parallelSell = state.recipeParallelSell !== false;
 
-    // Sync inputs
     const sortEl = document.getElementById('rec-sort');
     if (sortEl) sortEl.value = sortBy;
     const valEl = document.getElementById('rec-val-mode');
     if (valEl) valEl.value = valMode;
+    const sellEl = document.getElementById('rec-sell-mode');
+    if (sellEl) sellEl.value = sellModel;
+    const tierEl = document.getElementById('rec-tier');
+    if (tierEl) tierEl.value = tierFilter;
     const s2El = document.getElementById('rec-allow-s2');
     if (s2El) s2El.checked = allowS2;
+    const stockEl = document.getElementById('rec-only-stock');
+    if (stockEl) stockEl.checked = onlyStock;
+    const mineEl = document.getElementById('rec-inc-mining');
+    if (mineEl) mineEl.checked = includeMining;
+    const parEl = document.getElementById('rec-parallel-sell');
+    if (parEl) parEl.checked = parallelSell;
 
     const selfCraftCosts = Calc.computeSelfCraftCosts(sysId, {
       stockRatio: state.stockRatio,
@@ -637,36 +651,63 @@
       useRefinery: true,
       allowS2
     });
+    const miningReqs = Calc.computeMiningRequirements(sysId, {
+      shipId: state.shipId,
+      laserCount: state.laserCount,
+      laserTier: state.laserTier,
+      lensType: state.lensType,
+      miningUpgrades: 0,
+      useRefinery: true,
+      allowS2
+    });
+    const tiers = Calc.computeRecipeTiers();
 
-    // Global unlocked Cr/h rank map for Top-20 badges
+    const candidateRecipes = (DATA.recipes || []).concat(
+      (facFilter === 'all' || facFilter === 'direct_ore') ? Calc.getDirectOreBenchmarkRecipes() : []
+    );
+
+    const batchesForEval = Math.max(1, Math.floor(Number(state.selectedRecipeBatches || 10)));
+    const resetSec = Math.max(5, Number(state.mktResetSec || 60));
+    const recoveryPct = state.mktRecoveryPct != null ? Number(state.mktRecoveryPct) : 100;
+
     const allEvaluated = [];
-    for (const r of DATA.recipes) {
+    for (const r of candidateRecipes) {
       if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) continue;
-      if (facFilter !== 'all' && !r.facilities.includes(facFilter)) continue;
+      if (facFilter !== 'all' && !(r.facilities || []).includes(facFilter)) continue;
 
-      const chosenFac = facFilter !== 'all'
-        ? facFilter
-        : (r.facilities.includes('factory') ? 'factory' : (r.facilities.includes('refinery') ? 'refinery' : r.facilities[0]));
+      const chosenFac = r.isDirectBenchmark
+        ? 'direct_ore'
+        : (facFilter !== 'all'
+            ? facFilter
+            : (r.facilities.includes('factory') ? 'factory' : (r.facilities.includes('refinery') ? 'refinery' : r.facilities[0])));
 
-      const ev = Calc.evaluateRecipeAdvanced(r.id, 1, chosenFac, sysId, {
+      const ev = Calc.evaluateRecipeAdvanced(r.id, batchesForEval, chosenFac, sysId, {
         stockRatio: state.stockRatio,
         itemStockRatios: state.itemStockRatios,
         valuationMode: valMode,
+        sellModel,
+        includeMining,
+        parallelSell,
+        resetSec,
+        recoveryPct,
         allowS2,
         selfCraftCosts,
+        miningReqs,
+        tiers,
         inventory: state.inventory
       });
       if (!ev) continue;
       allEvaluated.push({ r, ev });
     }
 
-    // Compute rank map across unlocked profitable entries for the chosen metric
     const metricVal = (ev) => {
-      if (sortBy === 'netGain') return ev.netGain;
+      if (sortBy === 'crPerM3') return ev.crPerM3 != null ? ev.crPerM3 : -Infinity;
+      if (sortBy === 'netGain') return ev.netGainPerBatch;
       if (sortBy === 'marginPct') return ev.marginPct;
-      if (sortBy === 'duration') return -ev.durationParallelSec;
+      if (sortBy === 'duration') return -Math.round(ev.totalEffectiveSec / Math.max(1, ev.batches));
       return ev.crPerHour;
     };
+
     const rankSorted = allEvaluated
       .filter(({ ev }) => !ev.lockedReason && ev.netGain > 0)
       .slice()
@@ -674,18 +715,29 @@
     const rankMap = new Map();
     rankSorted.forEach((item, idx) => rankMap.set(`${item.ev.recipeId}:${item.ev.facilityId}`, idx + 1));
 
+    const matchesTier = (tier) => {
+      if (tierFilter === 'all') return true;
+      if (tierFilter === '4_5') return tier >= 4;
+      return String(tier) === String(tierFilter);
+    };
+
     const rows = [];
     for (const { r, ev } of allEvaluated) {
+      if (!matchesTier(ev.tier)) continue;
+      if (onlyStock && ev.maxCraftableBatches < 1) continue;
       if (onlyProfit && (ev.netGain <= 0 || ev.lockedReason)) continue;
-      const inText = Object.entries(r.inputs || {})
-        .filter(([k]) => k !== 'credits')
-        .map(([k, q]) => `${q} ${DATA.items[k]?.name || k}`)
+
+      const inIds = Object.keys(r.inputs || {}).filter((k) => k !== 'credits');
+      const outIds = Object.keys(ev.outputs || {});
+      const inText = inIds
+        .map((k) => `${r.inputs[k]} ${DATA.items[k]?.name || k}`)
         .concat(r.inputs?.credits ? [`${r.inputs.credits.toLocaleString('de-DE')} Cr`] : [])
         .join(' + ');
-      const outText = ev.outputList.map((o) => `${o.totalQty} ${o.name}`).join(', ');
+      const outText = ev.outputList.map((o) => `${Math.round(o.totalQty / ev.batches)} ${o.name}`).join(', ');
 
       if (search) {
-        const hay = `${ev.name} ${inText} ${outText} ${ev.facilityName}`.toLowerCase();
+        const biParts = [...inIds, ...outIds].map((id) => Calc.getBilingualSearchText(id));
+        const hay = `${ev.name} ${ev.facilityName} t${ev.tier} ${biParts.join(' ')}`.toLowerCase();
         if (!hay.includes(search)) continue;
       }
 
@@ -695,39 +747,38 @@
 
     rows.sort((a, b) => metricVal(b.ev) - metricVal(a.ev));
 
-    // Ensure a valid selected recipe exists
     const validSelected = rows.find((row) => row.ev.recipeId === state.selectedRecipeId) || rows[0] || allEvaluated[0];
     if (validSelected && state.selectedRecipeId !== validSelected.ev.recipeId) {
       state.selectedRecipeId = validSelected.ev.recipeId;
     }
 
-    // Render Detail Calculator for selected recipe
     const detailEl = document.getElementById('recipe-detail-panel');
     if (detailEl) {
       if (!validSelected) {
-        detailEl.innerHTML = '<div class="muted">Kein Rezept für Detailansicht ausgewählt.</div>';
+        detailEl.innerHTML = '<div class="muted">Kein Rezept passend zu diesen Filtern gefunden.</div>';
       } else {
-        const batches = Math.max(1, Math.floor(Number(state.selectedRecipeBatches || 10)));
-        const det = Calc.evaluateRecipeAdvanced(validSelected.ev.recipeId, batches, validSelected.ev.facilityId, sysId, {
-          stockRatio: state.stockRatio,
-          itemStockRatios: state.itemStockRatios,
-          valuationMode: valMode,
-          allowS2,
-          selfCraftCosts,
-          inventory: state.inventory
-        });
+        const batches = batchesForEval;
+        const det = validSelected.ev;
         const primaryOut = det.outputList[0];
         const selRank = rankMap.get(`${det.recipeId}:${det.facilityId}`);
         const valLabel = valMode === 'sell'
           ? 'Verkaufswert'
           : (valMode === 'craft' ? 'Eigenbau-Kosten' : 'Gefarmt/Loot gratis');
+        const stratLabels = {
+          base: 'Ohne Verfall',
+          instant: 'Sofort (Dump)',
+          reset: `Pro Reset (${det.resetCycles}×)`
+        };
 
         detailEl.innerHTML = `
           <div class="recipe-detail-card">
             <div class="panel-head">
               <div>
-                <div class="hero-kicker">Rezept-Detailrechner · ${esc(det.facilityName)} · Bewertungsmodus: ${esc(valLabel)}</div>
-                <h2 style="margin-top:2px;">
+                <div class="hero-kicker">
+                  <span class="tier-pill t${det.tier}">T${det.tier}</span>
+                  · ${esc(det.facilityName)} · Zutaten: ${esc(valLabel)}${includeMining ? ` · Abbau: ${esc(miningReqs.shipName)} (${miningReqs.m3PerHour.toLocaleString('de-DE')} m³/h)` : ''}
+                </div>
+                <h2 style="margin-top:4px;">
                   ${esc(det.name)}
                   ${selRank ? `<span class="rank-pill ${selRank <= 20 ? 'top20' : ''}" style="margin-left:6px;">Platz #${selRank}</span>` : ''}
                   ${det.lockedReason ? `<span class="tag bad" style="margin-left:6px;">Gesperrt: ${esc(det.lockedReason)}</span>` : ''}
@@ -749,26 +800,73 @@
               <div class="kpi-box">
                 <div class="kpi-label">Gesamtprofit (${batches}×)</div>
                 <div class="kpi-val ${det.netGain >= 0 ? '' : 'red'}">${det.netGain >= 0 ? '+' : ''}${fmtCr(det.netGain)}</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Profit / Durchgang</div>
-                <div class="kpi-val ice">${det.netGainPerBatch >= 0 ? '+' : ''}${fmtCr(det.netGainPerBatch)} (${det.marginPct}%)</div>
+                <div class="muted">${det.marginPct}% Marge · ${esc(stratLabels[det.chosenStrategy] || det.chosenStrategy)}</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Profit / Stunde</div>
                 <div class="kpi-val">${det.crPerHour.toLocaleString('de-DE')} Cr/h</div>
+                <div class="muted">${det.netGainPerBatch >= 0 ? '+' : ''}${fmtCr(det.netGainPerBatch)} / Run</div>
               </div>
               <div class="kpi-box">
-                <div class="kpi-label">Mehrwert vs. Rohverkauf</div>
-                <div class="kpi-val ${det.gainVsRawSell >= 0 ? '' : 'red'}">${det.gainVsRawSell >= 0 ? '+' : ''}${fmtCr(det.gainVsRawSell)}</div>
+                <div class="kpi-label">Profit / m³ Fracht</div>
+                <div class="kpi-val ice">${det.crPerM3 != null ? `${det.crPerM3.toLocaleString('de-DE')} Cr/m³` : '0 m³'}</div>
+                <div class="muted">Volumen: ${det.outputVolume} m³</div>
               </div>
               <div class="kpi-box">
-                <div class="kpi-label">Dauer (3 Linien / 1 Linie)</div>
-                <div class="kpi-val amber">${fmtDur(det.durationParallelSec)} / ${fmtDur(det.durationSingleSec)}</div>
+                <div class="kpi-label">Marktsättigungs-Verlust</div>
+                <div class="kpi-val ${det.saturationLossCr > 0 ? 'red' : 'ice'}">${det.saturationLossCr > 0 ? `-${fmtCr(det.saturationLossCr)}` : '0 Cr'}</div>
+                <div class="muted">Basispreis: ${fmtCr(det.noDecaySellValue)}</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Gesamtdauer (${batches}×)</div>
+                <div class="kpi-val amber">${fmtDur(det.totalEffectiveSec)}</div>
+                <div class="muted">
+                  ${includeMining || det.isDirectBenchmark ? `Abbau ${fmtDur(det.miningSecApplied)} · ` : ''}Prod ${fmtDur(det.durationParallelSec)}${det.resetWaitSec > 0 ? ` · Reset ${fmtDur(det.resetWaitSec)}` : ''}
+                </div>
               </div>
             </div>
 
-            <div class="grid-2col">
+            <div class="strategy-matrix-wrap">
+              <div class="subpanel-head" style="margin-bottom:6px;">
+                <strong>Verkaufsstrategie-Vergleich (${batches}× Durchgänge · Reset alle ${resetSec} s)</strong>
+                <span class="muted">Sättigung vs. Stückelung</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Strategie</th>
+                      <th class="num">Erlös</th>
+                      <th class="num">Kosten + Linsen</th>
+                      <th class="num">Netto-Profit</th>
+                      <th class="num">Gesamtzeit</th>
+                      <th class="num">Effektiv Cr/Std</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${[
+                      { key: 'base', label: 'Ohne Preisverfall (Basispreis)' },
+                      { key: 'instant', label: 'Sofortverkauf (1× Dump)' },
+                      { key: 'reset', label: `Gestückelt pro Reset (${det.strategies.reset.cycles} Zyklen)` }
+                    ].map((sDef) => {
+                      const sData = det.strategies[sDef.key];
+                      const isCur = det.chosenStrategy === sDef.key;
+                      return `
+                        <tr class="${isCur ? 'active-strat' : ''}">
+                          <td><strong>${esc(sDef.label)}</strong>${isCur ? ' <span class="tag good">Aktiv</span>' : ''}</td>
+                          <td class="num">${fmtCr(sData.revenue)}</td>
+                          <td class="num muted">${fmtCr(sData.totalCost)}</td>
+                          <td class="num ${sData.netGain >= 0 ? 'pos' : 'neg'}">${sData.netGain >= 0 ? '+' : ''}${fmtCr(sData.netGain)} (${sData.marginPct}%)</td>
+                          <td class="num muted">${fmtDur(sData.totalSec)}</td>
+                          <td class="num"><strong>${sData.crPerHour.toLocaleString('de-DE')}</strong></td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid-2col" style="margin-top:10px;">
               <div class="subpanel">
                 <div class="subpanel-head">
                   <strong>Zutaten &amp; Gebühren (Gesamt: ${fmtCr(det.totalCost)})</strong>
@@ -780,6 +878,7 @@
                     <span class="muted">Lager: <strong>${ing.inStock}</strong> · <strong>${fmtCr(ing.totalCost)}</strong></span>
                   </div>`).join('')}
                 ${det.totalFees > 0 ? `<div class="step-line"><span>Gebühren (Raffinerie/Fabrik)</span><span>${fmtCr(det.totalFees)}</span></div>` : ''}
+                ${(includeMining || det.isDirectBenchmark) && det.lensWearCr > 0 ? `<div class="step-line"><span>Linsenverschleiß (${esc(miningReqs.lensName)})</span><span>${fmtCr(det.lensWearCr)}</span></div>` : ''}
               </div>
 
               <div class="subpanel">
@@ -832,7 +931,6 @@
       }
     }
 
-    // Render Sortable Recipes Table
     const wrap = document.getElementById('recipes-table-wrap');
     if (wrap) {
       wrap.innerHTML = `
@@ -840,12 +938,15 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Rezept &amp; Anlage</th>
-              <th>Zutaten</th>
-              <th>Ergebnis</th>
-              <th class="num">Gewinn</th>
+              <th>Stufe</th>
+              <th>Rezept &amp; Anlage (${batchesForEval}× Batch)</th>
+              <th>Zutaten / Run</th>
+              <th>Ergebnis / Run</th>
+              <th class="num">Gewinn / Run</th>
+              <th class="num">Cr / m³</th>
               <th class="num">Marge</th>
-              <th class="num">Cr/Std</th>
+              <th class="num">Cr / Std</th>
+              <th>Strategie / Sättigung</th>
               <th class="num">Lager</th>
             </tr>
           </thead>
@@ -855,19 +956,25 @@
               const rankBadge = rank
                 ? `<span class="rank-pill ${rank <= 20 ? 'top20' : ''}">#${rank}</span>`
                 : '<span class="muted">—</span>';
+              const stratTag = ev.chosenStrategy === 'reset'
+                ? `<span class="tag good">Reset ${ev.resetCycles}×</span>`
+                : (ev.chosenStrategy === 'base' ? '<span class="tag">Basis</span>' : '<span class="tag">Sofort</span>');
               return `
                 <tr class="clickable-row ${isSel ? 'selected' : ''}" data-pick-recipe="${esc(ev.recipeId)}">
                   <td>${rankBadge}</td>
+                  <td><span class="tier-pill t${ev.tier}">T${ev.tier}</span></td>
                   <td>
                     <strong>${esc(ev.name)}</strong>
                     ${ev.lockedReason ? `<span class="tag bad" style="margin-left:4px;">${esc(ev.lockedReason)}</span>` : ''}
-                    <br><span class="muted">${esc(ev.facilityName)} · ${fmtDur(ev.durationSingleSec)}</span>
+                    <br><span class="muted">${esc(ev.facilityName)} · ${fmtDur(ev.totalEffectiveSec)}${includeMining && ev.miningSecApplied > 0 ? ` (inkl. ${fmtDur(ev.miningSecApplied)} Abbau)` : ''}</span>
                   </td>
                   <td>${esc(inText)}</td>
                   <td>${esc(outText)}</td>
-                  <td class="num ${ev.netGain >= 0 ? 'pos' : 'neg'}">${ev.netGain >= 0 ? '+' : ''}${fmtCr(ev.netGain)}</td>
+                  <td class="num ${ev.netGainPerBatch >= 0 ? 'pos' : 'neg'}">${ev.netGainPerBatch >= 0 ? '+' : ''}${fmtCr(ev.netGainPerBatch)}</td>
+                  <td class="num muted">${ev.crPerM3 != null ? `${ev.crPerM3.toLocaleString('de-DE')}` : '0 m³'}</td>
                   <td class="num ${ev.marginPct >= 0 ? 'pos' : 'neg'}">${ev.marginPct}%</td>
                   <td class="num"><strong>${ev.crPerHour.toLocaleString('de-DE')}</strong></td>
+                  <td>${stratTag}${ev.saturationLossCr > 0 ? `<br><span class="muted">-${fmtCr(ev.saturationLossCr)} Sätt.</span>` : ''}</td>
                   <td class="num muted">${ev.maxCraftableBatches > 0 ? `${ev.maxCraftableBatches}×` : '—'}</td>
                 </tr>`;
             }).join('')}
@@ -958,10 +1065,125 @@
     }
   }
 
+  function renderLogisticsSubtab(ctx) {
+    const { state, fmtCr, fmtDur, fmtMass, esc } = ctx;
+    const sumEl = document.getElementById('logistics-summary-panel');
+    const contEl = document.getElementById('logistics-containers-panel');
+    if (!sumEl || !contEl) return;
+
+    const sourceMode = state.logSourceMode === 'inventory' ? 'inventory' : 'single';
+    document.querySelectorAll('[data-log-source]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.logSource === sourceMode);
+    });
+    const singleRow = document.getElementById('log-single-item-row');
+    if (singleRow) singleRow.hidden = sourceMode === 'inventory';
+
+    const plan = Calc.calculateLogisticsPlan({
+      sourceMode,
+      itemId: state.logItemId || 'ore_silicate',
+      qty: state.logQty || 500,
+      inventory: state.inventory,
+      shipId: state.logShipId || state.shipId || 'hull_allrounder',
+      expanderPreset: state.logExpanderPreset || 'none',
+      customCargoM3: state.logCustomCargoM3 || 0,
+      cargoReserve: state.cargoReserve || 0,
+      fromSystemId: state.logFromSystemId || state.systemId || 'system_1',
+      toSystemId: state.logToSystemId || state.systemId || 'system_1',
+      warpDistAu: state.logWarpDistAu != null ? state.logWarpDistAu : 2.5,
+      handlingSec: state.logHandlingSec != null ? state.logHandlingSec : 60,
+      driveId: state.logDriveId || 'auto',
+      includeMining: state.logIncludeMining !== false,
+      miningShipId: state.shipId,
+      laserCount: state.laserCount,
+      laserTier: state.laserTier,
+      lensType: state.lensType,
+      stockRatio: state.stockRatio,
+      itemStockRatios: state.itemStockRatios,
+      allowS2: state.recipeAllowS2 !== false
+    });
+
+    const isEmptyInv = sourceMode === 'inventory' && plan.totalUnits <= 0;
+    sumEl.innerHTML = isEmptyInv
+      ? '<div class="panel"><div class="muted">Dein Optimierer-Lager ist aktuell leer. Füge dort Items hinzu oder wechsle oben auf „Einzel-Item / Farm-Ziel“.</div></div>'
+      : `
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="hero-kicker">${esc(plan.shipName)} · ${esc(plan.driveName)} · ${esc(plan.fromSystemName)} → ${esc(plan.toSystemName)}${plan.jumpsOneWay > 0 ? ` (${plan.jumpsOneWay} Sprung / Weg)` : ' (In-System)'}</div>
+              <h2 style="margin-top:2px;">Transport-Auswertung: ${esc(plan.itemName)} (${plan.totalUnits.toLocaleString('de-DE')} Stk)</h2>
+            </div>
+            <span class="badge ${plan.tripsNeeded <= 1 ? 'green' : 'amber'}">${plan.tripsNeeded} ${plan.tripsNeeded === 1 ? 'Rundfahrt' : 'Rundfahrten'}</span>
+          </div>
+
+          ${plan.jumpWarning ? `<div class="alert-banner" style="margin-bottom:8px;"><strong>Schiffs-Hinweis:</strong> ${esc(plan.jumpWarning)} — für interstellare Routen mindestens die Weasel (oder Armadillo / GX3) wählen.</div>` : ''}
+          ${plan.expanderCapped ? `<div class="muted" style="margin-bottom:8px;">Hinweis: Die ${esc(plan.shipName)} begrenzt Frachtraumerweiterungen automatisch auf ${plan.appliedExpanderCount} Low-Slots.</div>` : ''}
+
+          <div class="hero-kpis">
+            <div class="kpi-box">
+              <div class="kpi-label">Fracht &amp; Gesamtgewicht</div>
+              <div class="kpi-val ice">${plan.totalVolumeM3.toLocaleString('de-DE')} m³</div>
+              <div class="muted">${fmtMass(plan.totalMassKg)} (${plan.totalMassKg.toLocaleString('de-DE')} kg)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Eff. Frachtraum / Tempo</div>
+              <div class="kpi-val amber">${plan.effectiveCargoM3.toLocaleString('de-DE')} m³</div>
+              <div class="muted">${plan.speedDeltaPct < 0 ? `${plan.speedDeltaPct}% Flugtempo` : '100 % Basis-Tempo'}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Transportzeit &amp; Kosten</div>
+              <div class="kpi-val ${plan.totalTransportCostCr > 0 ? 'red' : 'ice'}">${fmtDur(plan.totalTransportSec)} · ${fmtCr(plan.totalTransportCostCr)}</div>
+              <div class="muted">${fmtCr(plan.costPerM3)} / m³ · ${fmtCr(plan.roundTripCostCr)} / Fahrt</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Ziel-Erlös (Netto n. Transport)</div>
+              <div class="kpi-val ${plan.destNetAfterTransportCr >= 0 ? '' : 'red'}">${fmtCr(plan.destNetAfterTransportCr)}</div>
+              <div class="muted">Brutto: ${fmtCr(plan.destSellGrossCr)}${plan.lensWearCr > 0 ? ` · Linsen: -${fmtCr(plan.lensWearCr)}` : ''}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">${plan.miningSec > 0 ? 'End-to-End (Abbau+Flug)' : 'Transport-Rate'}</div>
+              <div class="kpi-val">${(plan.miningSec > 0 ? plan.endToEndCrPerHour : plan.transportCrPerHour).toLocaleString('de-DE')} Cr/h</div>
+              <div class="muted">${plan.miningSec > 0 ? `Abbau: ${fmtDur(plan.miningSec)} · Gesamt: ${fmtDur(plan.endToEndSec)}` : `Reiner Transport: ${fmtDur(plan.totalTransportSec)}`}</div>
+            </div>
+          </div>
+        </div>`;
+
+    contEl.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Container-Typ</th>
+            <th class="num">Fassungsvermögen</th>
+            <th class="num">Benötigt (Füllgrad)</th>
+            <th class="num">Schiffsfahrten / vollen Cont.</th>
+            <th class="num">Kaufpreis (${esc(plan.fromSystemName)})</th>
+            <th class="num">Eigenbau-Wert</th>
+            <th>Bauen</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${plan.containers.map((c) => `
+            <tr>
+              <td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(c.kind)}container</span></td>
+              <td class="num">${c.capacityM3.toLocaleString('de-DE')} m³</td>
+              <td class="num"><strong>${c.containersNeeded}×</strong> <span class="muted">(${c.fillPct} %)</span></td>
+              <td class="num">${c.tripsPerFullContainer}× ${esc(plan.shipName)}</td>
+              <td class="num">${c.buyEach > 0 ? fmtCr(c.buyEach) : '—'}</td>
+              <td class="num pos">${c.craftEach > 0 ? fmtCr(c.craftEach) : '—'}</td>
+              <td><button type="button" class="btn-mini accent-btn" data-cont-goal="${esc(c.id)}">Bauen →</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    contEl.querySelectorAll('[data-cont-goal]').forEach((btn) => {
+      btn.addEventListener('click', () => ctx.openGoalItem(btn.dataset.contGoal, 1));
+    });
+  }
+
   function renderMarketSuite(ctx) {
     renderExchangeSubtab(ctx);
     renderRecipesSubtab(ctx);
     renderOresComparisonSubtab(ctx);
+    renderLogisticsSubtab(ctx);
   }
 
   function initMarketUI(ctx) {
@@ -1006,12 +1228,63 @@
     bindVal('rec-facility', 'change', (el) => { state.recipeFacility = el.value; });
     bindVal('rec-sort', 'change', (el) => { state.recipeSortBy = el.value; });
     bindVal('rec-val-mode', 'change', (el) => { state.recipeValMode = el.value; });
+    bindVal('rec-sell-mode', 'change', (el) => { state.recipeSellModel = el.value; });
+    bindVal('rec-tier', 'change', (el) => { state.recipeTier = el.value; });
     bindVal('rec-allow-s2', 'change', (el) => { state.recipeAllowS2 = el.checked; });
     bindVal('rec-only-profit', 'change', (el) => { state.recipeOnlyProfit = el.checked; });
+    bindVal('rec-only-stock', 'change', (el) => { state.recipeOnlyStock = el.checked; });
+    bindVal('rec-inc-mining', 'change', (el) => { state.recipeIncludeMining = el.checked; });
+    bindVal('rec-parallel-sell', 'change', (el) => { state.recipeParallelSell = el.checked; });
+
+    document.querySelectorAll('[data-log-source]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.logSourceMode = btn.dataset.logSource === 'inventory' ? 'inventory' : 'single';
+        saveState();
+        renderLogisticsSubtab(ctx);
+      });
+    });
+
+    document.querySelectorAll('[data-log-qty]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.logQty;
+        if (val === 'container_s') {
+          const it = DATA.items[state.logItemId || 'ore_silicate'];
+          const unitVol = Math.max(0.01, Number(it?.volume || 1));
+          state.logQty = Math.max(1, Math.floor(2000 / unitVol));
+        } else {
+          state.logQty = Math.max(1, Math.floor(Number(val) || 100));
+        }
+        const qtyInp = document.getElementById('log-qty');
+        if (qtyInp) qtyInp.value = String(state.logQty);
+        saveState();
+        renderLogisticsSubtab(ctx);
+      });
+    });
+
+    bindVal('log-item-select', 'change', (el) => { state.logItemId = el.value; });
+    bindVal('log-qty', 'input', (el) => {
+      state.logQty = Math.max(1, Math.floor(Number(el.value) || 1));
+    });
+    bindVal('log-ship', 'change', (el) => { state.logShipId = el.value; });
+    bindVal('log-expander', 'change', (el) => { state.logExpanderPreset = el.value; });
+    bindVal('log-custom-cargo', 'input', (el) => {
+      state.logCustomCargoM3 = Math.max(0, Math.floor(Number(el.value) || 0));
+    });
+    bindVal('log-from-sys', 'change', (el) => { state.logFromSystemId = el.value; });
+    bindVal('log-to-sys', 'change', (el) => { state.logToSystemId = el.value; });
+    bindVal('log-warp-au', 'input', (el) => {
+      state.logWarpDistAu = Math.max(0.2, Math.min(25, Number(el.value) || 2.5));
+    });
+    bindVal('log-handling-sec', 'input', (el) => {
+      state.logHandlingSec = Math.max(0, Math.min(1200, Math.floor(Number(el.value) || 0)));
+    });
+    bindVal('log-drive', 'change', (el) => { state.logDriveId = el.value; });
+    bindVal('log-inc-mining', 'change', (el) => { state.logIncludeMining = el.checked; });
   }
 
   root.SpaceGameMarketUI = {
     initMarketUI,
-    renderMarketSuite
+    renderMarketSuite,
+    renderLogisticsSubtab
   };
 })(window);

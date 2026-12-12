@@ -89,7 +89,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span class="status-dot" aria-hidden="true"></span>
         </span>
-        <button id="btn-check-update" class="header-icon-btn header-update-btn" type="button" title="Nach Updates suchen (v0.6.1-alpha.5)" aria-label="Nach Updates suchen">
+        <button id="btn-check-update" class="header-icon-btn header-update-btn" type="button" title="Nach Updates suchen (v0.6.1-alpha.6)" aria-label="Nach Updates suchen">
           <svg class="update-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span id="update-status-dot" class="update-status-dot" aria-hidden="true"></span>
         </button>
@@ -379,7 +379,7 @@
 
             <div class="opt-search-box">
               <div class="opt-search-controls">
-                <input id="opt-item-search" type="search" placeholder="Item suchen (z. B. Silizium, Deuterium, Schaltkreise)..." aria-label="Item im Optimierer suchen" />
+                <input id="opt-item-search" type="search" placeholder="Item suchen (DE / EN, z. B. Silizium, Silicon, Schaltkreise)..." aria-label="Item im Optimierer suchen" />
                 <select id="opt-item-cat" title="Kategorie filtern" aria-label="Kategorie filtern">
                   <option value="all">Alle Kategorien</option>
                   <option value="mining">Erze, Schrott &amp; Splitter</option>
@@ -416,6 +416,8 @@
             </div>
 
             <div id="inv-items-list" class="inv-list"></div>
+
+            <div id="opt-logistics-bar" class="opt-logistics-bar" hidden></div>
 
             <div class="toggle-row opt-toggles">
               <label class="check-chip">
@@ -788,6 +790,7 @@
           <button class="btn-ghost active" data-subtab="exchange">Börse &amp; Preis-Chart</button>
           <button class="btn-ghost" data-subtab="recipes">Rezepte &amp; Rechner</button>
           <button class="btn-ghost" data-subtab="ores">Erz-Vergleich</button>
+          <button class="btn-ghost" data-subtab="logistics">Logistik &amp; Container</button>
           <button class="btn-ghost" data-subtab="routes">Handelsrouten (S1–S4)</button>
           <button class="btn-ghost" data-subtab="flags">Eigene Marktlage-Flags</button>
         </div>
@@ -860,21 +863,23 @@
         <div id="subtab-recipes" class="subtab-panel">
           <div class="panel" style="margin-bottom: 12px;">
             <div class="panel-head">
-              <h2>Rezept- &amp; Profit-Katalog (alle 134 Rezepte)</h2>
-              <span class="muted">Live nach System, Bewertung, Top-20-Rang &amp; deinem Optimierer-Lager</span>
+              <h2>Rezept- &amp; Profit-Katalog (alle 134 Rezepte + 5 Erz-Benchmarks)</h2>
+              <span class="muted">Live nach System, Bewertung, Strategie, Abbauzeit, Fracht-Dichte &amp; Optimierer-Lager</span>
             </div>
             <div class="filter-bar">
-              <input id="rec-search" type="search" placeholder="Suche nach Rezept, Zutat oder Ergebnis..." />
+              <input id="rec-search" type="search" placeholder="Suche (DE / EN) nach Rezept, Zutat oder Ergebnis..." />
               <select id="rec-facility">
                 <option value="all">Alle Anlagen</option>
                 <option value="factory">Fabrik (100%)</option>
                 <option value="refinery">Raffinerie (90%)</option>
                 <option value="ship_smelter">Schmelze an Bord (70%)</option>
                 <option value="lab">Labor / Kolonie (100%)</option>
+                <option value="direct_ore">Erz-Direktverkauf (T0)</option>
                 <option value="shipyard">Werft</option>
               </select>
               <select id="rec-sort" title="Sortierung der Rezepte">
                 <option value="crPerHour">Sortieren: Cr / Stunde</option>
+                <option value="crPerM3">Sortieren: Profit / m³ Fracht</option>
                 <option value="netGain">Sortieren: Gewinn / Durchgang</option>
                 <option value="marginPct">Sortieren: Marge (%)</option>
                 <option value="duration">Sortieren: Kürzeste Dauer</option>
@@ -884,6 +889,20 @@
                 <option value="craft">Zutaten: Eigenbau-Kosten</option>
                 <option value="farmed">Zutaten: Gefarmt / Loot gratis</option>
               </select>
+              <select id="rec-sell-mode" title="Verkaufsstrategie bei Marktsättigung">
+                <option value="best">Verkauf: Beste Strategie (Auto)</option>
+                <option value="instant">Verkauf: Sofortverkauf (Dump)</option>
+                <option value="reset">Verkauf: Gestückelt pro Reset</option>
+                <option value="base">Verkauf: Ohne Preisverfall</option>
+              </select>
+              <select id="rec-tier" title="Verarbeitungsstufe filtern">
+                <option value="all">Alle Stufen (T0–T5)</option>
+                <option value="0">T0: Erz-Direktverkauf</option>
+                <option value="1">T1: Schmelze / Rohmaterial</option>
+                <option value="2">T2: Bauteile</option>
+                <option value="3">T3: Baugruppen &amp; Module</option>
+                <option value="4_5">T4–T5: High-End &amp; Container</option>
+              </select>
               <label class="check-chip" title="Rezepte mit Deuterium (40 Eridani B) aktivieren oder sperren">
                 <input id="rec-allow-s2" type="checkbox" checked />
                 <span>40 Eridani B aktiv</span>
@@ -891,6 +910,18 @@
               <label class="check-chip">
                 <input id="rec-only-profit" type="checkbox" checked />
                 <span>Nur Gewinn (&gt; 0 Cr)</span>
+              </label>
+              <label class="check-chip" title="Zeigt nur Rezepte, die mit deinem aktuellen Optimierer-Lager herstellbar sind">
+                <input id="rec-only-stock" type="checkbox" />
+                <span>Nur aus Lager baubar</span>
+              </label>
+              <label class="check-chip" title="Addiert die benötigte Erz-Abbauzeit (inkl. deines Schiffs & Lasers) und Linsenverschleiß in die Cr/Std">
+                <input id="rec-inc-mining" type="checkbox" />
+                <span>Inkl. Erz-Abbauzeit &amp; Linsen</span>
+              </label>
+              <label class="check-chip" title="Markt-Reset-Wartezeit parallel zur Fabrikproduktion werten">
+                <input id="rec-parallel-sell" type="checkbox" checked />
+                <span>Verkauf parallel</span>
               </label>
             </div>
             <div id="recipe-detail-panel" style="margin-bottom: 12px;"></div>
@@ -906,6 +937,102 @@
             </div>
             <div id="ore-compare-summary" class="alert-banner" style="margin-bottom: 10px;"></div>
             <div id="ore-compare-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <div id="subtab-logistics" class="subtab-panel">
+          <div class="panel" style="margin-bottom: 12px;">
+            <div class="panel-head">
+              <h2>Logistik-, Fracht- &amp; Container-Planer</h2>
+              <div class="btn-group">
+                <button type="button" id="log-mode-single" class="btn-ghost active" data-log-source="single">Einzel-Item / Farm-Ziel</button>
+                <button type="button" id="log-mode-inv" class="btn-ghost" data-log-source="inventory">Mein Optimierer-Bestand</button>
+              </div>
+            </div>
+
+            <div id="log-single-item-row" class="logistics-single-bar">
+              <label class="field">
+                <span>Item / Ressource</span>
+                <select id="log-item-select"></select>
+              </label>
+              <label class="field">
+                <span>Zielmenge (Stk)</span>
+                <input id="log-qty" type="number" min="1" value="500" />
+              </label>
+              <div class="field">
+                <span>Schnellwahl</span>
+                <div class="btn-group">
+                  <button type="button" class="btn-mini" data-log-qty="100">100×</button>
+                  <button type="button" class="btn-mini" data-log-qty="500">500×</button>
+                  <button type="button" class="btn-mini" data-log-qty="2000">2.000×</button>
+                  <button type="button" class="btn-mini accent-btn" data-log-qty="container_s">1× S-Cont.</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="logistics-controls-grid">
+              <label class="field">
+                <span>Transportschiff</span>
+                <select id="log-ship"></select>
+              </label>
+              <label class="field">
+                <span>Fracht-Ausbau (inkl. Tempo-Malus)</span>
+                <select id="log-expander">
+                  <option value="none">Keine Erweiterung (Basis)</option>
+                  <option value="fe1_1">1× Frachtraumerweiterung I (+33 %, -5 % Tempo)</option>
+                  <option value="fe2_1">1× Frachtraumerweiterung II (+50 %, -10 % Tempo)</option>
+                  <option value="fe2_2">2× Frachtraumerweiterung II (+100 % Fracht)</option>
+                  <option value="fe2_3">3× Frachtraumerweiterung II (+150 % Fracht)</option>
+                  <option value="fe2_4">4× Frachtraumerweiterung II (+200 % Fracht)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Eigener Frachtraum (m³, 0 = Auto)</span>
+                <input id="log-custom-cargo" type="number" min="0" step="10" value="0" />
+              </label>
+              <label class="field">
+                <span>Start-System</span>
+                <select id="log-from-sys"></select>
+              </label>
+              <label class="field">
+                <span>Ziel-Markt / Lager</span>
+                <select id="log-to-sys"></select>
+              </label>
+              <label class="field">
+                <span>Warp je Weg (AU)</span>
+                <input id="log-warp-au" type="number" min="0.2" max="25" step="0.5" value="2.5" />
+              </label>
+              <label class="field">
+                <span>Andock-/Umladezeit je Fahrt (s)</span>
+                <input id="log-handling-sec" type="number" min="0" max="1200" step="10" value="60" />
+              </label>
+              <label class="field">
+                <span>Antrieb</span>
+                <select id="log-drive">
+                  <option value="auto">Automatik (bester passender Antrieb)</option>
+                  <option value="mod_drive_1">Antrieb I</option>
+                  <option value="mod_drive_2">Antrieb II</option>
+                  <option value="mod_jump_drive_1">Sprungantrieb I</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toggle-row" style="margin-top:8px;">
+              <label class="check-chip" title="Bezieht die Abbauzeit (dein Setup aus Beste Wege) & Linsenverschleiß ein">
+                <input id="log-inc-mining" type="checkbox" checked />
+                <span>Abbauzeit &amp; Linsenverschleiß einrechnen (dein Setup)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="logistics-summary-panel"></div>
+
+          <div class="panel" style="margin-top: 12px;">
+            <div class="panel-head">
+              <h2>Stationäre Lager- &amp; Sicherheitscontainer im Vergleich</h2>
+              <span class="muted">Volumen, Eigenbau- vs. Kaufpreis &amp; Schiffs-Fahrten je Container</span>
+            </div>
+            <div id="logistics-containers-panel" class="table-wrap"></div>
           </div>
         </div>
 

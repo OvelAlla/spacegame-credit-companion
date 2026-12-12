@@ -966,7 +966,8 @@
     const q = (state.modCompSearch || '').trim().toLowerCase();
     const list = Calc.getModuleComparisonList(slot).filter((m) => {
       if (!q) return true;
-      return `${m.name} ${m.short} ${m.summary} ${SLOT_LABELS[m.slot] || m.slot}`.toLowerCase().includes(q);
+      const en = Calc.getEnglishItemName(m.id);
+      return `${m.name} ${en} ${m.short} ${m.summary} ${SLOT_LABELS[m.slot] || m.slot}`.toLowerCase().includes(q);
     });
 
     wrap.innerHTML = `
@@ -1064,38 +1065,46 @@
     ];
 
     for (const s of DATA.ships || []) {
+      const enShip = Calc.getEnglishItemName(s.id);
       entries.push({
         kind: 'Schiff',
         label: `${s.name} (${s.cargoCapacity} m³, ${s.cpu} CPU)`,
-        keywords: `schiff ${s.name} ${s.role} ${s.id}`.toLowerCase(),
+        keywords: `schiff ship ${s.name} ${enShip} ${s.role} ${s.id}`.toLowerCase(),
         action: { type: 'ship', id: s.id }
       });
     }
 
     for (const m of Object.values(DATA.modules || {})) {
+      const enMod = Calc.getEnglishItemName(m.id);
+      const enLabel = enMod && enMod.toLowerCase() !== m.name.toLowerCase() ? ` · ${enMod}` : '';
       entries.push({
         kind: 'Modul',
-        label: `${m.name} (${SLOT_LABELS[m.slot] || m.slot}, ${m.cpu} CPU)`,
-        keywords: `modul ${m.name} ${m.short} ${m.slot} ${m.id}`.toLowerCase(),
+        label: `${m.name}${enLabel} (${SLOT_LABELS[m.slot] || m.slot}, ${m.cpu} CPU)`,
+        keywords: `modul module ${m.name} ${enMod} ${m.short} ${m.slot} ${m.id}`.toLowerCase(),
         action: { type: 'module', name: m.name }
       });
     }
 
     for (const it of Object.values(DATA.items || {})) {
       if (!it || it.id === 'credits' || it.id === 'energy' || it.group.startsWith('Schiffe') || DATA.modules[it.id]) continue;
+      const enIt = Calc.getEnglishItemName(it.id);
+      const enLabel = enIt && enIt.toLowerCase() !== it.name.toLowerCase() ? ` · ${enIt}` : '';
       entries.push({
         kind: 'Item',
-        label: `${it.name} (${it.group})`,
-        keywords: `item ${it.name} ${it.group} ${it.id}`.toLowerCase(),
+        label: `${it.name}${enLabel} (${it.group})`,
+        keywords: `item ${it.name} ${enIt} ${it.group} ${it.id}`.toLowerCase(),
         action: { type: 'item', id: it.id }
       });
     }
 
     for (const r of DATA.recipes || []) {
+      const biParts = [...Object.keys(r.inputs || {}), ...Object.keys(r.outputs || {})]
+        .filter((k) => k !== 'credits')
+        .map((k) => `${DATA.items[k]?.name || ''} ${Calc.getEnglishItemName(k)}`);
       entries.push({
         kind: 'Rezept',
         label: r.name,
-        keywords: `rezept crafting ${r.name} ${r.id}`.toLowerCase(),
+        keywords: `rezept recipe crafting ${r.name} ${biParts.join(' ')} ${r.id}`.toLowerCase(),
         action: { type: 'recipe', name: r.name }
       });
     }

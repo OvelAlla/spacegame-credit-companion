@@ -2503,6 +2503,451 @@
     return { costs, baseSellPrices };
   }
 
+  const EN_ITEM_NAMES = {
+    credits: 'Credits',
+    ore_silicate: 'Silicate Rock',
+    ore_iron_nickel: 'Iron-Nickel Ore',
+    ore_carbonaceous: 'Carbonaceous Chondrite',
+    ore_comet_ice: 'Comet Ice',
+    ore_helium3_ice: 'Helium-3 Ice',
+    mat_silicon: 'Silicon',
+    mat_oxygen: 'Oxygen',
+    mat_iron: 'Iron',
+    mat_nickel: 'Nickel',
+    mat_carbon: 'Carbon',
+    mat_water: 'Water',
+    mat_deuterium: 'Deuterium',
+    mat_helium3: 'Helium-3',
+    mat_aluminium: 'Aluminium',
+    mat_sulfur: 'Sulfur',
+    mat_slag: 'Slag',
+    part_focus_lens: 'Focus Lens',
+    part_focus_lens_hard: 'Hard Focus Lens',
+    part_focus_lens_precision: 'Precision Lens',
+    part_circuits: 'Circuits',
+    part_conductors: 'Conductors',
+    part_cells: 'Storage Cells',
+    part_photocells: 'Photocells',
+    part_structure_plates: 'Structural Plates',
+    part_girders: 'Girders',
+    part_nozzles: 'Nozzles',
+    part_coils: 'Coils',
+    part_barrels: 'Barrels',
+    part_emitters: 'Emitters',
+    asm_drive_core: 'Drive Core',
+    asm_control_unit: 'Control Unit',
+    asm_power_block: 'Power Block',
+    asm_hull_segment: 'Hull Segment',
+    fuel_co_o2: 'Fuel (CO/O2)',
+    energy: 'Energy',
+    fuel_jump_tank: 'Jump Tank, Filled',
+    part_jump_tank: 'Jump Tank',
+    ammo_rail_slug_1: 'Slugs (Iron Core)',
+    missile_antimatter_1: 'Falcon Missile',
+    part_hull_repair: 'Structural Paste',
+    consumable_nanite_paste: 'Nanite Paste',
+    mod_ion_cannon_1: 'Ion Cannon I',
+    mod_ion_cannon_2: 'Ion Cannon II',
+    mod_ion_cannon_long: 'Long-Barrel Ion Cannon',
+    mod_railgun_1: 'Railgun I',
+    mod_railgun_2: 'Railgun II',
+    mod_antimatter_launcher_1: 'AM Missile Launcher I',
+    mod_antimatter_launcher_2: 'AM Missile Launcher II',
+    mod_mining_laser_1: 'Mining Laser I',
+    mod_mining_laser_2: 'Mining Laser II',
+    mod_scrap_cutter: 'Scrap Cutter',
+    mod_smelter_1: 'Onboard Smelter I',
+    mod_solar_1: 'Solar Panel I',
+    mod_deflector: 'Deflector Module I',
+    mod_deflector_2: 'Deflector Module II',
+    mod_deflector_booster_1: 'Deflector Booster I',
+    mod_deflector_booster_2: 'Deflector Booster II',
+    mod_deflector_recharger: 'Deflector Recharger',
+    mod_nanite_repair: 'Nanite Repairer',
+    mod_tracking_computer: 'Tracking Computer',
+    mod_targeting_computer: 'Targeting Computer',
+    mod_alignment_aid: 'Alignment Aid',
+    mod_afterburner: 'Afterburner',
+    mod_warp_disruptor_1: 'Warp Disruptor I',
+    mod_warp_disruptor_2: 'Warp Disruptor II',
+    mod_deflector_hardener: 'Deflector Hardener',
+    mod_stasis_web: 'Stasis Webifier',
+    mod_target_painter: 'Target Painter',
+    mod_collector_large: 'Large Collector',
+    mod_battery_1: 'Battery I',
+    mod_battery_2: 'Battery II',
+    mod_armor_plate_1: 'Armor Plate I',
+    mod_armor_plate_2: 'Armor Plate II',
+    mod_resist_ion_1: 'Ion Resistance Coating I',
+    mod_resist_ion_2: 'Ion Resistance Coating II',
+    mod_resist_ballistic_1: 'Ballistic Resistance Coating I',
+    mod_resist_ballistic_2: 'Ballistic Resistance Coating II',
+    mod_resist_antimatter_1: 'Antimatter Resistance Coating I',
+    mod_resist_antimatter_2: 'Antimatter Resistance Coating II',
+    mod_deflector_relay: 'Deflector Relay',
+    mod_structure_reinforcement: 'Structural Reinforcement',
+    mod_overdrive: 'Overdrive Injector',
+    mod_nanofiber: 'Nanofiber Struts',
+    mod_dynamo_regulator: 'Dynamo Regulator',
+    mod_mining_upgrade: 'Mining Laser Upgrade',
+    mod_rail_stabilizer: 'Railgun Stabilizer',
+    mod_ion_focuser: 'Ion Focuser',
+    mod_missile_guidance: 'Missile Guidance',
+    mod_range_amplifier: 'Range Amplifier',
+    mod_cargo_expander_1: 'Cargo Hold Expander I',
+    mod_cargo_expander_2: 'Cargo Hold Expander II',
+    mod_power_amplifier: 'Power Amplifier',
+    mod_weapon_amplifier: 'Weapon Amplifier',
+    mod_heat_sink_1: 'Heat Sink I',
+    mod_heat_sink_2: 'Heat Sink II',
+    mod_warp_stabilizer: 'Warp Stabilizer',
+    mod_drive_1: 'Drive I',
+    mod_drive_2: 'Drive II',
+    mod_jump_drive_1: 'Jump Drive I',
+    mod_harness_1: 'Power Harness S I',
+    mod_harness_2: 'Power Harness S II',
+    mod_harness_m1: 'Power Harness M I',
+    mod_harness_m2: 'Power Harness M II',
+    mod_harness_l1: 'Power Harness L I',
+    mod_harness_l2: 'Power Harness L II',
+    hull_starter_utility: 'Matsushima',
+    hull_miner: 'Armadillo',
+    hull_allrounder: 'Weasel',
+    hull_combat: 'Moskva',
+    hull_hauler: 'GX3',
+    hull_luxus: 'Maerzbach',
+    hull_dropship_r35: 'Dropship R35',
+    cont_cargo_small: 'Cargo Container S',
+    cont_cargo_medium: 'Cargo Container M',
+    cont_cargo_large: 'Cargo Container L',
+    cont_secure_small: 'Secure Container S',
+    cont_secure_medium: 'Secure Container M',
+    cont_secure_large: 'Secure Container L',
+    cont_wreck: 'Wreck Container',
+    alien_shards: 'Alien Crystal Shards',
+    scrap_raw: 'Raw Scrap',
+    scrap_large: 'Large Scrap Part',
+    alien_crystal: 'Alien Crystal',
+    alien_metal: 'Metal Shards',
+    alien_fragment: 'Alien Fragment',
+    blueprint_deflector_2: 'Alien Blueprint Deflector Module II',
+    blueprint_deflector_booster_2: 'Alien Blueprint Deflector Booster II',
+    blueprint_resist_ion_2: 'Alien Blueprint Ion Resistance Coating II',
+    blueprint_jump_drive: 'Blueprint Jump Drive',
+    blueprint_luxus: 'Blueprint Maerzbach',
+    blueprint_ion_cannon_long: 'Blueprint Long-Barrel Ion Cannon',
+    blueprint_warp_disruptor_2: 'Blueprint Warp Disruptor II',
+    blueprint_heat_sink_2: 'Blueprint Heat Sink II',
+    blueprint_deflector_recharger: 'Blueprint Deflector Recharger',
+    salvage_damaged_ion_cannon: 'Damaged Ion Cannon I',
+    salvage_wreck_parts: 'Wreck Parts',
+    trade_xeno_resonator: 'Xeno Resonator',
+    trade_xeno_datacore: 'Xeno Datacore',
+    trade_xeno_glyph_plate: 'Xeno Glyph Plate',
+    trade_xeno_capacitor: 'Xeno Capacitor',
+    trade_silent_eye: 'Silent Eye',
+    trade_geode: 'Crystal Geode',
+    trade_meteoric_iron: 'Meteoric Iron',
+    trade_trapped_gas: 'Trapped Gas',
+    trade_stardust_vial: 'Stardust Vial',
+    trade_coffee: 'Real Coffee',
+    trade_whisky: 'Earth Whisky',
+    trade_vinyl: 'Vinyl Record',
+    trade_paper_book: 'Paper Book',
+    trade_flight_recorder: 'Flight Recorder',
+    trade_sealed_capsule: 'Sealed Cargo Capsule',
+    trade_medkit: 'Medical Kit',
+    trade_seed_vault: 'Seed Vault',
+    bld_admin_center: 'Admin Center',
+    bld_air_dome: 'Air Dome',
+    bld_clone_center: 'Cloning Center',
+    bld_clone_pod: 'Cloning Pod',
+    bld_greenhouse: 'Greenhouse',
+    bld_insect_farm: 'Insect Farm',
+    bld_water_pump: 'Water Pump',
+    bld_soil_mixer: 'Soil Mixer',
+    bld_mill: 'Mill',
+    bld_solar_field: 'Solar Field',
+    bld_excavator: 'Excavator Vehicle',
+    bld_research_station: 'Research Station',
+    bld_corridor: 'Corridor Segment',
+    bld_corridor_hub: 'Corridor Hub',
+    bio_raw_soil: 'Raw Soil',
+    bio_fertilizer: 'Fertilizer',
+    bio_humus: 'Fertile Soil',
+    bio_hemp: 'Hemp',
+    bio_wheat: 'Wheat',
+    bio_herb: 'Medicinal Herb',
+    bio_wheat_grist: 'Wheat Grist',
+    bio_plant_waste: 'Plant Waste',
+    bio_protein: 'Protein',
+    bio_seed_hemp: 'Hemp Seeds',
+    bio_seed_wheat: 'Wheat Seeds',
+    bio_seed_herb: 'Medicinal Herb Seeds',
+    bio_clone_culture: 'Biomass Starter Culture',
+    bio_clone: 'Worker Clone',
+    bio_stim_mining: 'Mining Booster',
+    bio_stim_attack: 'Attack Booster',
+    bio_stim_defense: 'Defense Booster',
+    bio_stim_flight: 'Flight Booster'
+  };
+
+  function getEnglishItemName(itemId) {
+    return EN_ITEM_NAMES[itemId] || '';
+  }
+
+  function getBilingualSearchText(itemId, data) {
+    const D = getData(data);
+    const it = D.items[itemId];
+    if (!it) return String(itemId || '').toLowerCase();
+    const en = EN_ITEM_NAMES[itemId] || '';
+    return `${it.name || ''} ${en} ${it.group || ''} ${it.id || ''}`.toLowerCase();
+  }
+
+  const TIER_ZERO_GROUPS = new Set([
+    'Rohstoffe/Erze',
+    'Rohstoffe/Schrott',
+    'Loot/Splitter',
+    'Loot/Baupläne',
+    'Loot/Bergungsgut',
+    'Handelswaren/Alien-Funde',
+    'Handelswaren/Fundstücke aus dem Gestein',
+    'Kolonie/Erzeugnisse',
+    'Kolonie/Saatgut'
+  ]);
+
+  function computeRecipeTiers(data) {
+    const D = getData(data);
+    const itemTiers = {};
+    for (const [id, it] of Object.entries(D.items || {})) {
+      if (TIER_ZERO_GROUPS.has(it.group)) {
+        itemTiers[id] = 0;
+      }
+    }
+
+    const recipeTiers = {};
+    for (let pass = 0; pass < 7; pass++) {
+      let changed = false;
+      for (const r of D.recipes || []) {
+        let maxInTier = 0;
+        let resolvedAll = true;
+        for (const inId of Object.keys(r.inputs || {})) {
+          if (inId === 'credits') continue;
+          if (itemTiers[inId] == null) {
+            resolvedAll = false;
+            maxInTier = Math.max(maxInTier, 1);
+          } else {
+            maxInTier = Math.max(maxInTier, itemTiers[inId]);
+          }
+        }
+        const recTier = clamp(maxInTier + 1, 1, 5);
+        if (recipeTiers[r.id] == null || (resolvedAll && recTier < recipeTiers[r.id])) {
+          recipeTiers[r.id] = recTier;
+          changed = true;
+        }
+        for (const outId of Object.keys(r.outputs || {})) {
+          if (TIER_ZERO_GROUPS.has(D.items[outId]?.group)) continue;
+          if (itemTiers[outId] == null || recTier < itemTiers[outId]) {
+            itemTiers[outId] = recTier;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+
+    for (const r of D.recipes || []) {
+      if (recipeTiers[r.id] == null) recipeTiers[r.id] = 1;
+    }
+    for (const id of Object.keys(D.items || {})) {
+      if (itemTiers[id] == null) itemTiers[id] = 1;
+    }
+    return { itemTiers, recipeTiers };
+  }
+
+  function getDirectOreBenchmarkRecipes(data) {
+    const D = getData(data);
+    const ores = Object.values(D.items || {}).filter((it) => it && it.group === 'Rohstoffe/Erze');
+    return ores.map((ore) => ({
+      id: `direct_${ore.id}`,
+      name: `Erz direkt verkaufen: ${ore.name}`,
+      duration: 0,
+      facilities: ['direct_ore'],
+      inputs: { [ore.id]: 20 },
+      outputs: { [ore.id]: 20 },
+      isDirectBenchmark: true,
+      tier: 0
+    }));
+  }
+
+  function computeMiningRequirements(systemId, miningOpts, data) {
+    const D = getData(data);
+    const sysId = systemId || 'system_1';
+    const opts = miningOpts || {};
+    const ship = D.ships.find((s) => s.id === opts.shipId) || D.ships[0];
+    const maxHigh = (ship && ship.slots && Array.isArray(ship.slots.high)) ? ship.slots.high.length : 2;
+    const effLasers = maxHigh > 0 ? clamp(Number(opts.laserCount || 1), 1, maxHigh) : 1;
+    const baseLaserM3 = Number(opts.laserTier) === 2 ? 25 : 15;
+    const lens = D.items[opts.lensType] || D.items.part_focus_lens;
+    const lensYield = lens?.lensYield || 1.0;
+    const lensCycles = lens?.lensCycles || 10;
+    const upgradeBonus = clamp(Number(opts.miningUpgrades || 0), 0, 4) * 0.10;
+    const shipBonus = ship?.miningYieldBonus || 0;
+
+    const yieldM3PerCycle = baseLaserM3 * effLasers * (1 + shipBonus + upgradeBonus) * lensYield;
+    const m3PerHour = Math.round(yieldM3PerCycle * 120);
+    const secPerM3 = 30 / Math.max(0.1, yieldM3PerCycle);
+
+    const lensPrice = (lens && lens.id)
+      ? (simulateMarketBuy(lens.id, 1, sysId, 1.0, null, D).avgUnitPrice || lens.basePrice || 580)
+      : 580;
+    const lensCrPerCycle = lensPrice / Math.max(1, lensCycles);
+    const lensCrPerM3 = lensCrPerCycle / Math.max(0.1, yieldM3PerCycle);
+
+    const miningSec = {};
+    const lensCr = {};
+    const baseSell = {};
+    for (const [id, it] of Object.entries(D.items || {})) {
+      baseSell[id] = getReferenceSellUnitPrice(id, sysId, 1.0, null, D);
+      if (it.group === 'Rohstoffe/Erze') {
+        const vol = it.volume || 1;
+        miningSec[id] = vol * secPerM3;
+        lensCr[id] = vol * lensCrPerM3;
+      } else {
+        miningSec[id] = 0;
+        lensCr[id] = 0;
+      }
+    }
+
+    const useRefinery = opts.useRefinery !== false;
+    const allowS2 = opts.allowS2 !== false;
+    for (let pass = 0; pass < 8; pass++) {
+      let changed = false;
+      for (const r of D.recipes || []) {
+        if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) continue;
+        if (!allowS2 && (r.id === 'make_deuterium' || (r.inputs && r.inputs.mat_deuterium > 0))) continue;
+        const facId = pickDefaultRecipeFacility(r, useRefinery);
+        const { outputs } = getRecipeOutputs(r, 1, facId, D);
+        const outEntries = Object.entries(outputs);
+        if (outEntries.length === 0) continue;
+
+        let totalSec = 0;
+        let totalLens = 0;
+        for (const [inId, q] of Object.entries(r.inputs || {})) {
+          if (inId === 'credits') continue;
+          totalSec += q * (miningSec[inId] || 0);
+          totalLens += q * (lensCr[inId] || 0);
+        }
+        if (totalSec <= 0 && totalLens <= 0) continue;
+
+        let totalOutRev = 0;
+        let totalOutUnits = 0;
+        for (const [outId, outQty] of outEntries) {
+          totalOutRev += outQty * (baseSell[outId] || 0);
+          totalOutUnits += outQty;
+        }
+        for (const [outId, outQty] of outEntries) {
+          if (D.items[outId]?.group === 'Rohstoffe/Erze') continue;
+          const share = totalOutRev > 0
+            ? (outQty * (baseSell[outId] || 0)) / totalOutRev
+            : (outQty / Math.max(1, totalOutUnits));
+          const uSec = (totalSec * share) / Math.max(1, outQty);
+          const uLens = (totalLens * share) / Math.max(1, outQty);
+          const prevSec = miningSec[outId] || 0;
+          if (uSec > 0 && (prevSec === 0 || uSec + 1e-4 < prevSec)) {
+            miningSec[outId] = uSec;
+            lensCr[outId] = uLens;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+
+    return {
+      shipId: ship?.id || 'hull_starter_utility',
+      shipName: ship?.name || 'Matsushima',
+      effLasers,
+      laserTier: Number(opts.laserTier) === 2 ? 2 : 1,
+      lensName: lens?.name || 'Fokuslinse',
+      yieldM3PerCycle: Number(yieldM3PerCycle.toFixed(1)),
+      m3PerHour,
+      secPerM3: Number(secPerM3.toFixed(3)),
+      lensCrPerM3: Number(lensCrPerM3.toFixed(2)),
+      miningSec,
+      lensCr
+    };
+  }
+
+  function findBestStackSellAggregate(outputs, sysId, stockRatio, itemStockRatios, resetSec, recoveryPct, noDecayTotal, instantTotal, D) {
+    if (instantTotal >= noDecayTotal * 0.995) {
+      return {
+        revenue: Math.round(instantTotal),
+        waitSec: 0,
+        cycles: 1,
+        recommendedStacks: {}
+      };
+    }
+
+    let totalRev = 0;
+    let maxWaitSec = 0;
+    let maxCycles = 1;
+    const recommendedStacks = {};
+
+    for (const [outId, totalQty] of Object.entries(outputs)) {
+      const qtyTotal = Math.max(1, Math.floor(totalQty || 1));
+      const item = D.items[outId];
+      if (!item || item.notBought || item.basePrice <= 0) continue;
+
+      const startSt = resolveStockForItem(outId, sysId, stockRatio, itemStockRatios, D);
+      const imm = simulateMarketSell(outId, qtyTotal, sysId, null, startSt, D);
+      const candSet = new Set([qtyTotal]);
+      for (const s of [1, 2, 5, 10, 20, 50]) {
+        if (s < qtyTotal) candSet.add(s);
+      }
+      if (item.marketStep && item.marketStep > 1 && item.marketStep < qtyTotal) {
+        candSet.add(item.marketStep);
+      }
+
+      let bestPlan = {
+        stackSize: qtyTotal,
+        totalRevenue: Math.round(imm.totalCredits),
+        totalWaitSec: 0,
+        cyclesCount: 1
+      };
+      let bestScore = -Infinity;
+      for (const sz of candSet) {
+        const plan = simulateStackSellPlan(outId, qtyTotal, sz, sysId, {
+          stockRatio,
+          itemStockRatios,
+          resetSec,
+          recoveryPct
+        }, D);
+        if (sz === qtyTotal) {
+          if (bestScore === -Infinity) bestPlan = plan;
+          continue;
+        }
+        if (plan.gainVsImmediatePct < 1.0) continue;
+        const score = plan.gainVsImmediate / (plan.totalWaitSec + 30);
+        if (score > bestScore) {
+          bestScore = score;
+          bestPlan = plan;
+        }
+      }
+      totalRev += bestPlan.totalRevenue;
+      maxWaitSec = Math.max(maxWaitSec, bestPlan.totalWaitSec);
+      maxCycles = Math.max(maxCycles, bestPlan.cyclesCount);
+      recommendedStacks[outId] = bestPlan.stackSize;
+    }
+
+    return {
+      revenue: Math.round(totalRev),
+      waitSec: maxWaitSec,
+      cycles: maxCycles,
+      recommendedStacks
+    };
+  }
+
   function evaluateRecipeAdvanced(recipeId, batches, facilityId, systemId, options, data) {
     const D = getData(data);
     const opts = options || {};
@@ -2512,15 +2957,31 @@
     const valuationMode = opts.valuationMode || 'sell';
     const useRefinery = opts.useRefinery !== false;
     const allowS2 = opts.allowS2 !== false;
+    const includeMining = Boolean(opts.includeMining);
+    const parallelSell = opts.parallelSell !== false;
+    const sellModelOpt = opts.sellModel || null;
+    const resetSec = Math.max(5, Number(opts.resetSec != null ? opts.resetSec : 60));
+    const recoveryPct = clamp(Number(opts.recoveryPct != null ? opts.recoveryPct : 100), 0, 100);
     const inventory = opts.inventory || null;
     const bCount = Math.max(1, Math.floor(batches || 1));
 
-    const recipe = D.recipes.find((r) => r.id === recipeId);
+    const directRecipes = getDirectOreBenchmarkRecipes(D);
+    const recipe = D.recipes.find((r) => r.id === recipeId) || directRecipes.find((r) => r.id === recipeId);
     if (!recipe) return null;
 
-    const chosenFac = facilityId || pickDefaultRecipeFacility(recipe, useRefinery);
-    const fac = D.facilities[chosenFac] || D.facilities.factory;
-    const { outputs, refineryFee, creditFee } = getRecipeOutputs(recipe, bCount, chosenFac, D);
+    const isDirect = Boolean(recipe.isDirectBenchmark);
+    const chosenFac = isDirect ? 'direct_ore' : (facilityId || pickDefaultRecipeFacility(recipe, useRefinery));
+    const fac = isDirect
+      ? { id: 'direct_ore', name: 'Erz-Direktverkauf', efficiency: 1, durationFactor: 1, fee: 0, lines: 1 }
+      : (D.facilities[chosenFac] || D.facilities.factory);
+
+    const { outputs, refineryFee, creditFee } = isDirect
+      ? {
+          outputs: Object.fromEntries(Object.entries(recipe.outputs || {}).map(([k, v]) => [k, v * bCount])),
+          refineryFee: 0,
+          creditFee: 0
+        }
+      : getRecipeOutputs(recipe, bCount, chosenFac, D);
 
     const selfRes = opts.selfCraftCosts || computeSelfCraftCosts(sysId, {
       stockRatio,
@@ -2530,11 +2991,19 @@
       allowS2
     }, D);
     const craftMap = selfRes.costs || {};
+    const miningReqs = opts.miningReqs || computeMiningRequirements(sysId, {
+      useRefinery,
+      allowS2
+    }, D);
+    const tiers = opts.tiers || computeRecipeTiers(D);
+    const recipeTier = isDirect ? 0 : (tiers.recipeTiers[recipe.id] || 1);
 
     const ingredients = [];
     let ingredientsCostTotal = 0;
     let rawInputsSellTotal = 0;
     let inputVolume = 0;
+    let miningSecTotal = 0;
+    let lensWearTotal = 0;
     let maxCraftableBatches = Infinity;
     let hasItemInputs = false;
 
@@ -2548,10 +3017,15 @@
       const fallbackRaw = rawSim.totalCredits > 0 ? rawSim.totalCredits : raw1 * totalQty;
       rawInputsSellTotal += fallbackRaw;
       inputVolume += totalQty * (D.items[inId]?.volume || 0);
+      miningSecTotal += totalQty * (miningReqs.miningSec[inId] || 0);
+      lensWearTotal += totalQty * (miningReqs.lensCr[inId] || 0);
 
       let unitCost;
       let ingCost;
-      if (valuationMode === 'sell') {
+      if (isDirect) {
+        unitCost = 0;
+        ingCost = 0;
+      } else if (valuationMode === 'sell') {
         ingCost = fallbackRaw;
         unitCost = totalQty > 0 ? ingCost / totalQty : raw1;
       } else {
@@ -2578,14 +3052,17 @@
     }
     if (!hasItemInputs) maxCraftableBatches = 0;
 
-    let outputSellValue = 0;
+    let noDecaySellValue = 0;
+    let instantSellValue = 0;
     let outputVolume = 0;
     const rawOutList = [];
     for (const [outId, totalQty] of Object.entries(outputs)) {
       const startSt = resolveStockForItem(outId, sysId, stockRatio, itemStockRatios, D);
       const sellSim = simulateMarketSell(outId, totalQty, sysId, null, startSt, D);
       const sellTotal = sellSim.totalCredits;
-      outputSellValue += sellTotal;
+      const noDecayItem = (sellSim.startUnitPrice || 0) * totalQty;
+      noDecaySellValue += noDecayItem;
+      instantSellValue += sellTotal;
       outputVolume += totalQty * (D.items[outId]?.volume || 0);
       rawOutList.push({
         id: outId,
@@ -2597,11 +3074,76 @@
       });
     }
 
-    const totalFees = refineryFee + creditFee;
-    const totalCost = ingredientsCostTotal + totalFees;
+    const baseFees = refineryFee + creditFee;
+    const addLensToCost = (includeMining || isDirect) && (isDirect || valuationMode === 'farmed');
+    const lensWearCost = addLensToCost ? Math.round(lensWearTotal) : 0;
+    const totalFees = baseFees;
+    const totalCostExact = ingredientsCostTotal + baseFees + lensWearCost;
+
+    const singleSec = Math.round(recipe.duration * (fac.durationFactor || 1) * bCount);
+    const lines = fac.lines || 1;
+    const parallelBatches = Math.ceil(bCount / lines);
+    const parallelSec = Math.round(recipe.duration * (fac.durationFactor || 1) * parallelBatches);
+
+    const resetAgg = findBestStackSellAggregate(
+      outputs,
+      sysId,
+      stockRatio,
+      itemStockRatios,
+      resetSec,
+      recoveryPct,
+      noDecaySellValue,
+      instantSellValue,
+      D
+    );
+
+    const miningSecAdded = (includeMining || isDirect) ? Math.round(miningSecTotal) : 0;
+    const buildStrategy = (key, rev, waitSec, cycles) => {
+      const prodWait = isDirect
+        ? waitSec
+        : (parallelSell ? Math.max(parallelSec, waitSec) : (parallelSec + waitSec));
+      const effSec = Math.max(1, miningSecAdded + prodWait);
+      const gain = rev - totalCostExact;
+      const margin = totalCostExact > 0 ? (gain / totalCostExact) * 100 : (gain > 0 ? 100 : 0);
+      return {
+        key,
+        revenue: Math.round(rev),
+        totalCost: Math.round(totalCostExact),
+        netGain: Math.round(gain),
+        marginPct: Number(margin.toFixed(1)),
+        prodSec: parallelSec,
+        miningSec: miningSecAdded,
+        resetWaitSec: waitSec,
+        cycles,
+        totalSec: effSec,
+        crPerHour: effSec > 0 ? Math.round((gain / effSec) * 3600) : 0
+      };
+    };
+
+    const strategies = {
+      base: buildStrategy('base', noDecaySellValue, 0, 1),
+      instant: buildStrategy('instant', instantSellValue, 0, 1),
+      reset: buildStrategy('reset', resetAgg.revenue, resetAgg.waitSec, resetAgg.cycles)
+    };
+
+    let chosenStrategy = 'instant';
+    if (sellModelOpt === 'base') {
+      chosenStrategy = 'base';
+    } else if (sellModelOpt === 'reset') {
+      chosenStrategy = 'reset';
+    } else if (sellModelOpt === 'best') {
+      chosenStrategy = (strategies.reset.revenue > strategies.instant.revenue * 1.01 &&
+        strategies.reset.crPerHour >= strategies.instant.crPerHour)
+        ? 'reset'
+        : 'instant';
+    }
+
+    const activeStrat = strategies[chosenStrategy];
+    const outputSellValue = sellModelOpt ? activeStrat.revenue : instantSellValue;
+    const totalCost = sellModelOpt ? activeStrat.totalCost : (ingredientsCostTotal + baseFees);
     const totalOutUnits = rawOutList.reduce((acc, o) => acc + o.totalQty, 0);
     const outputList = rawOutList.map((o) => {
-      const share = outputSellValue > 0 ? o.totalSellValue / outputSellValue : (o.totalQty / Math.max(1, totalOutUnits));
+      const share = instantSellValue > 0 ? o.totalSellValue / instantSellValue : (o.totalQty / Math.max(1, totalOutUnits));
       const unitCraft = o.totalQty > 0 ? (totalCost * share) / o.totalQty : 0;
       return {
         ...o,
@@ -2610,16 +3152,14 @@
     });
 
     const netGain = outputSellValue - totalCost;
-    const gainVsRawSell = outputSellValue - totalFees - rawInputsSellTotal;
-    const marginPct = totalCost > 0 ? (netGain / totalCost) * 100 : 0;
-
-    const singleSec = Math.round(recipe.duration * (fac.durationFactor || 1) * bCount);
-    const lines = fac.lines || 1;
-    const parallelBatches = Math.ceil(bCount / lines);
-    const parallelSec = Math.round(recipe.duration * (fac.durationFactor || 1) * parallelBatches);
+    const gainVsRawSell = isDirect ? Math.round(-lensWearCost) : (outputSellValue - baseFees - rawInputsSellTotal);
+    const marginPct = totalCost > 0 ? (netGain / totalCost) * 100 : (netGain > 0 ? 100 : 0);
+    const effectiveSec = sellModelOpt || isDirect ? activeStrat.totalSec : parallelSec;
+    const saturationLossCr = Math.max(0, Math.round(noDecaySellValue - instantSellValue));
+    const crPerM3 = outputVolume > 0 ? Math.round(netGain / outputVolume) : null;
 
     let lockedReason = null;
-    if (!allowS2 && (recipe.id === 'make_deuterium' || (recipe.inputs && recipe.inputs.mat_deuterium > 0))) {
+    if (!allowS2 && (recipe.id === 'make_deuterium' || recipe.id === 'direct_ore_comet_ice' || (recipe.inputs && recipe.inputs.mat_deuterium > 0))) {
       lockedReason = '40 Eridani B gesperrt';
     } else if (Object.keys(recipe.outputs || {}).some((k) => k === 'hull_luxus')) {
       lockedReason = 'Procyon (Werft)';
@@ -2628,6 +3168,8 @@
     return {
       recipeId: recipe.id,
       name: recipe.name,
+      tier: recipeTier,
+      isDirectBenchmark: isDirect,
       facilityId: chosenFac,
       facilityName: fac.name,
       batches: bCount,
@@ -2639,19 +3181,30 @@
       outputVolume: Number(outputVolume.toFixed(2)),
       inputSellValue: Math.round(rawInputsSellTotal),
       ingredientsCostTotal: Math.round(ingredientsCostTotal),
+      noDecaySellValue: Math.round(noDecaySellValue),
       outputSellValue: Math.round(outputSellValue),
+      saturationLossCr,
       refineryFee,
       creditFee,
-      totalFees,
+      totalFees: baseFees,
+      lensWearCr: Math.round(lensWearTotal),
+      miningSec: Math.round(miningSecTotal),
+      miningSecApplied: miningSecAdded,
+      resetWaitSec: activeStrat.resetWaitSec,
+      resetCycles: activeStrat.cycles,
+      totalEffectiveSec: effectiveSec,
       totalCost: Math.round(totalCost),
       netGain: Math.round(netGain),
       netGainPerBatch: Math.round(netGain / bCount),
       gainVsRawSell: Math.round(gainVsRawSell),
       marginPct: Number(marginPct.toFixed(1)),
+      crPerM3,
+      chosenStrategy,
+      strategies,
       durationSingleSec: singleSec,
       durationParallelSec: parallelSec,
-      crPerMin: parallelSec > 0 ? Math.round((netGain / parallelSec) * 60) : 0,
-      crPerHour: parallelSec > 0 ? Math.round((netGain / parallelSec) * 3600) : 0,
+      crPerMin: effectiveSec > 0 ? Math.round((netGain / effectiveSec) * 60) : 0,
+      crPerHour: effectiveSec > 0 ? Math.round((netGain / effectiveSec) * 3600) : 0,
       maxCraftableBatches: Number.isFinite(maxCraftableBatches) ? maxCraftableBatches : 0,
       lockedReason
     };
@@ -3018,6 +3571,293 @@
     };
   }
 
+  // ---------- 8. Logistics, Cargo Mass, Expander Speed Penalty & Containers ----------
+
+  const CONTAINER_SPECS = [
+    { id: 'cont_cargo_small', name: 'Frachtcontainer S', kind: 'Fracht', capacityM3: 2000 },
+    { id: 'cont_cargo_medium', name: 'Frachtcontainer M', kind: 'Fracht', capacityM3: 8000 },
+    { id: 'cont_cargo_large', name: 'Frachtcontainer L', kind: 'Fracht', capacityM3: 25000 },
+    { id: 'cont_secure_small', name: 'Sicherheitscontainer S', kind: 'Sicherheits', capacityM3: 1500 },
+    { id: 'cont_secure_medium', name: 'Sicherheitscontainer M', kind: 'Sicherheits', capacityM3: 6000 },
+    { id: 'cont_secure_large', name: 'Sicherheitscontainer L', kind: 'Sicherheits', capacityM3: 18000 }
+  ];
+
+  const LOGISTICS_EXPANDER_PRESETS = {
+    none: { label: 'Keine Erweiterung (Basis)', modId: null, count: 0 },
+    fe1_1: { label: '1× Frachtraumerweiterung I (+33 %, -5 % Tempo)', modId: 'mod_cargo_expander_1', count: 1 },
+    fe2_1: { label: '1× Frachtraumerweiterung II (+50 %, -10 % Tempo)', modId: 'mod_cargo_expander_2', count: 1 },
+    fe2_2: { label: '2× Frachtraumerweiterung II (+100 % Fracht)', modId: 'mod_cargo_expander_2', count: 2 },
+    fe2_3: { label: '3× Frachtraumerweiterung II (+150 % Fracht)', modId: 'mod_cargo_expander_2', count: 3 },
+    fe2_4: { label: '4× Frachtraumerweiterung II (+200 % Fracht)', modId: 'mod_cargo_expander_2', count: 4 }
+  };
+
+  function summarizeInventoryLogistics(inventory, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sysId = opts.systemId || 'system_1';
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const effectiveCargoM3 = Math.max(10, Number(opts.effectiveCargoM3 || 160));
+
+    let distinctItems = 0;
+    let totalUnits = 0;
+    let totalVolumeM3 = 0;
+    let totalMassKg = 0;
+    let zeroVolItems = 0;
+    let rawSellCredits = 0;
+    const rows = [];
+
+    for (const [id, rawQty] of Object.entries(inventory || {})) {
+      const qty = Math.floor(Number(rawQty) || 0);
+      if (qty <= 0) continue;
+      const it = D.items[id];
+      if (!it) continue;
+      distinctItems++;
+      totalUnits += qty;
+      const unitVol = Number(it.volume || 0);
+      const unitMass = Number(it.mass || 0);
+      if (unitVol <= 0) zeroVolItems++;
+      const rowVol = unitVol * qty;
+      const rowMass = unitMass * qty;
+      totalVolumeM3 += rowVol;
+      totalMassKg += rowMass;
+
+      const startSt = resolveStockForItem(id, sysId, stockRatio, itemStockRatios, D);
+      const sellVal = it.notBought || it.basePrice <= 0
+        ? 0
+        : simulateMarketSell(id, qty, sysId, null, startSt, D).totalCredits;
+      rawSellCredits += sellVal;
+
+      rows.push({
+        itemId: id,
+        name: it.name,
+        qty,
+        volumeM3: Number(rowVol.toFixed(2)),
+        massKg: Math.round(rowMass),
+        sellCredits: Math.round(sellVal)
+      });
+    }
+
+    const volRounded = Number(totalVolumeM3.toFixed(2));
+    const utilizationPct = effectiveCargoM3 > 0 ? Number(((volRounded / effectiveCargoM3) * 100).toFixed(1)) : 0;
+    const tripsNeeded = volRounded > 0 ? Math.ceil(volRounded / effectiveCargoM3) : 0;
+
+    return {
+      distinctItems,
+      totalUnits,
+      totalVolumeM3: volRounded,
+      totalMassKg: Math.round(totalMassKg),
+      totalMassTons: Number((totalMassKg / 1000).toFixed(2)),
+      zeroVolItems,
+      rawSellCredits: Math.round(rawSellCredits),
+      effectiveCargoM3,
+      utilizationPct,
+      tripsNeeded,
+      rows
+    };
+  }
+
+  function calculateLogisticsPlan(options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const sourceMode = opts.sourceMode === 'inventory' ? 'inventory' : 'single';
+    const fromSystemId = opts.fromSystemId || 'system_1';
+    const toSystemId = opts.toSystemId || fromSystemId;
+    const ship = D.ships.find((s) => s.id === opts.shipId) || D.ships[0];
+    const presetKey = opts.expanderPreset && LOGISTICS_EXPANDER_PRESETS[opts.expanderPreset] ? opts.expanderPreset : 'none';
+    const preset = LOGISTICS_EXPANDER_PRESETS[presetKey];
+
+    const maxLowSlots = (ship.slots && Array.isArray(ship.slots.low)) ? ship.slots.low.length : 2;
+    const appliedExpanderCount = preset.modId ? Math.min(preset.count, maxLowSlots) : 0;
+    const expanderCapped = Boolean(preset.modId && preset.count > maxLowSlots);
+    const expMod = preset.modId ? D.modules[preset.modId] : null;
+    const cargoBonusEach = expMod?.attributes?.cargo_capacity_bonus || 0;
+    const speedPenaltyEach = expMod?.attributes?.max_velocity_bonus || 0;
+
+    const cargoBonusTotal = Number((cargoBonusEach * appliedExpanderCount).toFixed(4));
+    const computedCargoM3 = Math.round((ship.cargoCapacity || 121) * (1 + cargoBonusTotal));
+    const customOverride = Number(opts.customCargoM3 || 0);
+    const effectiveCargoM3 = customOverride >= 10
+      ? Math.round(customOverride)
+      : Math.max(10, computedCargoM3 - Math.max(0, Number(opts.cargoReserve || 0)));
+
+    const speedModList = appliedExpanderCount > 0 ? Array(appliedExpanderCount).fill(speedPenaltyEach) : [];
+    const speedFactor = Math.max(0.4, 1 + stackPercentBonuses(speedModList));
+    const speedDeltaPct = Math.round((speedFactor - 1) * 100);
+
+    const jumpsOneWay = getJumpDistance(fromSystemId, toSystemId, D);
+    const warpDistAu = clamp(Number(opts.warpDistAu != null ? opts.warpDistAu : 2.5), 0.2, 25);
+    const baseHandlingSec = clamp(Number(opts.handlingSec != null ? opts.handlingSec : 60), 0, 1200);
+    const effectiveHandlingSec = Math.round(baseHandlingSec / speedFactor);
+
+    const warpSummary = calculateWarpAndJump({
+      shipId: ship.id,
+      systemId: fromSystemId,
+      roundTrip: true,
+      distAu: warpDistAu,
+      jumps: jumpsOneWay * 2,
+      stockRatio: opts.stockRatio
+    }, D);
+    const drivePref = opts.driveId || 'auto';
+    let chosenDrive = null;
+    if (drivePref !== 'auto') {
+      chosenDrive = warpSummary.drives.find((d) => d.id === drivePref);
+    }
+    if (!chosenDrive) {
+      if (jumpsOneWay > 0) {
+        chosenDrive = warpSummary.drives.find((d) => d.id === 'mod_jump_drive_1') || warpSummary.drives[0];
+      } else {
+        chosenDrive = warpSummary.drives.find((d) => d.id === 'mod_drive_2' && d.fitsShip)
+          || warpSummary.drives.find((d) => d.id === 'mod_drive_1');
+      }
+    }
+
+    const warpRoundTripSec = (chosenDrive ? chosenDrive.warpTimeOneWaySec : 12) * 2;
+    const jumpGateSec = jumpsOneWay > 0 ? jumpsOneWay * 2 * 18 : 0;
+    const roundTripSec = warpRoundTripSec + jumpGateSec + effectiveHandlingSec;
+    const roundTripCostCr = chosenDrive ? chosenDrive.totalTripCostCr : 0;
+    const jumpWarning = jumpsOneWay > 0 && chosenDrive && !chosenDrive.fitsShip ? chosenDrive.fitNote : null;
+
+    let item = null;
+    let totalUnits = 0;
+    let totalVolumeM3 = 0;
+    let totalMassKg = 0;
+    let destSellGrossCr = 0;
+    let sourceBuyCostCr = 0;
+
+    if (sourceMode === 'inventory') {
+      const invSum = summarizeInventoryLogistics(opts.inventory || {}, {
+        systemId: toSystemId,
+        stockRatio: opts.stockRatio,
+        itemStockRatios: opts.itemStockRatios,
+        effectiveCargoM3
+      }, D);
+      totalUnits = invSum.totalUnits;
+      totalVolumeM3 = invSum.totalVolumeM3;
+      totalMassKg = invSum.totalMassKg;
+      destSellGrossCr = invSum.rawSellCredits;
+    } else {
+      const itemId = opts.itemId || 'ore_silicate';
+      item = D.items[itemId] || D.items.ore_silicate;
+      totalUnits = Math.max(1, Math.floor(Number(opts.qty || 100)));
+      totalVolumeM3 = Number(((item.volume || 0) * totalUnits).toFixed(2));
+      totalMassKg = Math.round((item.mass || 0) * totalUnits);
+
+      const stDest = resolveStockForItem(item.id, toSystemId, opts.stockRatio, opts.itemStockRatios, D);
+      destSellGrossCr = item.notBought || item.basePrice <= 0
+        ? 0
+        : Math.round(simulateMarketSell(item.id, totalUnits, toSystemId, null, stDest, D).totalCredits);
+
+      const stSrc = resolveStockForItem(item.id, fromSystemId, opts.stockRatio, opts.itemStockRatios, D);
+      sourceBuyCostCr = isItemSoldAtSystem(item.id, fromSystemId, D)
+        ? Math.round(simulateMarketBuy(item.id, totalUnits, fromSystemId, null, stSrc, D).totalCredits)
+        : 0;
+    }
+
+    const tripsNeeded = totalVolumeM3 > 0 ? Math.ceil(totalVolumeM3 / effectiveCargoM3) : (totalUnits > 0 ? 1 : 0);
+    const totalTransportSec = tripsNeeded * roundTripSec;
+    const totalTransportCostCr = tripsNeeded * roundTripCostCr;
+    const costPerM3 = totalVolumeM3 > 0 ? Number((totalTransportCostCr / totalVolumeM3).toFixed(1)) : 0;
+    const costPerUnit = totalUnits > 0 ? Number((totalTransportCostCr / totalUnits).toFixed(1)) : 0;
+
+    let miningSec = 0;
+    let lensWearCr = 0;
+    if (opts.includeMining) {
+      const mReqs = opts.miningReqs || computeMiningRequirements(fromSystemId, {
+        shipId: opts.miningShipId || ship.id,
+        laserCount: opts.laserCount || 1,
+        laserTier: opts.laserTier || 1,
+        lensType: opts.lensType || 'part_focus_lens',
+        useRefinery: opts.useRefinery !== false,
+        allowS2: opts.allowS2 !== false
+      }, D);
+      if (sourceMode === 'inventory') {
+        for (const [id, q] of Object.entries(opts.inventory || {})) {
+          const cnt = Math.floor(Number(q) || 0);
+          if (cnt <= 0) continue;
+          miningSec += cnt * (mReqs.miningSec[id] || 0);
+          lensWearCr += cnt * (mReqs.lensCr[id] || 0);
+        }
+      } else if (item) {
+        miningSec = Math.round(totalUnits * (mReqs.miningSec[item.id] || 0));
+        lensWearCr = Math.round(totalUnits * (mReqs.lensCr[item.id] || 0));
+      }
+    }
+
+    const destNetAfterTransportCr = Math.round(destSellGrossCr - totalTransportCostCr - lensWearCr);
+    const endToEndSec = totalTransportSec + Math.round(miningSec);
+    const transportCrPerHour = totalTransportSec > 0 ? Math.round((destNetAfterTransportCr / totalTransportSec) * 3600) : 0;
+    const endToEndCrPerHour = endToEndSec > 0 ? Math.round((destNetAfterTransportCr / endToEndSec) * 3600) : 0;
+
+    const craftMap = opts.selfCraftCosts || computeSelfCraftCosts(fromSystemId, {
+      stockRatio: opts.stockRatio,
+      itemStockRatios: opts.itemStockRatios,
+      rawFree: false
+    }, D).costs;
+
+    const containers = CONTAINER_SPECS.map((c) => {
+      const unitsFit = totalVolumeM3 > 0 ? Math.ceil(totalVolumeM3 / c.capacityM3) : 1;
+      const fillPct = totalVolumeM3 > 0
+        ? Math.min(100, Number(((totalVolumeM3 / (unitsFit * c.capacityM3)) * 100).toFixed(1)))
+        : 0;
+      const buyEach = isItemSoldAtSystem(c.id, fromSystemId, D)
+        ? Math.round(simulateMarketBuy(c.id, 1, fromSystemId, opts.stockRatio, null, D).avgUnitPrice)
+        : 0;
+      const craftEach = Math.round(craftMap[c.id] || D.items[c.id]?.basePrice || 0);
+      const tripsPerFullContainer = Math.ceil(c.capacityM3 / effectiveCargoM3);
+      return {
+        ...c,
+        containersNeeded: unitsFit,
+        fillPct,
+        buyEach,
+        craftEach,
+        tripsPerFullContainer
+      };
+    });
+
+    return {
+      sourceMode,
+      itemId: item?.id || null,
+      itemName: item?.name || 'Optimierer-Bestand',
+      shipId: ship.id,
+      shipName: ship.name,
+      shipBaseCargoM3: ship.cargoCapacity,
+      appliedExpanderCount,
+      expanderCapped,
+      expanderLabel: preset.label,
+      effectiveCargoM3,
+      speedFactor: Number(speedFactor.toFixed(3)),
+      speedDeltaPct,
+      fromSystemId,
+      toSystemId,
+      fromSystemName: D.systems[fromSystemId]?.name || fromSystemId,
+      toSystemName: D.systems[toSystemId]?.name || toSystemId,
+      jumpsOneWay,
+      driveName: chosenDrive?.name || 'Antrieb I',
+      jumpWarning,
+      roundTripSec,
+      roundTripCostCr,
+      totalUnits,
+      totalVolumeM3: Number(totalVolumeM3.toFixed(2)),
+      totalMassKg,
+      totalMassTons: Number((totalMassKg / 1000).toFixed(2)),
+      tripsNeeded,
+      totalTransportSec,
+      totalTransportCostCr,
+      costPerM3,
+      costPerUnit,
+      destSellGrossCr,
+      sourceBuyCostCr,
+      miningSec: Math.round(miningSec),
+      lensWearCr: Math.round(lensWearCr),
+      endToEndSec,
+      destNetAfterTransportCr,
+      transportCrPerHour,
+      endToEndCrPerHour,
+      containers
+    };
+  }
+
   function parseReleaseTag(raw) {
     const cleaned = String(raw == null ? '' : raw).trim().replace(/^v/i, '');
     const dashIdx = cleaned.indexOf('-');
@@ -3098,6 +3938,13 @@
     getStackOptimizerComparison,
     getMarketPriceCurve,
     getMarketResetMovers,
+    getEnglishItemName,
+    getBilingualSearchText,
+    computeRecipeTiers,
+    getDirectOreBenchmarkRecipes,
+    computeMiningRequirements,
+    summarizeInventoryLogistics,
+    calculateLogisticsPlan,
     compareReleaseTags
   };
 

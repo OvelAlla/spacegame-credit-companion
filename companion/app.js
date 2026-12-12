@@ -8,7 +8,7 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
-  const APP_RELEASE_TAG = 'v0.6.1-alpha.5';
+  const APP_RELEASE_TAG = 'v0.6.1-alpha.6';
   const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
   const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
@@ -54,10 +54,27 @@
     recipeFacility: 'all',
     recipeSortBy: 'crPerHour',
     recipeValMode: 'sell',
+    recipeSellModel: 'best',
+    recipeTier: 'all',
     recipeAllowS2: true,
     recipeOnlyProfit: true,
+    recipeOnlyStock: false,
+    recipeIncludeMining: false,
+    recipeParallelSell: true,
     selectedRecipeId: null,
     selectedRecipeBatches: 10,
+    logSourceMode: 'single',
+    logItemId: 'ore_silicate',
+    logQty: 500,
+    logShipId: 'hull_allrounder',
+    logExpanderPreset: 'none',
+    logCustomCargoM3: 0,
+    logFromSystemId: 'system_1',
+    logToSystemId: 'system_1',
+    logWarpDistAu: 2.5,
+    logHandlingSec: 60,
+    logDriveId: 'auto',
+    logIncludeMining: true,
     mktItemId: 'mat_iron',
     mktQty: 100,
     mktChartMode: 'cycles',
@@ -666,6 +683,7 @@
       openCombatSite,
       fmtCr,
       fmtDur,
+      fmtMass: fmtMassKg,
       esc,
       getShipImageSrc
     };
@@ -909,7 +927,7 @@
       if (onlyCraftable && !CRAFTABLE_INPUT_IDS.has(it.id)) return false;
       if (hideZeroVol && !(Number(it.volume) > 0)) return false;
       if (q) {
-        const hay = `${it.name} ${it.group || ''} ${it.id}`.toLowerCase();
+        const hay = Calc.getBilingualSearchText(it.id);
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -928,8 +946,10 @@
         const diff = (b.volume || 0) - (a.volume || 0);
         if (diff !== 0) return diff;
       } else if (q) {
-        const aPre = a.name.toLowerCase().startsWith(q) ? 0 : 1;
-        const bPre = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+        const aEn = Calc.getEnglishItemName(a.id).toLowerCase();
+        const bEn = Calc.getEnglishItemName(b.id).toLowerCase();
+        const aPre = (a.name.toLowerCase().startsWith(q) || aEn.startsWith(q)) ? 0 : 1;
+        const bPre = (b.name.toLowerCase().startsWith(q) || bEn.startsWith(q)) ? 0 : 1;
         if (aPre !== bPre) return aPre - bPre;
       }
       return a.name.localeCompare(b.name, 'de');
@@ -942,7 +962,11 @@
       sel.innerHTML = filtered.map((it) => {
         const price = priceMap.get(it.id) || 0;
         const priceTxt = price > 0 ? ` · ~${Math.round(price).toLocaleString('de-DE')} Cr` : '';
-        return `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³${priceTxt})</option>`;
+        const enName = Calc.getEnglishItemName(it.id);
+        const enHint = (q && enName && enName.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q))
+          ? ` [${enName}]`
+          : '';
+        return `<option value="${esc(it.id)}">${esc(it.name)}${esc(enHint)} (${it.volume} m³${priceTxt})</option>`;
       }).join('');
       if (prevSelected && filtered.some((it) => it.id === prevSelected)) {
         sel.value = prevSelected;
@@ -966,9 +990,11 @@
     const hitsEl = document.getElementById('opt-search-hits');
     if (hitsEl) {
       if (q && filtered.length > 0) {
-        hitsEl.innerHTML = filtered.slice(0, 8).map((it) => (
-          `<button type="button" class="item-chip" data-opt-hit-id="${esc(it.id)}" title="${esc(it.name)} mit der gewählten Menge hinzufügen">+ ${esc(it.name)} (${it.volume} m³)</button>`
-        )).join('');
+        hitsEl.innerHTML = filtered.slice(0, 8).map((it) => {
+          const enName = Calc.getEnglishItemName(it.id);
+          const enHint = (enName && enName.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) ? ` [${enName}]` : '';
+          return `<button type="button" class="item-chip" data-opt-hit-id="${esc(it.id)}" title="${esc(it.name)} mit der gewählten Menge hinzufügen">+ ${esc(it.name)}${esc(enHint)} (${it.volume} m³)</button>`;
+        }).join('');
         hitsEl.hidden = false;
       } else {
         hitsEl.innerHTML = '';
@@ -1020,8 +1046,31 @@
     refreshOptimizerItemSelect();
 
     const mktSel = document.getElementById('mkt-item-select');
-    mktSel.innerHTML = TRADEABLE_ITEMS.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³)</option>`).join('');
+    const itemOpts = TRADEABLE_ITEMS.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.volume} m³)</option>`).join('');
+    mktSel.innerHTML = itemOpts;
     mktSel.value = state.mktItemId;
+
+    const logItemSel = document.getElementById('log-item-select');
+    if (logItemSel) {
+      logItemSel.innerHTML = itemOpts;
+      logItemSel.value = state.logItemId || 'ore_silicate';
+    }
+    const logShipSel = document.getElementById('log-ship');
+    if (logShipSel) {
+      logShipSel.innerHTML = DATA.ships.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${s.cargoCapacity} m³ Basis)</option>`).join('');
+      logShipSel.value = state.logShipId || 'hull_allrounder';
+    }
+    const sysOptsHtml = Object.values(DATA.systems).map((s, idx) => `<option value="${esc(s.id)}">S${idx + 1}: ${esc(s.name)}${s.pvp ? ' [PvP]' : ''}</option>`).join('');
+    const logFromSel = document.getElementById('log-from-sys');
+    if (logFromSel) {
+      logFromSel.innerHTML = sysOptsHtml;
+      logFromSel.value = state.logFromSystemId || state.systemId;
+    }
+    const logToSel = document.getElementById('log-to-sys');
+    if (logToSel) {
+      logToSel.innerHTML = sysOptsHtml;
+      logToSel.value = state.logToSystemId || state.systemId;
+    }
   }
 
   function syncLaserCountOptions(ship) {
@@ -1067,13 +1116,46 @@
     document.getElementById('rec-facility').value = state.recipeFacility;
     document.getElementById('rec-sort').value = state.recipeSortBy || 'crPerHour';
     document.getElementById('rec-val-mode').value = state.recipeValMode || 'sell';
+    const recSellEl = document.getElementById('rec-sell-mode');
+    if (recSellEl) recSellEl.value = state.recipeSellModel || 'best';
+    const recTierEl = document.getElementById('rec-tier');
+    if (recTierEl) recTierEl.value = state.recipeTier || 'all';
     document.getElementById('rec-allow-s2').checked = state.recipeAllowS2 !== false;
     document.getElementById('rec-only-profit').checked = state.recipeOnlyProfit;
+    const recStockEl = document.getElementById('rec-only-stock');
+    if (recStockEl) recStockEl.checked = Boolean(state.recipeOnlyStock);
+    const recMineEl = document.getElementById('rec-inc-mining');
+    if (recMineEl) recMineEl.checked = Boolean(state.recipeIncludeMining);
+    const recParEl = document.getElementById('rec-parallel-sell');
+    if (recParEl) recParEl.checked = state.recipeParallelSell !== false;
     document.getElementById('routes-no-pvp').checked = state.noPvpRoutes;
     document.getElementById('mkt-item-qty').value = state.mktQty;
     document.getElementById('mkt-stack-size').value = state.mktStackSize || 20;
     document.getElementById('mkt-reset-sec').value = String(state.mktResetSec || 30);
     document.getElementById('mkt-recovery-pct').value = String(state.mktRecoveryPct != null ? state.mktRecoveryPct : 100);
+
+    const logItemEl = document.getElementById('log-item-select');
+    if (logItemEl) logItemEl.value = state.logItemId || 'ore_silicate';
+    const logQtyEl = document.getElementById('log-qty');
+    if (logQtyEl) logQtyEl.value = state.logQty || 500;
+    const logShipEl = document.getElementById('log-ship');
+    if (logShipEl) logShipEl.value = state.logShipId || 'hull_allrounder';
+    const logExpEl = document.getElementById('log-expander');
+    if (logExpEl) logExpEl.value = state.logExpanderPreset || 'none';
+    const logCustEl = document.getElementById('log-custom-cargo');
+    if (logCustEl) logCustEl.value = state.logCustomCargoM3 || 0;
+    const logFromEl = document.getElementById('log-from-sys');
+    if (logFromEl) logFromEl.value = state.logFromSystemId || state.systemId;
+    const logToEl = document.getElementById('log-to-sys');
+    if (logToEl) logToEl.value = state.logToSystemId || state.systemId;
+    const logWarpEl = document.getElementById('log-warp-au');
+    if (logWarpEl) logWarpEl.value = state.logWarpDistAu != null ? state.logWarpDistAu : 2.5;
+    const logHandEl = document.getElementById('log-handling-sec');
+    if (logHandEl) logHandEl.value = state.logHandlingSec != null ? state.logHandlingSec : 60;
+    const logDriveEl = document.getElementById('log-drive');
+    if (logDriveEl) logDriveEl.value = state.logDriveId || 'auto';
+    const logMineEl = document.getElementById('log-inc-mining');
+    if (logMineEl) logMineEl.checked = state.logIncludeMining !== false;
 
     const optSearchEl = document.getElementById('opt-item-search');
     if (optSearchEl) optSearchEl.value = state.optSearchQuery || '';
@@ -1293,6 +1375,14 @@
     }).join('');
   }
 
+  function fmtMassKg(kg) {
+    const val = Math.round(Number(kg || 0));
+    if (val >= 1000) {
+      return `${(val / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} t`;
+    }
+    return `${val.toLocaleString('de-DE')} kg`;
+  }
+
   function renderOptimizer() {
     refreshOptimizerItemSelect();
     const listEl = document.getElementById('inv-items-list');
@@ -1304,11 +1394,12 @@
       listEl.innerHTML = entries.map(([id, qty]) => {
         const it = DATA.items[id];
         const vol = ((it?.volume || 0) * qty).toFixed(1);
+        const massTxt = it?.mass > 0 ? ` · ${fmtMassKg((it.mass || 0) * qty)}` : '';
         return `
           <div class="inv-row">
             <div>
               <div class="inv-name">${esc(it?.name || id)}</div>
-              <div class="inv-vol">${vol} m³ (${it?.volume || 0} m³/Stk)</div>
+              <div class="inv-vol">${vol} m³${massTxt} (${it?.volume || 0} m³/Stk)</div>
             </div>
             <input type="number" min="0" value="${qty}" data-inv-qty="${esc(id)}" />
             <button class="btn-mini" data-inv-add="${esc(id)}" data-delta="10">+10</button>
@@ -1319,6 +1410,41 @@
     }
 
     const netCargo = Math.max(10, Number(state.cargoCapacity || 160) - Number(state.cargoReserve || 0));
+    const logBarEl = document.getElementById('opt-logistics-bar');
+    if (logBarEl) {
+      if (entries.length === 0) {
+        logBarEl.hidden = true;
+        logBarEl.innerHTML = '';
+      } else {
+        const invLog = Calc.summarizeInventoryLogistics(state.inventory, {
+          systemId: state.systemId,
+          stockRatio: state.stockRatio,
+          itemStockRatios: state.itemStockRatios,
+          effectiveCargoM3: netCargo
+        });
+        logBarEl.hidden = false;
+        logBarEl.innerHTML = `
+          <div class="opt-log-stats">
+            <span><strong>${invLog.totalVolumeM3.toLocaleString('de-DE')} m³</strong> (${invLog.utilizationPct}%)</span>
+            <span>Gewicht: <strong>${fmtMassKg(invLog.totalMassKg)}</strong></span>
+            <span>Fahrten: <strong>${invLog.tripsNeeded}×</strong></span>
+            <span>Rohwert: <strong class="pos">${fmtCr(invLog.rawSellCredits)}</strong></span>
+          </div>
+          <button type="button" id="btn-opt-open-logistics" class="btn-mini accent-btn">Transport &amp; Container →</button>`;
+        const openLogBtn = document.getElementById('btn-opt-open-logistics');
+        if (openLogBtn) {
+          openLogBtn.addEventListener('click', () => {
+            state.logSourceMode = 'inventory';
+            state.logShipId = state.shipId;
+            state.logFromSystemId = state.systemId;
+            saveState();
+            MarketUI.renderLogisticsSubtab(getCtx());
+            switchTab('market');
+            switchMarketSubtab('logistics');
+          });
+        }
+      }
+    }
     const res = Calc.optimizeInventory(state.inventory, {
       systemId: state.systemId,
       stockRatio: state.stockRatio,

@@ -413,4 +413,72 @@ for (let i = 0; i < orderedTags.length - 1; i++) {
 }
 assert.strictEqual(Calc.compareReleaseTags('v0.6.1-alpha.4', '0.6.1-alpha.4'), 0, 'Leading v must not change equality');
 
+// 24. v0.6.1-alpha.6 Upgrades: Bilingual DE/EN Dictionary, Tiers, End-to-End Mining/Strategies & Logistics
+const GAME_DATA = require('./game-data.js');
+const missingEn = Object.keys(GAME_DATA.items).filter((id) => !Calc.getEnglishItemName(id));
+assert.strictEqual(missingEn.length, 0, `Every item must have an English name (missing: ${missingEn.join(', ')})`);
+assert.ok(Calc.getBilingualSearchText('mat_silicon').includes('silicon'), 'Bilingual search text must include EN name');
+
+const tiers = Calc.computeRecipeTiers();
+assert.strictEqual(tiers.recipeTiers.smelt_iron_nickel, 1, 'Ore refining must be Tier 1');
+assert.ok((tiers.recipeTiers.make_conductors || 0) >= 2, 'Component crafting must be Tier >= 2');
+
+const directBenchmarks = Calc.getDirectOreBenchmarkRecipes();
+assert.strictEqual(directBenchmarks.length, 5, 'Should expose all 5 Tier-0 direct ore benchmarks');
+
+const mineMatsu = Calc.computeMiningRequirements('system_1', { shipId: 'hull_starter_utility', laserCount: 1, laserTier: 1 });
+const mineArm = Calc.computeMiningRequirements('system_1', { shipId: 'hull_miner', laserCount: 3, laserTier: 2, lensType: 'part_focus_lens_precision' });
+assert.ok(mineArm.m3PerHour > mineMatsu.m3PerHour * 2, 'Armadillo 3x Laser II must mine far faster than Matsushima 1x Laser I');
+assert.ok(mineMatsu.miningSec.mat_iron > 0 && mineMatsu.miningSec.part_conductors > 0, 'Mining time must propagate through refining & factory recipes');
+
+const evEndToEnd = Calc.evaluateRecipeAdvanced('make_conductors', 20, 'factory', 'system_1', {
+  valuationMode: 'sell',
+  sellModel: 'best',
+  includeMining: true,
+  miningReqs: mineMatsu,
+  resetSec: 60,
+  recoveryPct: 100
+});
+assert.ok(evEndToEnd.tier >= 2, 'Recipe evaluation must return tier');
+assert.ok(evEndToEnd.saturationLossCr >= 0 && evEndToEnd.strategies && evEndToEnd.strategies.reset.revenue >= evEndToEnd.strategies.instant.revenue, 'Reset strategy revenue must be >= instant dump');
+assert.ok(evEndToEnd.miningSecApplied > 0 && evEndToEnd.totalEffectiveSec > evEndToEnd.durationParallelSec, 'includeMining must add mining duration');
+assert.ok(evEndToEnd.crPerM3 != null && Number.isFinite(evEndToEnd.crPerM3), 'Volumetric outputs must compute finite crPerM3');
+
+const evDirect = Calc.evaluateRecipeAdvanced('direct_ore_silicate', 1, 'direct_ore', 'system_1', {
+  sellModel: 'instant',
+  includeMining: true,
+  miningReqs: mineMatsu
+});
+assert.strictEqual(evDirect.tier, 0, 'Direct ore benchmark must be Tier 0');
+assert.ok(evDirect.crPerHour > 20000, 'Direct ore benchmark must yield positive Cr/h');
+
+const invLog = Calc.summarizeInventoryLogistics({ ore_iron_nickel: 200, mat_iron: 100 }, { systemId: 'system_1', effectiveCargoM3: 250 });
+assert.strictEqual(invLog.totalUnits, 300);
+assert.strictEqual(invLog.totalMassKg, 200 * GAME_DATA.items.ore_iron_nickel.mass + 100 * GAME_DATA.items.mat_iron.mass, 'Mass summary must sum kg accurately');
+assert.strictEqual(invLog.tripsNeeded, 1, '215 m3 must fit in 1 trip of 250 m3');
+assert.strictEqual(Calc.summarizeInventoryLogistics({ ore_iron_nickel: 300 }, { systemId: 'system_1', effectiveCargoM3: 250 }).tripsNeeded, 2, '300 m3 in 250 m3 hold must require 2 trips');
+
+const logBase = Calc.calculateLogisticsPlan({
+  sourceMode: 'single',
+  itemId: 'ore_iron_nickel',
+  qty: 1000,
+  shipId: 'hull_hauler',
+  expanderPreset: 'none',
+  fromSystemId: 'system_1',
+  toSystemId: 'system_1'
+});
+const logExp = Calc.calculateLogisticsPlan({
+  sourceMode: 'single',
+  itemId: 'ore_iron_nickel',
+  qty: 1000,
+  shipId: 'hull_hauler',
+  expanderPreset: 'fe2_2',
+  fromSystemId: 'system_1',
+  toSystemId: 'system_2'
+});
+assert.ok(logExp.effectiveCargoM3 > logBase.effectiveCargoM3, '2x FE II must increase cargo capacity');
+assert.ok(logExp.speedDeltaPct < 0, 'FE expanders must apply negative velocity delta');
+assert.ok(logExp.roundTripCostCr > logBase.roundTripCostCr, 'Interstellar S1->S2 trip must include jump fuel/repair costs');
+assert.strictEqual(logExp.containers.length, 6, 'Container comparison must cover all 6 container types');
+
 console.log('ALL TESTS PASSED!');
