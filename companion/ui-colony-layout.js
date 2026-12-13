@@ -6,26 +6,27 @@
   const CENTER = 11; // (11,11) = Kolonie-Hub (2x2? 1x1 hub anchor in center)
   const MAX_RADIUS = 10.6;
   const MAX_BUILDINGS = 35;
+  const OXYGEN_RADIUS = 5.5; // Luftkuppel-Sauerstoffkreis in Gangstück-Einheiten
 
   // Footprints (w x h in Gangstück-Einheiten) abgeleitet aus den In-Game-Baumenü-Screenshots
   const TOOLS = [
-    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 1, h: 1, color: '#94A3B8' },
-    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, color: '#64748B' },
-    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, w: 1, h: 2, color: '#FB923C' },
-    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, w: 1, h: 3, color: '#EAB308' },
-    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, w: 1, h: 2, color: '#F472B6' },
-    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASS', cat: 'Landwirtschaft', kw: -15, w: 2, h: 2, color: '#0EA5E9' },
-    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, w: 2, h: 2, color: '#38BDF8' },
-    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KL-Z', cat: 'Kolonie', kw: -10, w: 2, h: 2, color: '#EC4899' },
-    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHL', cat: 'Landwirtschaft', kw: -10, w: 2, h: 2, color: '#D97706' },
-    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABB', cat: 'Landwirtschaft', kw: -20, w: 2, h: 3, color: '#F97316' },
-    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld', short: 'SOL', cat: 'Kolonie', kw: 135, w: 3, h: 3, color: '#F59E0B' },
-    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'ADM', cat: 'Kolonie', kw: -8, w: 3, h: 3, color: '#A78BFA' },
-    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEIL', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#22C55E' },
-    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZ', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#84CC16' },
-    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#10B981' },
-    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FOR', cat: 'Landwirtschaft', kw: -20, w: 4, h: 7, color: '#6366F1' },
-    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Werkzeug', kw: 0, w: 1, h: 1, color: '#EF4444' }
+    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, color: '#94A3B8' },
+    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, color: '#64748B' },
+    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, w: 1, h: 2, needsO2: true, color: '#FB923C' },
+    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, w: 1, h: 3, needsO2: true, color: '#EAB308' },
+    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, w: 1, h: 2, needsO2: true, color: '#F472B6' },
+    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASS', cat: 'Landwirtschaft', kw: -15, w: 2, h: 2, needsO2: true, color: '#0EA5E9' },
+    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, w: 2, h: 2, needsO2: false, color: '#38BDF8' },
+    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KL-Z', cat: 'Kolonie', kw: -10, w: 2, h: 2, needsO2: true, color: '#EC4899' },
+    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHL', cat: 'Landwirtschaft', kw: -10, w: 2, h: 2, needsO2: true, color: '#D97706' },
+    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABB', cat: 'Landwirtschaft', kw: -20, w: 2, h: 3, needsO2: true, color: '#F97316' },
+    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld', short: 'SOL', cat: 'Kolonie', kw: 135, w: 3, h: 3, needsO2: false, color: '#F59E0B' },
+    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'ADM', cat: 'Kolonie', kw: -8, w: 3, h: 3, needsO2: true, color: '#A78BFA' },
+    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEIL', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#22C55E' },
+    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZ', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#84CC16' },
+    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#10B981' },
+    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FOR', cat: 'Landwirtschaft', kw: -20, w: 4, h: 7, needsO2: true, color: '#6366F1' },
+    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Werkzeug', kw: 0, w: 1, h: 1, needsO2: false, color: '#EF4444' }
   ];
 
   const TOOL_MAP = Object.fromEntries(TOOLS.map((t) => [t.key, t]));
@@ -59,7 +60,8 @@
       { id: 'b14', type: 'hub', x: 11, y: 13, w: 1, h: 1 },
       { id: 'b15', type: 'pump', x: 9, y: 14, w: 2, h: 2 },
       { id: 'b16', type: 'insects', x: 12, y: 13, w: 1, h: 3 },
-      { id: 'b17', type: 'mixer', x: 11, y: 14, w: 1, h: 2 }
+      { id: 'b17', type: 'mixer', x: 11, y: 14, w: 1, h: 2 },
+      { id: 'b18', type: 'bluedome', x: 11, y: 7, w: 2, h: 2 }
     ],
     empty: []
   };
@@ -151,9 +153,19 @@
     return true;
   }
 
+  function rectTouchesOxygenCircle(it, dome) {
+    const cx = dome.x + dome.w / 2;
+    const cy = dome.y + dome.h / 2;
+    const nearestX = Math.max(it.x, Math.min(cx, it.x + it.w));
+    const nearestY = Math.max(it.y, Math.min(cy, it.y + it.h));
+    return Math.hypot(cx - nearestX, cy - nearestY) <= OXYGEN_RADIUS;
+  }
+
   function summarizeLayout(items) {
     const occ = buildOccupancyMap(items);
     const connected = computeConnectedIds(items, occ);
+    const domes = items.filter((it) => it.type === 'bluedome' && connected.has(it.id));
+    const noOxygenIds = new Set();
     const counts = {};
     let totalBuildings = 1; // Central Hub
     let netKw = 0;
@@ -168,9 +180,13 @@
       }
       netKw += tool.kw;
       if (!connected.has(it.id)) disconnectedCount += 1;
+      if (tool.needsO2) {
+        const hasO2 = domes.some((d) => rectTouchesOxygenCircle(it, d));
+        if (!hasO2) noOxygenIds.add(it.id);
+      }
     }
 
-    return { occ, connected, counts, totalBuildings, netKw, disconnectedCount };
+    return { occ, connected, domes, noOxygenIds, counts, totalBuildings, netKw, disconnectedCount };
   }
 
   function applyCellClick(ctx, gx, gy) {
@@ -294,6 +310,17 @@
       badgeNet.textContent = `Gangnetz: ${stats.counts.hub || 0}× Knoten · ${stats.counts.corridor || 0}× Gang`;
     }
 
+    const badgeO2 = document.getElementById('col-layout-o2-badge');
+    if (badgeO2) {
+      if (stats.noOxygenIds.size > 0) {
+        badgeO2.textContent = `⚠ O₂ fehlt: ${stats.noOxygenIds.size} Gebäude`;
+        badgeO2.className = 'badge warn';
+      } else {
+        badgeO2.textContent = `O₂: Alle versorgt (${stats.domes.length}× Kuppel)`;
+        badgeO2.className = 'badge green';
+      }
+    }
+
     const badgeProd = document.getElementById('col-layout-prod-badge');
     if (badgeProd && root.SpaceGameCalc && typeof root.SpaceGameCalc.calculateCraftingTree === 'function') {
       const grouped = {};
@@ -322,8 +349,15 @@
 
     const warnEl = document.getElementById('col-layout-warn');
     if (warnEl) {
+      const msgs = [];
       if (stats.disconnectedCount > 0) {
-        warnEl.textContent = `Hinweis: ${stats.disconnectedCount} Element(e) sind nicht mit dem Kolonie-Hub verbunden (rot umrandet).`;
+        msgs.push(`${stats.disconnectedCount} Element(e) nicht mit dem Kolonie-Hub verbunden (rot umrandet)`);
+      }
+      if (stats.noOxygenIds.size > 0) {
+        msgs.push(`${stats.noOxygenIds.size} Arbeitsgebäude ohne Sauerstoff (müssen den blauen Luftkuppel-Kreis berühren!)`);
+      }
+      if (msgs.length > 0) {
+        warnEl.textContent = `Hinweis: ${msgs.join(' · ')}.`;
         warnEl.hidden = false;
       } else {
         warnEl.hidden = true;
@@ -334,8 +368,16 @@
     const sizePx = GRID_SIZE * cellPx;
     const centerPx = (CENTER + 0.5) * cellPx;
     const radiusPx = MAX_RADIUS * cellPx;
+    const o2RadiusPx = OXYGEN_RADIUS * cellPx;
 
     let svg = `<circle cx="${centerPx}" cy="${centerPx}" r="${radiusPx}" fill="none" stroke="rgba(34,197,94,0.35)" stroke-width="1.5" stroke-dasharray="5 4" />`;
+
+    // Luftkuppel oxygen circles
+    for (const d of stats.domes) {
+      const dcx = (d.x + d.w / 2) * cellPx;
+      const dcy = (d.y + d.h / 2) * cellPx;
+      svg += `<circle cx="${dcx}" cy="${dcy}" r="${o2RadiusPx}" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.55)" stroke-width="1.4" stroke-dasharray="4 3" pointer-events="none" />`;
+    }
 
     // Base grid cells
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -365,8 +407,11 @@
         svg += `<circle cx="${rx + rw / 2}" cy="${ry + rh / 2}" r="7" fill="#94A3B8" stroke="${isConn ? '#F8FAFC' : '#EF4444'}" stroke-width="1.5" pointer-events="none" />`;
         svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#09090B" pointer-events="none">K</text>`;
       } else {
-        svg += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="4" fill="${esc(tool.color)}" fill-opacity="0.88" stroke="${isConn ? '#09090B' : '#EF4444'}" stroke-width="${isConn ? '1.3' : '2'}" pointer-events="none" />`;
-        svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="${it.w >= 3 ? 9 : 6.5}" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)} (${it.w}×${it.h})</text>`;
+        const missingO2 = stats.noOxygenIds.has(it.id);
+        const strokeCol = !isConn ? '#EF4444' : (missingO2 ? '#F59E0B' : '#09090B');
+        const strokeW = (!isConn || missingO2) ? '2' : '1.3';
+        svg += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="4" fill="${esc(tool.color)}" fill-opacity="0.88" stroke="${strokeCol}" stroke-width="${strokeW}" pointer-events="none" />`;
+        svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="${it.w >= 3 ? 9 : 6.5}" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)} (${it.w}×${it.h})${missingO2 ? ' ⚠O₂' : ''}</text>`;
       }
     }
 
