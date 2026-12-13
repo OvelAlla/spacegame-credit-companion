@@ -116,6 +116,23 @@
       renderFitting(ctx);
     });
 
+    const btnTiles = document.getElementById('btn-fit-mode-tiles');
+    const btnSelect = document.getElementById('btn-fit-mode-select');
+    if (btnTiles) {
+      btnTiles.addEventListener('click', () => {
+        state.fitLayoutMode = 'tiles';
+        saveState();
+        renderFitting(ctx);
+      });
+    }
+    if (btnSelect) {
+      btnSelect.addEventListener('click', () => {
+        state.fitLayoutMode = 'select';
+        saveState();
+        renderFitting(ctx);
+      });
+    }
+
     const btnFactory = document.getElementById('btn-fit-factory');
     if (btnFactory) {
       btnFactory.addEventListener('click', () => {
@@ -170,6 +187,50 @@
     });
   }
 
+  let selectedFitSlot = { type: 'high', idx: 0 };
+
+  function ensureValidSelectedSlot(ship) {
+    const sl = (ship && ship.slots) || { high: [], mid: [], low: [] };
+    const t = selectedFitSlot.type;
+    if (t === 'drive' || t === 'harness') {
+      selectedFitSlot.idx = 0;
+      return;
+    }
+    const arr = sl[t] || [];
+    if (arr.length > 0) {
+      selectedFitSlot.idx = Math.max(0, Math.min(arr.length - 1, selectedFitSlot.idx || 0));
+      return;
+    }
+    if ((sl.high || []).length > 0) selectedFitSlot = { type: 'high', idx: 0 };
+    else if ((sl.mid || []).length > 0) selectedFitSlot = { type: 'mid', idx: 0 };
+    else if ((sl.low || []).length > 0) selectedFitSlot = { type: 'low', idx: 0 };
+    else selectedFitSlot = { type: 'drive', idx: 0 };
+  }
+
+  function matchesFitModRole(mod, filter) {
+    if (!filter || filter === 'all') return true;
+    const id = mod.id || '';
+    const sum = (mod.summary || '').toLowerCase();
+    if (filter === 'mining') {
+      return id.includes('mining') || id.includes('scrap') || id.includes('cargo') || id.includes('collector') || id.includes('smelter');
+    }
+    if (filter === 'combat') {
+      return Boolean(mod.dps > 0) || id.includes('deflector') || id.includes('armor') || id.includes('resist') || id.includes('nanite_repair') || id.includes('structure') || id.includes('weapon') || id.includes('rail') || id.includes('ion') || id.includes('missile') || id.includes('heat_sink') || id.includes('tracking') || id.includes('targeting') || id.includes('warp_disruptor') || id.includes('stasis') || id.includes('target_painter');
+    }
+    if (filter === 'power') {
+      return id.includes('solar') || id.includes('battery') || id.includes('dynamo') || id.includes('power') || id.includes('afterburner') || id.includes('overdrive') || id.includes('nanofiber') || id.includes('alignment') || id.includes('warp_stabilizer') || sum.includes('solar') || sum.includes('tempo');
+    }
+    return true;
+  }
+
+  function getSlotDisplayLabel(slotType, idx, size) {
+    if (slotType === 'drive') return 'Antrieb';
+    if (slotType === 'harness') return `Kabelbaum (${size || 'S'})`;
+    if (slotType === 'high') return `High ${idx + 1}`;
+    if (slotType === 'mid') return `Mid ${idx + 1}`;
+    return `Low ${idx + 1}`;
+  }
+
   function buildModuleOptions(slotType, sizeFilter, selectedId, esc) {
     const mods = Object.values(DATA.modules)
       .filter((m) => m.slot === slotType && (!sizeFilter || m.size === sizeFilter))
@@ -181,64 +242,283 @@
     }).join('');
   }
 
+  function renderFittingPaletteGrid(ctx, evalRes) {
+    const { state, saveState, esc } = ctx;
+    const gridEl = document.getElementById('fit-palette-grid');
+    if (!gridEl) return;
+
+    const ship = DATA.ships.find((s) => s.id === state.fitShipId) || DATA.ships[0];
+    const slots = ship.slots || { high: [], mid: [], low: [], harness: 'S', drive: 'S' };
+    const f = state.fitting || {};
+    const slotType = selectedFitSlot.type;
+    const slotIdx = selectedFitSlot.idx || 0;
+
+    const currentModId = (slotType === 'drive' || slotType === 'harness')
+      ? (f[slotType] || null)
+      : ((f[slotType] || [])[slotIdx] || null);
+    const curMod = currentModId ? DATA.modules[currentModId] : null;
+    const freeCpu = (evalRes.cpuMax - evalRes.cpuUsed) + (curMod ? (curMod.cpu || 0) : 0);
+    const freePg = (evalRes.pgMax - evalRes.pgUsed) + (curMod ? (curMod.powergrid || 0) : 0);
+
+    const q = String(state.fitModSearch || '').trim().toLowerCase();
+    const roleFilter = (slotType === 'drive' || slotType === 'harness') ? 'all' : (state.fitModFilter || 'all');
+
+    let mods = Calc.getModuleComparisonList(slotType);
+    if (slotType === 'harness') {
+      const reqSize = slots.harness || 'S';
+      mods = mods.filter((m) => m.size === reqSize);
+    }
+    mods = mods.filter((m) => {
+      if (!matchesFitModRole(m, roleFilter)) return false;
+      if (!q) return true;
+      const en = Calc.getEnglishItemName ? Calc.getEnglishItemName(m.id) : '';
+      return `${m.name} ${en} ${m.short} ${m.summary}`.toLowerCase().includes(q);
+    });
+
+    if (mods.length === 0) {
+      gridEl.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:6px 0;">Keine passenden Module für diesen Filter gefunden.</div>';
+      return;
+    }
+
+    gridEl.innerHTML = mods.map((m) => {
+      const isEquipped = m.id === currentModId;
+      const fitsBudget = m.cpu <= freeCpu && m.powergrid <= freePg;
+      const budgetTag = !fitsBudget ? '<span class="tag bad">CPU/PG!</span>' : '';
+      return `
+        <button type="button" class="fit-mod-card ${isEquipped ? 'is-equipped' : ''} ${!fitsBudget ? 'over-budget' : ''}" data-fit-pick-mod="${esc(m.id)}" title="${esc(m.name)}: ${esc(m.summary)}">
+          <div class="fit-mod-top">
+            <strong>${esc(m.name)}</strong>
+            ${budgetTag}
+          </div>
+          <div class="fit-mod-desc muted">${esc(m.summary)}</div>
+          <div class="fit-mod-meta">
+            <span>${m.cpu} CPU · ${m.powergrid} PG</span>
+            ${m.dps ? `<span class="pos">${m.dps} DPS</span>` : (m.powerDrawKw ? `<span>${m.powerDrawKw} kW</span>` : '')}
+          </div>
+        </button>`;
+    }).join('');
+
+    gridEl.querySelectorAll('[data-fit-pick-mod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const modId = btn.dataset.fitPickMod;
+        if (slotType === 'drive' || slotType === 'harness') {
+          state.fitting[slotType] = modId;
+        } else {
+          if (!Array.isArray(state.fitting[slotType])) state.fitting[slotType] = [];
+          state.fitting[slotType][slotIdx] = modId;
+          const slotCount = (slots[slotType] || []).length;
+          let nextEmpty = -1;
+          for (let offset = 1; offset < slotCount; offset++) {
+            const candidate = (slotIdx + offset) % slotCount;
+            if (!state.fitting[slotType][candidate]) {
+              nextEmpty = candidate;
+              break;
+            }
+          }
+          if (nextEmpty >= 0) selectedFitSlot.idx = nextEmpty;
+        }
+        saveState();
+        renderFitting(ctx);
+      });
+    });
+  }
+
   function renderFitting(ctx) {
     const { state, saveState, esc } = ctx;
     const ship = DATA.ships.find((s) => s.id === state.fitShipId) || DATA.ships[0];
     const slots = ship.slots || { high: [], mid: [], low: [], harness: 'S', drive: 'S' };
     const f = state.fitting || {};
+    const layoutMode = state.fitLayoutMode === 'select' ? 'select' : 'tiles';
+
+    const btnTiles = document.getElementById('btn-fit-mode-tiles');
+    const btnSelect = document.getElementById('btn-fit-mode-select');
+    if (btnTiles) btnTiles.classList.toggle('active', layoutMode === 'tiles');
+    if (btnSelect) btnSelect.classList.toggle('active', layoutMode === 'select');
 
     const container = document.getElementById('fit-slots-container');
-    const makeSlotRow = (slotName, idx, currentId, size) => `
-      <select data-fit-slot="${esc(slotName)}" data-fit-idx="${idx}">
-        ${buildModuleOptions(slotName, size, currentId, esc)}
-      </select>`;
+
+    if (layoutMode === 'select') {
+      const makeSlotRow = (slotName, idx, currentId, size) => `
+        <select data-fit-slot="${esc(slotName)}" data-fit-idx="${idx}">
+          ${buildModuleOptions(slotName, size, currentId, esc)}
+        </select>`;
+
+      container.innerHTML = `
+        <div class="slot-group">
+          <div class="slot-group-title">Kern-Slots (Antrieb &amp; Kabelbaum ${esc(slots.harness || 'S')})</div>
+          <div class="slot-selects">
+            ${makeSlotRow('drive', 0, f.drive || 'mod_drive_1', null)}
+            ${makeSlotRow('harness', 0, f.harness || 'mod_harness_1', slots.harness || 'S')}
+          </div>
+        </div>
+        <div class="slot-group">
+          <div class="slot-group-title">High-Slots (${(slots.high || []).length})</div>
+          <div class="slot-selects">
+            ${(slots.high || []).length > 0
+              ? (slots.high || []).map((sz, idx) => makeSlotRow('high', idx, (f.high || [])[idx] || '', sz)).join('')
+              : '<div class="muted">Keine High-Slots</div>'}
+          </div>
+        </div>
+        <div class="slot-group">
+          <div class="slot-group-title">Mid-Slots (${(slots.mid || []).length})</div>
+          <div class="slot-selects">
+            ${(slots.mid || []).map((sz, idx) => makeSlotRow('mid', idx, (f.mid || [])[idx] || '', sz)).join('')}
+          </div>
+        </div>
+        <div class="slot-group">
+          <div class="slot-group-title">Low-Slots (${(slots.low || []).length})</div>
+          <div class="slot-selects">
+            ${(slots.low || []).map((sz, idx) => makeSlotRow('low', idx, (f.low || [])[idx] || '', sz)).join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-fit-slot]').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const slot = e.target.dataset.fitSlot;
+          const idx = Number(e.target.dataset.fitIdx);
+          const val = e.target.value || null;
+          if (slot === 'drive' || slot === 'harness') {
+            state.fitting[slot] = val;
+          } else {
+            if (!Array.isArray(state.fitting[slot])) state.fitting[slot] = [];
+            state.fitting[slot][idx] = val;
+          }
+          saveState();
+          renderFittingStatsOnly(ctx);
+        });
+      });
+
+      renderFittingStatsOnly(ctx);
+      return;
+    }
+
+    // Tile-based Fitting Mode (clickable slots + module palette, no dropdowns)
+    ensureValidSelectedSlot(ship);
+    const evalRes = Calc.evaluateFitting(state.fitShipId, state.fitting, {
+      systemId: state.systemId,
+      stockRatio: state.stockRatio,
+      auDistance: state.fitAu || 1.5
+    });
+
+    const makeTile = (slotType, idx, currentId, badgeLabel) => {
+      const mod = currentId ? DATA.modules[currentId] : null;
+      const isSelected = selectedFitSlot.type === slotType && (selectedFitSlot.idx || 0) === idx;
+      const canClear = slotType !== 'drive' && slotType !== 'harness' && Boolean(mod);
+      return `
+        <div class="fit-slot-tile ${isSelected ? 'active-slot' : ''} ${mod ? 'filled' : 'empty'}" role="button" tabindex="0" data-tile-slot="${esc(slotType)}" data-tile-idx="${idx}">
+          <div class="fit-tile-top">
+            <span class="fit-tile-label">${esc(badgeLabel)}</span>
+            ${canClear ? `<button type="button" class="fit-tile-clear" data-tile-clear="${esc(slotType)}" data-tile-cidx="${idx}" title="Slot leeren">×</button>` : ''}
+          </div>
+          <div class="fit-tile-name">${mod ? esc(mod.name) : '<span class="muted">+ Modul wählen</span>'}</div>
+          <div class="fit-tile-meta muted">${mod ? `${mod.cpu} CPU · ${mod.powergrid} PG` : 'Leer'}</div>
+        </div>`;
+    };
+
+    const curType = selectedFitSlot.type;
+    const curIdx = selectedFitSlot.idx || 0;
+    const curLabel = getSlotDisplayLabel(curType, curIdx, slots.harness || 'S');
+    const isOptionalSlot = curType !== 'drive' && curType !== 'harness';
+    const curFitted = isOptionalSlot ? ((f[curType] || [])[curIdx] || null) : (f[curType] || null);
+    const roleFilter = state.fitModFilter || 'all';
 
     container.innerHTML = `
-      <div class="slot-group">
-        <div class="slot-group-title">Kern-Slots (Antrieb &amp; Kabelbaum ${esc(slots.harness || 'S')})</div>
-        <div class="slot-selects">
-          ${makeSlotRow('drive', 0, f.drive || 'mod_drive_1', null)}
-          ${makeSlotRow('harness', 0, f.harness || 'mod_harness_1', slots.harness || 'S')}
+      <div class="fit-slot-sections">
+        <div class="fit-slot-row-group">
+          <div class="slot-group-title">Kern &amp; High-Slots</div>
+          <div class="fit-slot-grid">
+            ${makeTile('drive', 0, f.drive || 'mod_drive_1', 'Antrieb')}
+            ${makeTile('harness', 0, f.harness || 'mod_harness_1', `Kabelbaum ${slots.harness || 'S'}`)}
+            ${(slots.high || []).map((sz, idx) => makeTile('high', idx, (f.high || [])[idx] || null, `High ${idx + 1}`)).join('')}
+          </div>
+        </div>
+        <div class="fit-slot-row-group">
+          <div class="slot-group-title">Mid- &amp; Low-Slots</div>
+          <div class="fit-slot-grid">
+            ${(slots.mid || []).map((sz, idx) => makeTile('mid', idx, (f.mid || [])[idx] || null, `Mid ${idx + 1}`)).join('')}
+            ${(slots.low || []).map((sz, idx) => makeTile('low', idx, (f.low || [])[idx] || null, `Low ${idx + 1}`)).join('')}
+          </div>
         </div>
       </div>
-      <div class="slot-group">
-        <div class="slot-group-title">High-Slots (${(slots.high || []).length})</div>
-        <div class="slot-selects">
-          ${(slots.high || []).length > 0
-            ? (slots.high || []).map((sz, idx) => makeSlotRow('high', idx, (f.high || [])[idx] || '', sz)).join('')
-            : '<div class="muted">Keine High-Slots</div>'}
+
+      <div class="fit-palette-box">
+        <div class="panel-head" style="margin-bottom:6px;">
+          <span class="fit-palette-title">Modul für <strong>${esc(curLabel)}</strong> wählen</span>
+          ${isOptionalSlot && curFitted ? `<button type="button" id="btn-fit-clear-active" class="btn-mini danger">Slot leeren</button>` : ''}
         </div>
-      </div>
-      <div class="slot-group">
-        <div class="slot-group-title">Mid-Slots (${(slots.mid || []).length})</div>
-        <div class="slot-selects">
-          ${(slots.mid || []).map((sz, idx) => makeSlotRow('mid', idx, (f.mid || [])[idx] || '', sz)).join('')}
+        <div class="fit-palette-filters">
+          <input id="fit-mod-search" type="search" placeholder="Modul suchen (DE / EN, z. B. Laser, Schild, Expander)..." value="${esc(state.fitModSearch || '')}" />
+          ${isOptionalSlot ? `
+            <div class="btn-group">
+              <button type="button" class="btn-mini ${roleFilter === 'all' ? 'accent-btn' : ''}" data-fit-role="all">Alle</button>
+              <button type="button" class="btn-mini ${roleFilter === 'mining' ? 'accent-btn' : ''}" data-fit-role="mining">Bergbau &amp; Fracht</button>
+              <button type="button" class="btn-mini ${roleFilter === 'combat' ? 'accent-btn' : ''}" data-fit-role="combat">Kampf &amp; Tank</button>
+              <button type="button" class="btn-mini ${roleFilter === 'power' ? 'accent-btn' : ''}" data-fit-role="power">Energie &amp; Speed</button>
+            </div>` : ''}
         </div>
-      </div>
-      <div class="slot-group">
-        <div class="slot-group-title">Low-Slots (${(slots.low || []).length})</div>
-        <div class="slot-selects">
-          ${(slots.low || []).map((sz, idx) => makeSlotRow('low', idx, (f.low || [])[idx] || '', sz)).join('')}
-        </div>
+        <div id="fit-palette-grid" class="fit-mod-grid"></div>
       </div>
     `;
 
-    container.querySelectorAll('[data-fit-slot]').forEach((sel) => {
-      sel.addEventListener('change', (e) => {
-        const slot = e.target.dataset.fitSlot;
-        const idx = Number(e.target.dataset.fitIdx);
-        const val = e.target.value || null;
-        if (slot === 'drive' || slot === 'harness') {
-          state.fitting[slot] = val;
-        } else {
-          if (!Array.isArray(state.fitting[slot])) state.fitting[slot] = [];
-          state.fitting[slot][idx] = val;
+    container.querySelectorAll('[data-tile-slot]').forEach((tile) => {
+      const activate = () => {
+        selectedFitSlot = { type: tile.dataset.tileSlot, idx: Number(tile.dataset.tileIdx) || 0 };
+        renderFitting(ctx);
+      };
+      tile.addEventListener('click', (e) => {
+        if (e.target.closest('[data-tile-clear]')) return;
+        activate();
+      });
+      tile.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
         }
-        saveState();
-        renderFittingStatsOnly(ctx);
       });
     });
 
+    container.querySelectorAll('[data-tile-clear]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sType = btn.dataset.tileClear;
+        const sIdx = Number(btn.dataset.tileCidx) || 0;
+        if (!Array.isArray(state.fitting[sType])) state.fitting[sType] = [];
+        state.fitting[sType][sIdx] = null;
+        selectedFitSlot = { type: sType, idx: sIdx };
+        saveState();
+        renderFitting(ctx);
+      });
+    });
+
+    const btnClearActive = document.getElementById('btn-fit-clear-active');
+    if (btnClearActive) {
+      btnClearActive.addEventListener('click', () => {
+        if (!Array.isArray(state.fitting[curType])) state.fitting[curType] = [];
+        state.fitting[curType][curIdx] = null;
+        saveState();
+        renderFitting(ctx);
+      });
+    }
+
+    const modSearchInp = document.getElementById('fit-mod-search');
+    if (modSearchInp) {
+      modSearchInp.addEventListener('input', (e) => {
+        state.fitModSearch = e.target.value;
+        saveState();
+        renderFittingPaletteGrid(ctx, evalRes);
+      });
+    }
+
+    container.querySelectorAll('[data-fit-role]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.fitModFilter = btn.dataset.fitRole;
+        saveState();
+        renderFitting(ctx);
+      });
+    });
+
+    renderFittingPaletteGrid(ctx, evalRes);
     renderFittingStatsOnly(ctx);
   }
 

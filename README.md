@@ -110,6 +110,7 @@
 * **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal auf deinem Gerät. Für den optionalen Update-Check fragt die App anonym und lesend lediglich das neueste öffentliche GitHub-Release (`api.github.com`) ab – ohne Nutzerdaten oder Cookies; ohne Internet funktioniert die gesamte App uneingeschränkt offline. Die Online-WebApp auf GitHub Pages nutzt zusätzlich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)).
 * **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
+* **Community-Ideengeber:** Vielen Dank an **Robnex** (Kachel-Layout-Ansicht im Fitting-Simulator ohne Dropdowns) sowie an alle Spieler aus dem SPACE GAME Discord für Feedback und Vorschläge.
 
 Lizenziert als kostenlose **Community-Freeware** (Alle Rechte am App-Code vorbehalten – kein Klonen / Re-Hosting) – Details siehe [LICENSE](LICENSE).
 

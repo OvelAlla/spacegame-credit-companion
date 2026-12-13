@@ -2245,3 +2245,146 @@ body.overlay-mode .logistics-controls-grid {
 #sg-clone-banner a {
   color: #09090B;
 }
+
+/* ---------- Fitting-Sim Kachel-Layout (Idee: Robnex) ---------- */
+.fit-layout-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.fit-layout-switch .btn-mini {
+  border: none;
+  border-radius: 0;
+}
+.fit-layout-switch .btn-mini.active {
+  background: var(--accent);
+  color: var(--ink-dark);
+  font-weight: 800;
+}
+.fit-idea-credit {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  margin: -6px 0 10px;
+}
+.fit-slot-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fit-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 6px;
+}
+.fit-slot-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.fit-slot-tile:hover {
+  border-color: var(--border-strong);
+}
+.fit-slot-tile.active-slot {
+  border-color: var(--accent);
+  background: rgba(245, 183, 0, 0.09);
+  box-shadow: 0 0 0 1px rgba(245, 183, 0, 0.25);
+}
+.fit-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.fit-tile-label {
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.fit-tile-clear {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 0 4px;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1;
+}
+.fit-tile-clear:hover {
+  color: var(--red);
+}
+.fit-tile-name {
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+.fit-tile-meta {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  margin-top: 1px;
+}
+.fit-palette-box {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.fit-palette-title {
+  font-size: calc(12px * var(--font-scale, 1));
+}
+.fit-palette-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.fit-mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+.fit-mod-card {
+  text-align: left;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fit-mod-card:hover {
+  border-color: var(--accent);
+  background: #17171C;
+}
+.fit-mod-card.is-equipped {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.08);
+}
+.fit-mod-card.over-budget {
+  opacity: 0.72;
+}
+.fit-mod-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text);
+}
+.fit-mod-desc {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  line-height: 1.3;
+}
+.fit-mod-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--muted);
+  margin-top: auto;
+}

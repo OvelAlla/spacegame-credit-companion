@@ -84,6 +84,9 @@
     inventory: {},
     fitShipId: 'hull_starter_utility',
     fitAu: 1.5,
+    fitLayoutMode: 'tiles',
+    fitModFilter: 'all',
+    fitModSearch: '',
     fitting: {
       drive: 'mod_drive_1',
       harness: 'mod_harness_1',
