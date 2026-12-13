@@ -99,7 +99,7 @@
 5. **Fitting-Sim** – Schiffs-Ausstattung mit **umschaltbarem Layout (Klassik-Dropdowns oder Kachel-Ansicht by Robnex)**, Idle-/Peak-Energiebilanz (CPU, Powergrid, Kabelbaum/Akku/Solar) und lokalen Loadouts inkl. JSON-Export/-Import – plus **Modulvergleich** (alle High-/Mid-/Low-/Antriebs-/Kabelbaum-Module) und **Warp- & Sprung-Rechner**.
 6. **Ziel-Rechner** – Zwei Unterbereiche: **Bauplan & Ressourcen** (rekursive Ressourcen- & Zeitplanung bis zum Roherz als Multi-Ziel-Warenkorb mit Farming-Checkliste) und **Zeit-Planer (X Min.)** (optimale Produktion für dein verfügbares Zeitfenster).
 7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Leistungsstatistiken, Countdown-Timer (wöchentlicher Marktwechsel Di 11:00, Staffel 2, Fabrik/Booster), Session-Log, OBS-Ziele sowie Schnellstart-Button ins **Pocket Battle**-Minigame.
-8. **Kolonie** – Agrarkolonie-Planer für Module (bis 35 Gebäude), Arbeitskräfte, Versorgung, Presets (*Booster / Whisky / Hanf*) und Genussmittel-Boost.
+8. **Kolonie** – **Kolonie-Rechner** (Agrarkolonie-Planer für Module bis 35 Gebäude, Arbeitskräfte, Versorgung, Presets *Booster / Whisky / Hanf* und Genussmittel-Boost) sowie **Virtueller Kolonie-Layout-Builder (Idee von Robnex)** mit 2D-Gangnetz, automatischer Gangstück-/Gangknoten-Verknüpfung, 35-Gebäude- & Strom-Check, JSON-Export/-Import und 1-Klick-Übernahme in Kolonie- & Ziel-Rechner.
 9. **PvE-Kampf** – Kampfgebiete, Gegnerwellen-, Schadensarten-Matrix-, DPS- und Tank-/Überlebens-Rechner.
 10. **Pocket Battle (Minigame)** – Retro-Pixel-Schiffskampf im Pokémon-Stil mit 6 Pixel-Art-Schiffen, fairem Gegner-Matchmaking, Win-Streak-System, Run-Upgrades und lokaler Hall of Fame (Top 10).
 
@@ -112,7 +112,7 @@
 * **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal auf deinem Gerät. Für den optionalen Update-Check fragt die App anonym und lesend lediglich das neueste öffentliche GitHub-Release (`api.github.com`) ab – ohne Nutzerdaten oder Cookies; ohne Internet funktioniert die gesamte App uneingeschränkt offline. Die Online-WebApp auf GitHub Pages nutzt zusätzlich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)).
 * **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
-* **Community-Ideengeber:** Vielen Dank an **Robnex** (Kachel-Layout-Ansicht im Fitting-Simulator ohne Dropdowns) sowie an alle Spieler aus dem SPACE GAME Discord für Feedback und Vorschläge.
+* **Community-Ideengeber:** Vielen Dank an **Robnex** (Kachel-Layout-Ansicht im Fitting-Simulator sowie Virtueller Kolonie-Layout-Builder) sowie an alle Spieler aus dem SPACE GAME Discord für Feedback und Vorschläge.
 
 Lizenziert als kostenlose **Community-Freeware** (Alle Rechte am App-Code vorbehalten – kein Klonen / Re-Hosting) – Details siehe [LICENSE](LICENSE).
 

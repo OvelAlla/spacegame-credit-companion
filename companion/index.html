@@ -814,6 +814,12 @@
 
       <!-- TAB 6: AGRARKOLONIE -->
       <section id="tab-colony" class="tab-panel">
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-col-subtab="calc">Kolonie-Rechner</button>
+          <button class="btn-ghost" data-col-subtab="layout">Layout-Builder <span class="badge accent" style="margin-left:4px;">Idee: Robnex</span></button>
+        </div>
+
+        <div id="col-subtab-calc" class="col-subtab-panel active">
         <div class="grid-2col">
           <div class="panel">
             <div class="panel-head">
@@ -853,6 +859,46 @@
               <span id="col-eff-badge" class="badge green">100 % Auslastung</span>
             </div>
             <div id="col-output"></div>
+          </div>
+        </div>
+        </div>
+
+        <div id="col-subtab-layout" class="col-subtab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Virtueller Kolonie-Layout-Builder <span class="muted" style="font-weight:400;">· Idee von Robnex</span></h2>
+              <div class="btn-group">
+                <span id="col-layout-buildings-badge" class="badge green">Gebäude: 1 / 35</span>
+                <span id="col-layout-power-badge" class="badge green">Strom: +0 kW</span>
+                <span id="col-layout-network-badge" class="badge">Gangnetz: 0× Knoten · 0× Gang</span>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-bottom:10px; justify-content:space-between; flex-wrap:wrap;">
+              <div class="btn-group">
+                <button type="button" class="btn-mini" data-col-layout-preset="starter">Preset: Starter-Kreuz</button>
+                <button type="button" class="btn-mini" data-col-layout-preset="booster">Preset: Booster-Kolonie</button>
+                <button type="button" class="btn-mini danger" data-col-layout-preset="empty">Leeren</button>
+              </div>
+              <div class="btn-group">
+                <button id="btn-col-layout-export" type="button" class="btn-mini">Export JSON</button>
+                <button id="btn-col-layout-import" type="button" class="btn-mini">Import JSON</button>
+              </div>
+            </div>
+
+            <div id="col-layout-warn" class="hangar-ocr-warn" style="margin-bottom:10px;" hidden></div>
+
+            <div class="col-layout-grid">
+              <div>
+                <div class="muted" style="margin-bottom:6px;">1. Werkzeug wählen · 2. Auf Raster klicken (verlegt Gänge in gerader Linie automatisch; Knoten auf Gang setzen oder wieder überbauen)</div>
+                <div id="col-layout-palette" class="col-layout-palette"></div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button id="btn-col-layout-sync" type="button" class="btn-primary">✓ In Kolonie-Rechner übernehmen</button>
+                  <button id="btn-col-layout-goal" type="button" class="btn-mini accent-btn">📦 Bauplan im Ziel-Rechner öffnen →</button>
+                </div>
+              </div>
+              <div id="col-layout-svg-wrap" class="col-layout-svg-wrap"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1306,6 +1352,7 @@
   <script src="calculator.js"></script>
   <script src="guard.js"></script>
   <script src="ui-extra.js"></script>
+  <script src="ui-colony-layout.js"></script>
   <script src="ui-battle.js"></script>
   <script src="ui-guide.js"></script>
   <script src="ui-loadouts.js"></script>

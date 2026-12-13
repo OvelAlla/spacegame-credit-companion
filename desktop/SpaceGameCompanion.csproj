@@ -34,6 +34,7 @@
     <EmbeddedResource Include="..\companion\calculator.js" LogicalName="web/calculator.js" />
     <EmbeddedResource Include="..\companion\guard.js" LogicalName="web/guard.js" />
     <EmbeddedResource Include="..\companion\ui-extra.js" LogicalName="web/ui-extra.js" />
+    <EmbeddedResource Include="..\companion\ui-colony-layout.js" LogicalName="web/ui-colony-layout.js" />
     <EmbeddedResource Include="..\companion\ui-battle.js" LogicalName="web/ui-battle.js" />
     <EmbeddedResource Include="..\companion\ui-guide.js" LogicalName="web/ui-guide.js" />
     <EmbeddedResource Include="..\companion\ui-loadouts.js" LogicalName="web/ui-loadouts.js" />

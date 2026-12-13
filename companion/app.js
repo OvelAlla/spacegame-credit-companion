@@ -34,6 +34,8 @@
     activeGuideSubtab: 'weasel',
     activeTimerSubtab: 'routes',
     activeGoalSubtab: 'tree',
+    activeColonySubtab: 'calc',
+    colonyLayout: null,
     appTheme: 'amber',
     timePlanMinutes: 45,
     timePlanMode: 'mine',
@@ -580,6 +582,13 @@
     document.querySelectorAll('.goal-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'goal-subtab-' + state.activeGoalSubtab));
   }
 
+  function switchColonySubtab(subName) {
+    state.activeColonySubtab = subName === 'layout' ? 'layout' : 'calc';
+    saveState();
+    document.querySelectorAll('[data-col-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.colSubtab === state.activeColonySubtab));
+    document.querySelectorAll('.col-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'col-subtab-' + state.activeColonySubtab));
+  }
+
   function applyLoadoutToBestPaths(shipId, fitting) {
     const cfg = Calc.extractShipConfigFromFitting(shipId, fitting);
     state.shipId = cfg.shipId;
@@ -695,6 +704,7 @@
       switchGuideSubtab,
       switchTimerSubtab,
       switchGoalSubtab,
+      switchColonySubtab,
       applyLoadoutToBestPaths,
       openGoalItem,
       openGoalBatch,
@@ -1876,6 +1886,9 @@
     if (window.SpaceGameBattleUI && typeof window.SpaceGameBattleUI.renderBattleUI === 'function') {
       window.SpaceGameBattleUI.renderBattleUI(ctx);
     }
+    if (window.SpaceGameColonyLayoutUI && typeof window.SpaceGameColonyLayoutUI.renderColonyLayout === 'function') {
+      window.SpaceGameColonyLayoutUI.renderColonyLayout(ctx);
+    }
     Extra.renderTimersList(ctx);
     Extra.renderSessionPanel(ctx);
     Extra.renderColony(ctx);
@@ -2060,6 +2073,7 @@
     });
     switchMarketSubtab(state.activeMarketSubtab || 'exchange');
     switchGoalSubtab(state.activeGoalSubtab || 'tree');
+    switchColonySubtab(state.activeColonySubtab || 'calc');
 
     document.getElementById('cfg-system').addEventListener('change', (e) => {
       state.systemId = e.target.value;
@@ -2387,6 +2401,9 @@
     Loadouts.initLoadoutsAndRouteTimer(ctx);
     if (window.SpaceGameBattleUI && typeof window.SpaceGameBattleUI.initBattleUI === 'function') {
       window.SpaceGameBattleUI.initBattleUI(ctx);
+    }
+    if (window.SpaceGameColonyLayoutUI && typeof window.SpaceGameColonyLayoutUI.initColonyLayoutUI === 'function') {
+      window.SpaceGameColonyLayoutUI.initColonyLayoutUI(ctx);
     }
     bindEvents();
     renderAll();

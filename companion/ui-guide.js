@@ -1064,7 +1064,8 @@
       { kind: 'Rechner', label: 'Warp & Sprungantrieb-Rechner', keywords: 'warp sprungantrieb tank treibstoff verschleiss reparatur au', action: { type: 'fit_sub', sub: 'warp' } },
       { kind: 'Rechner', label: 'Zeit-Planer: Was schaffe ich in X Minuten?', keywords: 'zeit planer x minuten produktionsplaner hangar beschaffen zeitfenster', action: { type: 'goal_sub', sub: 'time' } },
       { kind: 'Minigame', label: 'Pocket Battle: Pixel-Schiffskampf & Win Streak', keywords: 'pocket battle minigame spiel pokemon kampf streak top list pixel schiff', action: { type: 'tab', tab: 'battle' } },
-      { kind: 'Einstellung', label: 'App-Theme Farbauswahl (Gelb / Lila / Blau / Rot)', keywords: 'theme farbe gelb lila verse blau mechanic rot medic design', action: { type: 'open_theme' } }
+      { kind: 'Einstellung', label: 'App-Theme Farbauswahl (Gelb / Lila / Blau / Rot)', keywords: 'theme farbe gelb lila verse blau mechanic rot medic design', action: { type: 'open_theme' } },
+      { kind: 'Planer', label: 'Kolonie Layout-Builder (Gangknoten, Gangstücke, Idee: Robnex)', keywords: 'kolonie layout builder gangknoten gangstueck gangnetz robnex 35 solar', action: { type: 'col_sub', sub: 'layout' } }
     ];
 
     for (const s of DATA.ships || []) {
@@ -1158,6 +1159,9 @@
       } else if (a.type === 'open_theme') {
         const tb = document.getElementById('btn-theme-picker');
         if (tb) tb.click();
+      } else if (a.type === 'col_sub') {
+        ctx.switchTab('colony');
+        if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab(a.sub);
       } else if (a.type === 'ship') {
         ctx.openShipInFitting(a.id);
       } else if (a.type === 'module') {
