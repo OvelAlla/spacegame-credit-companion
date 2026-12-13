@@ -31,9 +31,11 @@
 
 ## Highlights der aktuellen Version
 
+* **Virtueller Kolonie-Layout-Builder *(Idee: Robnex)*:** Plane deine Agrarkolonie visuell auf dem `23×23` **Mars-Blueprint** mit echten Gebäude-Größen, Drehen per `R`, **Live-Hover-Vorschau („Ghost Preview“)**, **Luftkuppel-Sauerstoffkreis (`O₂`-Check)**, 35-Gebäude-Limit, Strom-Bilanz, **Live-Bauzeit (`1L` / `3L`)** sowie 1-Klick-Übernahme in Kolonie- & Ziel-Rechner.
+* **App-Theme Farbauswahl (`🎨`):** Wechsle oben rechts im Header jederzeit zwischen **Standard - Gelb**, **Verse - Lila**, **Mechanic - Blau** und **Medic - Rot**.
 * **Pocket Battle Minigame (16-Bit Pixel-Schiffe & Lokale Top List):** Überbrücke Mining- oder Produktionszeiten direkt in der App! Kämpfe im klassischen Pokémon-Kampf-Layout mit eigens erstellten Pixel-Art-Schiffen (`Matsushima`, `Weasel`, `Armadillo`, `Moskva`, `Märzbach`, `GX3`) gegen fair skalierte Gegner, sammle Win-Streaks mit Run-Upgrades und verewige dich in der lokalen **Hall of Fame** – erreichbar über den eigenen Tab oder direkt über den Schnellstart-Button bei den Timern.
 * **Zeit-Planer („Ich habe X Minuten Zeit“):** Neuer Subtab im *Ziel-Rechner*, der anhand deines Zeitbudgets (`5–480 Min.`), Schiffs/Lasers, Hangar-Bestands und Beschaffungsmodus (*Selbst abbauen*, *Nur aus Hangar*, *Zukaufen*) die profitabelsten Produktionswege inkl. exakter Chargen, Fehl-Materialien und Zukaufkosten berechnet.
-* **Umschaltbares Fitting-Kachel-Layout (Idee von Robnex):** Im *Fitting-Sim* kannst du jetzt direkt zwischen der klassischen Dropdown-Ansicht und einem kompakten Kachel-Layout (ohne Scrollen/Dropdowns) umschalten.
+* **Umschaltbares Fitting-Kachel-Layout *(Idee von Robnex)*:** Im *Fitting-Sim* kannst du jetzt direkt zwischen der klassischen Dropdown-Ansicht und einem kompakten Kachel-Layout (ohne Scrollen/Dropdowns) umschalten.
 * **Experimenteller Hangar-Import per Screenshot *(nur `SpaceGameCompanion.exe`)*:** Lies deinen Frachtraum/Hangar 100 % offline über die Windows-OCR-Engine aus der Zwischenablage (`Win + Shift + S`) oder per Bilddatei ein – inklusive Pflicht-Vorschau, Unsicherheits-Markierung und manueller Korrektur vor der Übernahme.
 * **Interstellare Markt-Börse & Preis-Chart (100 % offline SVG):** Interaktives Börsendiagramm mit umschaltbarem *Zyklus- & Reset-Verlauf* vs. *Lagerstand-Kurve (0–300 %)*, **Stack-Verkaufs-Optimizer**, **Markt-Reset-Radar (`▲ Mehr wert` / `▼ Preisdruck`)** und **4-System-Bestpreis-Vergleich**.
 * **Integrierter Update-Check & gehärtetes Windows-Overlay:** Automatischer Release-Check gegen GitHub, Pin-Button (*Immer im Vordergrund*), `Strg + Alt + F8 / F9 / F10`-Fallback, Single-Instance-Schutz und stufenloser Live-Deckkraft-Slider (`40 % – 100 %`).
@@ -42,19 +44,11 @@
 
 ## Vorschau
 
-<div align="center">
-  <a href="https://ovelalla.github.io/spacegame-credit-companion/">
-    <img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Aktivitäten-Ranking, Frachtraum- & Chargen-Check und Meilensteine" width="100%" />
-  </a>
-  <br />
-  <sub><em>Beste Wege — Aktivitäten-Ranking, Frachtraum- &amp; Chargen-Check &amp; Meilensteine</em></sub>
-</div>
-
-<br />
-
-| Einsteiger — Road to Weasel | Fitting-Sim — Energiebilanz &amp; lokale Loadouts |
+| Beste Wege (Mechanic - Blau) | Markt-Börse &amp; Preis-Chart (Standard - Gelb) |
 | :---: | :---: |
-| [<img src="docs/screenshots/einsteiger-road-to-weasel.jpg" alt="Einsteiger — Road to Weasel Checkliste & Kampf-Preset" width="100%" />](docs/screenshots/einsteiger-road-to-weasel.jpg) | [<img src="docs/screenshots/fitting-sim-loadouts.jpg" alt="Fitting-Sim — Energiebilanz & lokale Loadouts" width="100%" />](docs/screenshots/fitting-sim-loadouts.jpg) |
+| [<img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Frachtraum- & Chargen-Check im Mechanic-Blau-Theme" width="100%" />](docs/screenshots/beste-wege.jpg) | [<img src="docs/screenshots/markt-boerse.jpg" alt="Markt & Routen — Interstellare Börse & Zyklus-Reset-Chart" width="100%" />](docs/screenshots/markt-boerse.jpg) |
+| **Zeit-Planer (Verse - Lila)** | **Einsteiger — Nach der Weasel (Medic - Rot)** |
+| [<img src="docs/screenshots/zeit-planer.jpg" alt="Ziel-Rechner — Zeit- & Produktionsplaner im Verse-Lila-Theme" width="100%" />](docs/screenshots/zeit-planer.jpg) | [<img src="docs/screenshots/einsteiger-nach-der-weasel.jpg" alt="Einsteiger — Nach der Weasel Guide im Medic-Rot-Theme" width="100%" />](docs/screenshots/einsteiger-nach-der-weasel.jpg) |
 
 ---
 

@@ -922,7 +922,7 @@
     }
 
     listEl.innerHTML = plan.results.map((r, idx) => {
-      const outSummary = r.outputList.map((o) => `${o.qty}× ${o.name}`).join(', ');
+      const outSummary = r.outputList.map((o) => `${o.totalQty != null ? o.totalQty : (o.qty || 1)}× ${o.name}`).join(', ');
       const chips = (r.stockStatus || []).map((st) => {
         if (st.missing <= 0) {
           return `<span class="badge green">✓ ${esc(st.name)}: ${st.inHangar}/${st.needed} im Hangar</span>`;
