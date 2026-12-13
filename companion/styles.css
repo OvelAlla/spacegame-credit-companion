@@ -2781,9 +2781,55 @@ body.overlay-mode .battle-controls-box {
   align-items: start;
 }
 .col-layout-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.col-pal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.col-pal-cat {
+  font-size: calc(10.5px * var(--font-scale, 1));
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.col-pal-items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
   gap: 6px;
+}
+.col-layout-svg-wrap {
+  background: #120b09;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.col-layout-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  color: var(--muted);
+}
+.col-layout-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.col-layout-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
 }
 .col-tool-btn {
   display: flex;
