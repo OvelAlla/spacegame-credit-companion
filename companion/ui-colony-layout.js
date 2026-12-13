@@ -294,6 +294,32 @@
       badgeNet.textContent = `Gangnetz: ${stats.counts.hub || 0}× Knoten · ${stats.counts.corridor || 0}× Gang`;
     }
 
+    const badgeProd = document.getElementById('col-layout-prod-badge');
+    if (badgeProd && root.SpaceGameCalc && typeof root.SpaceGameCalc.calculateCraftingTree === 'function') {
+      const grouped = {};
+      for (const [key, qty] of Object.entries(stats.counts)) {
+        const tool = TOOL_MAP[key];
+        if (!tool || !tool.itemId || qty <= 0) continue;
+        grouped[tool.itemId] = (grouped[tool.itemId] || 0) + qty;
+      }
+      const targets = Object.entries(grouped).map(([itemId, qty]) => ({ itemId, qty }));
+      if (targets.length === 0) {
+        badgeProd.textContent = '⏱️ Bauzeit: 0s';
+      } else {
+        const netCargo = Math.max(10, Number(state.cargoCapacity || 160) - Number(state.cargoReserve || 0));
+        const tree = root.SpaceGameCalc.calculateCraftingTree(targets, {
+          systemId: state.systemId,
+          stockRatio: state.stockRatio,
+          smeltFacility: state.goalUseRefinery ? 'refinery' : 'ship_smelter',
+          useAluConductors: state.goalAluCond,
+          useHempPlates: state.goalHempPlates,
+          cargoCapacity: netCargo
+        });
+        const fmtDur = ctx.fmtDur || ((s) => `${Math.round(s)}s`);
+        badgeProd.textContent = `⏱️ Bauzeit: ${fmtDur(tree.parallelDurationSec)} (3L) / ${fmtDur(tree.singleDurationSec)} (1L) · Roh: ${tree.totalRawVolume} m³`;
+      }
+    }
+
     const warnEl = document.getElementById('col-layout-warn');
     if (warnEl) {
       if (stats.disconnectedCount > 0) {
