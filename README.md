@@ -31,11 +31,12 @@
 
 ## Highlights der aktuellen Version
 
-* **Interstellare Markt-Börse & Preis-Chart (100 % offline SVG):** Interaktives Börsendiagramm mit umschaltbarem *Zyklus- & Reset-Verlauf* vs. *Lagerstand-Kurve (0–300 %)*, **Stack-Verkaufs-Optimizer** (Sofortverkauf vs. optimale Stückelung), **Markt-Reset-Radar (`▲ Mehr wert` / `▼ Preisdruck`)** und **4-System-Bestpreis-Vergleich**.
-* **Erweiterter Rezepte-Rechner & Erz-Vergleich:** Klickbarer Detailrechner (`1× / 5× / 10× / 20×`) mit Top-20-Ranking, Bewertungs-Modi (*Markt-Verkaufswert*, *Eigenbau-Kosten*, *Gefarmt*), `40 Eridani B`-Deuterium-Toggle, Live-Lagerabgleich sowie direktem *Roh vs. Raffinerie (90 %) vs. Bord-Schmelze (70 %)*-Erz-Vergleich.
-* **Direkter Fabrik- & Verkaufsplan in „Beste Wege“:** Zeigt direkt in der `#1 Empfehlung für dein Setup`, was genau aus dem gefarmten Material in der Fabrik hergestellt oder direkt verkauft werden sollte.
-* **Integrierter Update-Check:** Prüft beim Start automatisch (und jederzeit per Button oben rechts oder im Tray-Menü) gegen GitHub Releases und zeigt neue Versionen sofort mit Changelog & Direkt-Download an.
-* **Gehärtetes Windows-Overlay:** Pin-Button (*Immer im Vordergrund*) im Header, Win32-Z-Order-Watchdog, automatischer `Strg + Alt + F8 / F9 / F10`-Fallback (bei NVIDIA-/AMD-/Discord-Hotkey-Konflikt), Single-Instance-Schutz und stufenloser Live-Deckkraft-Slider (`40 % – 100 %`).
+* **Pocket Battle Minigame (16-Bit Pixel-Schiffe & Lokale Top List):** Überbrücke Mining- oder Produktionszeiten direkt in der App! Kämpfe im klassischen Pokémon-Kampf-Layout mit eigens erstellten Pixel-Art-Schiffen (`Matsushima`, `Weasel`, `Armadillo`, `Moskva`, `Märzbach`, `GX3`) gegen fair skalierte Gegner, sammle Win-Streaks mit Run-Upgrades und verewige dich in der lokalen **Hall of Fame** – erreichbar über den eigenen Tab oder direkt über den Schnellstart-Button bei den Timern.
+* **Zeit-Planer („Ich habe X Minuten Zeit“):** Neuer Subtab im *Ziel-Rechner*, der anhand deines Zeitbudgets (`5–480 Min.`), Schiffs/Lasers, Hangar-Bestands und Beschaffungsmodus (*Selbst abbauen*, *Nur aus Hangar*, *Zukaufen*) die profitabelsten Produktionswege inkl. exakter Chargen, Fehl-Materialien und Zukaufkosten berechnet.
+* **Umschaltbares Fitting-Kachel-Layout (Idee von Robnex):** Im *Fitting-Sim* kannst du jetzt direkt zwischen der klassischen Dropdown-Ansicht und einem kompakten Kachel-Layout (ohne Scrollen/Dropdowns) umschalten.
+* **Experimenteller Hangar-Import per Screenshot *(nur `SpaceGameCompanion.exe`)*:** Lies deinen Frachtraum/Hangar 100 % offline über die Windows-OCR-Engine aus der Zwischenablage (`Win + Shift + S`) oder per Bilddatei ein – inklusive Pflicht-Vorschau, Unsicherheits-Markierung und manueller Korrektur vor der Übernahme.
+* **Interstellare Markt-Börse & Preis-Chart (100 % offline SVG):** Interaktives Börsendiagramm mit umschaltbarem *Zyklus- & Reset-Verlauf* vs. *Lagerstand-Kurve (0–300 %)*, **Stack-Verkaufs-Optimizer**, **Markt-Reset-Radar (`▲ Mehr wert` / `▼ Preisdruck`)** und **4-System-Bestpreis-Vergleich**.
+* **Integrierter Update-Check & gehärtetes Windows-Overlay:** Automatischer Release-Check gegen GitHub, Pin-Button (*Immer im Vordergrund*), `Strg + Alt + F8 / F9 / F10`-Fallback, Single-Instance-Schutz und stufenloser Live-Deckkraft-Slider (`40 % – 100 %`).
 
 ---
 
@@ -93,13 +94,14 @@
 
 1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (inkl. Wiki-Combat-Preset), *Nach der Weasel* (Sprungantrieb I, Stargate, Sprungtanks & nächste Schiffe), *App-Hilfe & Overlay*, *Erste Schritte & Steuerung*, *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
 2. **Beste Wege** – Aktivitäten-Ranking (`Cr/h`) inkl. Warp-Verschleiß, Sprit, Linsen, exakter 30s-Abbau-Zyklen und Frachtraum-Restplatz-Check – plus **direkter Fabrik- & Verkaufsplan** in `#1 Empfehlung für dein Setup`, dynamische High-Slots (bis 4× Laser, z. B. auf der Moskva) und Meilenstein-Roadmap.
-3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets und automatischem Lagerabgleich mit dem Rezepte-Rechner.
+3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets, automatischem Lagerabgleich mit dem Rezepte-Rechner sowie **experimentellem Hangar-Screenshot-Import (Windows-OCR mit Vorschau, exklusiv in `SpaceGameCompanion.exe`)**.
 4. **Markt & Routen** – Fünf Unterbereiche: **Börse & Preis-Chart** (interaktives offline SVG-Börsendiagramm für *Zyklus- & Reset-Verlauf* und *Lagerstand-Kurve 0–300 %*, **Stack-Verkaufs-Optimizer**, **Markt-Reset-Radar** und **4-System-Bestpreis**), **Rezepte & Rechner** (`1×–20×` Batch, Top-20-Ranking, Bewertungs-Modi *Markt / Eigenbau / Gefarmt*, `40 Eridani B`-Toggle, Lager-Check), **Erz-Vergleich** (*Roh vs. Raffinerie 90 % vs. Bord-Schmelze 70 %*), **Handelsrouten (S1–S4)** sowie **Eigene Marktlage-Flags** (*Knapp / Normal / Voll*).
-5. **Fitting-Sim** – Schiffs-Ausstattung mit Idle-/Peak-Energiebilanz (CPU, Powergrid, Kabelbaum/Akku/Solar) und lokalen Loadouts inkl. JSON-Export/-Import – plus **Modulvergleich** (alle High-/Mid-/Low-/Antriebs-/Kabelbaum-Module) und **Warp- & Sprung-Rechner**.
-6. **Ziel-Rechner** – Rekursive Ressourcen- & Zeitplanung bis zum Roherz als Multi-Ziel-Warenkorb mit Farming-Checkliste und Vergleich für 1 vs. 3 Produktionslinien.
-7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Leistungsstatistiken, Countdown-Timer (wöchentlicher Marktwechsel Di 11:00, Staffel 2, Fabrik/Booster), Session-Log & OBS-Ziele.
+5. **Fitting-Sim** – Schiffs-Ausstattung mit **umschaltbarem Layout (Klassik-Dropdowns oder Kachel-Ansicht by Robnex)**, Idle-/Peak-Energiebilanz (CPU, Powergrid, Kabelbaum/Akku/Solar) und lokalen Loadouts inkl. JSON-Export/-Import – plus **Modulvergleich** (alle High-/Mid-/Low-/Antriebs-/Kabelbaum-Module) und **Warp- & Sprung-Rechner**.
+6. **Ziel-Rechner** – Zwei Unterbereiche: **Bauplan & Ressourcen** (rekursive Ressourcen- & Zeitplanung bis zum Roherz als Multi-Ziel-Warenkorb mit Farming-Checkliste) und **Zeit-Planer (X Min.)** (optimale Produktion für dein verfügbares Zeitfenster).
+7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Leistungsstatistiken, Countdown-Timer (wöchentlicher Marktwechsel Di 11:00, Staffel 2, Fabrik/Booster), Session-Log, OBS-Ziele sowie Schnellstart-Button ins **Pocket Battle**-Minigame.
 8. **Kolonie** – Agrarkolonie-Planer für Module (bis 35 Gebäude), Arbeitskräfte, Versorgung, Presets (*Booster / Whisky / Hanf*) und Genussmittel-Boost.
 9. **PvE-Kampf** – Kampfgebiete, Gegnerwellen-, Schadensarten-Matrix-, DPS- und Tank-/Überlebens-Rechner.
+10. **Pocket Battle (Minigame)** – Retro-Pixel-Schiffskampf im Pokémon-Stil mit 6 Pixel-Art-Schiffen, fairem Gegner-Matchmaking, Win-Streak-System, Run-Upgrades und lokaler Hall of Fame (Top 10).
 
 ---
 
