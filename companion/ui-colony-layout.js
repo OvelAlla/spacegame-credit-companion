@@ -2,214 +2,228 @@
 (function (root) {
   'use strict';
 
-  const GRID_SIZE = 13;
-  const CENTER = 6; // (6,6) = Kolonie-Hub
-  const MAX_RADIUS = 5.65;
+  const GRID_SIZE = 23;
+  const CENTER = 11; // (11,11) = Kolonie-Hub (2x2? 1x1 hub anchor in center)
+  const MAX_RADIUS = 10.6;
   const MAX_BUILDINGS = 35;
 
+  // Footprints (w x h in Gangstück-Einheiten) abgeleitet aus den In-Game-Baumenü-Screenshots
   const TOOLS = [
-    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, color: '#94A3B8' },
-    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, color: '#64748B' },
-    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld', short: 'SOL', cat: 'Kolonie', kw: 135, color: '#F59E0B' },
-    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, color: '#38BDF8' },
-    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'ADM', cat: 'Kolonie', kw: -8, color: '#A78BFA' },
-    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KL-Z', cat: 'Kolonie', kw: -10, color: '#EC4899' },
-    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, color: '#F472B6' },
-    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEIL', cat: 'Landwirtschaft', kw: -25, color: '#22C55E' },
-    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZ', cat: 'Landwirtschaft', kw: -25, color: '#84CC16' },
-    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, color: '#10B981' },
-    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, color: '#EAB308' },
-    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASS', cat: 'Landwirtschaft', kw: -15, color: '#0EA5E9' },
-    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, color: '#FB923C' },
-    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHL', cat: 'Landwirtschaft', kw: -10, color: '#D97706' },
-    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABB', cat: 'Landwirtschaft', kw: -20, color: '#F97316' },
-    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FOR', cat: 'Landwirtschaft', kw: -20, color: '#6366F1' },
-    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Werkzeug', kw: 0, color: '#EF4444' }
+    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 1, h: 1, color: '#94A3B8' },
+    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, color: '#64748B' },
+    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, w: 1, h: 2, color: '#FB923C' },
+    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, w: 1, h: 3, color: '#EAB308' },
+    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, w: 1, h: 2, color: '#F472B6' },
+    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASS', cat: 'Landwirtschaft', kw: -15, w: 2, h: 2, color: '#0EA5E9' },
+    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, w: 2, h: 2, color: '#38BDF8' },
+    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KL-Z', cat: 'Kolonie', kw: -10, w: 2, h: 2, color: '#EC4899' },
+    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHL', cat: 'Landwirtschaft', kw: -10, w: 2, h: 2, color: '#D97706' },
+    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABB', cat: 'Landwirtschaft', kw: -20, w: 2, h: 3, color: '#F97316' },
+    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld', short: 'SOL', cat: 'Kolonie', kw: 135, w: 3, h: 3, color: '#F59E0B' },
+    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'ADM', cat: 'Kolonie', kw: -8, w: 3, h: 3, color: '#A78BFA' },
+    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEIL', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#22C55E' },
+    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZ', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#84CC16' },
+    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, color: '#10B981' },
+    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FOR', cat: 'Landwirtschaft', kw: -20, w: 4, h: 7, color: '#6366F1' },
+    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Werkzeug', kw: 0, w: 1, h: 1, color: '#EF4444' }
   ];
 
   const TOOL_MAP = Object.fromEntries(TOOLS.map((t) => [t.key, t]));
 
+  // Layout format: Array of { id, type, x, y, w, h }
   const PRESET_LAYOUTS = {
-    starter: {
-      '6,5': 'corridor',
-      '6,4': 'solar',
-      '7,6': 'corridor',
-      '8,6': 'bluedome',
-      '5,6': 'corridor',
-      '4,6': 'clonecenter',
-      '6,7': 'corridor',
-      '6,8': 'pump'
-    },
-    booster: {
-      '6,5': 'corridor',
-      '6,4': 'hub',
-      '5,4': 'solar',
-      '7,4': 'solar',
-      '6,3': 'admin',
-      '7,6': 'corridor',
-      '8,6': 'hub',
-      '8,5': 'greenhouse_herb',
-      '8,7': 'greenhouse_herb',
-      '9,6': 'greenhouse_herb',
-      '5,6': 'corridor',
-      '4,6': 'hub',
-      '4,5': 'clonecenter',
-      '4,7': 'clonepod',
-      '3,6': 'clonepod',
-      '6,7': 'corridor',
-      '6,8': 'hub',
-      '5,8': 'pump',
-      '7,8': 'insects',
-      '6,9': 'mixer'
-    },
-    empty: {}
+    starter: [
+      { id: 'p1', type: 'corridor', x: 11, y: 10, w: 1, h: 1 },
+      { id: 'p2', type: 'solar', x: 10, y: 7, w: 3, h: 3 },
+      { id: 'p3', type: 'corridor', x: 12, y: 11, w: 1, h: 1 },
+      { id: 'p4', type: 'bluedome', x: 13, y: 11, w: 2, h: 2 },
+      { id: 'p5', type: 'corridor', x: 10, y: 11, w: 1, h: 1 },
+      { id: 'p6', type: 'clonecenter', x: 8, y: 10, w: 2, h: 2 },
+      { id: 'p7', type: 'corridor', x: 11, y: 12, w: 1, h: 1 },
+      { id: 'p8', type: 'pump', x: 10, y: 13, w: 2, h: 2 }
+    ],
+    booster: [
+      { id: 'b1', type: 'corridor', x: 11, y: 10, w: 1, h: 1 },
+      { id: 'b2', type: 'hub', x: 11, y: 9, w: 1, h: 1 },
+      { id: 'b3', type: 'solar', x: 8, y: 6, w: 3, h: 3 },
+      { id: 'b4', type: 'solar', x: 12, y: 6, w: 3, h: 3 },
+      { id: 'b5', type: 'corridor', x: 12, y: 11, w: 1, h: 1 },
+      { id: 'b6', type: 'hub', x: 13, y: 11, w: 1, h: 1 },
+      { id: 'b7', type: 'greenhouse_herb', x: 14, y: 9, w: 6, h: 6 },
+      { id: 'b8', type: 'corridor', x: 10, y: 11, w: 1, h: 1 },
+      { id: 'b9', type: 'hub', x: 9, y: 11, w: 1, h: 1 },
+      { id: 'b10', type: 'clonecenter', x: 7, y: 10, w: 2, h: 2 },
+      { id: 'b11', type: 'clonepod', x: 9, y: 12, w: 1, h: 2 },
+      { id: 'b12', type: 'clonepod', x: 9, y: 9, w: 1, h: 2 },
+      { id: 'b13', type: 'corridor', x: 11, y: 12, w: 1, h: 1 },
+      { id: 'b14', type: 'hub', x: 11, y: 13, w: 1, h: 1 },
+      { id: 'b15', type: 'pump', x: 9, y: 14, w: 2, h: 2 },
+      { id: 'b16', type: 'insects', x: 12, y: 13, w: 1, h: 3 },
+      { id: 'b17', type: 'mixer', x: 11, y: 14, w: 1, h: 2 }
+    ],
+    empty: []
   };
 
   let activeTool = 'solar';
+  let rotated = false;
 
-  function keyOf(x, y) {
-    return `${x},${y}`;
+  function getActiveDims() {
+    const t = TOOL_MAP[activeTool] || TOOL_MAP.solar;
+    return rotated ? { w: t.h, h: t.w } : { w: t.w, h: t.h };
   }
 
   function inBuildRadius(x, y) {
-    const dx = x - CENTER;
-    const dy = y - CENTER;
-    return Math.hypot(dx, dy) <= MAX_RADIUS;
+    return Math.hypot(x - CENTER, y - CENTER) <= MAX_RADIUS;
   }
 
-  function isConnectorKey(typeKey) {
+  function isConnectorType(typeKey) {
     return typeKey === 'core' || typeKey === 'hub' || typeKey === 'corridor';
   }
 
-  function getCellType(cells, x, y) {
-    if (x === CENTER && y === CENTER) return 'core';
-    return cells[keyOf(x, y)] || null;
-  }
-
-  function getNeighbors(cells, x, y) {
-    const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-    const out = [];
-    for (const [dx, dy] of dirs) {
-      const nx = x + dx;
-      const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= GRID_SIZE || ny >= GRID_SIZE) continue;
-      const t = getCellType(cells, nx, ny);
-      if (t) out.push({ x: nx, y: ny, type: t });
+  function normalizeItems(rawLayout) {
+    if (Array.isArray(rawLayout)) return rawLayout;
+    // Migrate legacy { "x,y": "type" } if present
+    if (rawLayout && typeof rawLayout === 'object') {
+      const list = [];
+      for (const [k, typeKey] of Object.entries(rawLayout)) {
+        const m = /^(\d+),(\d+)$/.exec(k);
+        if (!m || !TOOL_MAP[typeKey]) continue;
+        const x = Number(m[1]);
+        const y = Number(m[2]);
+        if (x < GRID_SIZE && y < GRID_SIZE) {
+          const t = TOOL_MAP[typeKey];
+          list.push({ id: `m_${x}_${y}`, type: typeKey, x, y, w: t.w, h: t.h });
+        }
+      }
+      return list;
     }
-    return out;
+    return [];
   }
 
-  // BFS connectivity check from central Kolonie-Hub (6,6)
-  function computeConnectedSet(cells) {
-    const visited = new Set([keyOf(CENTER, CENTER)]);
-    const queue = [[CENTER, CENTER]];
-    while (queue.length > 0) {
-      const [cx, cy] = queue.shift();
-      const curType = getCellType(cells, cx, cy);
-      if (!isConnectorKey(curType)) continue; // non-connector buildings are endpoints
-      for (const nb of getNeighbors(cells, cx, cy)) {
-        const k = keyOf(nb.x, nb.y);
-        if (!visited.has(k)) {
-          visited.add(k);
-          queue.push([nb.x, nb.y]);
+  function buildOccupancyMap(items) {
+    const occ = new Map();
+    occ.set(`${CENTER},${CENTER}`, { id: '__core__', type: 'core', x: CENTER, y: CENTER, w: 1, h: 1 });
+    for (const it of items) {
+      for (let dy = 0; dy < it.h; dy++) {
+        for (let dx = 0; dx < it.w; dx++) {
+          occ.set(`${it.x + dx},${it.y + dy}`, it);
         }
       }
     }
-    return visited;
+    return occ;
   }
 
-  // Find shortest straight-line corridor path from an already-connected connector to (tx, ty)
-  function findAutoCorridorPath(cells, connectedSet, tx, ty) {
+  function computeConnectedIds(items, occ) {
+    const connected = new Set(['__core__']);
+    const queue = [{ id: '__core__', type: 'core', x: CENTER, y: CENTER, w: 1, h: 1 }];
     const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-    let bestPath = null;
-    for (const [dx, dy] of dirs) {
-      const path = [];
-      let cx = tx + dx;
-      let cy = ty + dy;
-      while (cx >= 0 && cy >= 0 && cx < GRID_SIZE && cy < GRID_SIZE) {
-        const t = getCellType(cells, cx, cy);
-        if (t) {
-          if (isConnectorKey(t) && connectedSet.has(keyOf(cx, cy))) {
-            if (!bestPath || path.length < bestPath.length) {
-              bestPath = path;
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (!isConnectorType(cur.type)) continue;
+      for (let dy = 0; dy < cur.h; dy++) {
+        for (let dx = 0; dx < cur.w; dx++) {
+          const cx = cur.x + dx;
+          const cy = cur.y + dy;
+          for (const [ox, oy] of dirs) {
+            const nb = occ.get(`${cx + ox},${cy + oy}`);
+            if (nb && !connected.has(nb.id)) {
+              connected.add(nb.id);
+              queue.push(nb);
             }
           }
-          break;
         }
-        if (!inBuildRadius(cx, cy)) break;
-        path.push([cx, cy]);
-        cx += dx;
-        cy += dy;
       }
     }
-    return bestPath;
+    return connected;
   }
 
-  function summarizeLayout(cells) {
+  function canPlaceFootprint(occ, x, y, w, h) {
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) {
+        const px = x + dx;
+        const py = y + dy;
+        if (px < 0 || py < 0 || px >= GRID_SIZE || py >= GRID_SIZE) return false;
+        if (!inBuildRadius(px, py)) return false;
+        if (occ.has(`${px},${py}`)) return false;
+      }
+    }
+    return true;
+  }
+
+  function summarizeLayout(items) {
+    const occ = buildOccupancyMap(items);
+    const connected = computeConnectedIds(items, occ);
     const counts = {};
-    let totalBuildings = 1; // Central Hub counts as 1/35 in-game
+    let totalBuildings = 1; // Central Hub
     let netKw = 0;
-    const connected = computeConnectedSet(cells);
     let disconnectedCount = 0;
 
-    for (const [k, typeKey] of Object.entries(cells || {})) {
-      const tool = TOOL_MAP[typeKey];
+    for (const it of items) {
+      const tool = TOOL_MAP[it.type];
       if (!tool) continue;
-      counts[typeKey] = (counts[typeKey] || 0) + 1;
-      if (typeKey !== 'corridor' && typeKey !== 'hub') {
+      counts[it.type] = (counts[it.type] || 0) + 1;
+      if (it.type !== 'corridor' && it.type !== 'hub') {
         totalBuildings += 1;
       }
       netKw += tool.kw;
-      if (!connected.has(k)) disconnectedCount += 1;
+      if (!connected.has(it.id)) disconnectedCount += 1;
     }
 
-    return { counts, totalBuildings, netKw, connected, disconnectedCount };
+    return { occ, connected, counts, totalBuildings, netKw, disconnectedCount };
   }
 
-  function applyCellClick(ctx, x, y) {
-    if (x === CENTER && y === CENTER) return;
-    if (!inBuildRadius(x, y)) return;
-
+  function applyCellClick(ctx, gx, gy) {
+    if (gx === CENTER && gy === CENTER) return;
     const { state, saveState } = ctx;
-    if (!state.colonyLayout || typeof state.colonyLayout !== 'object') {
-      state.colonyLayout = {};
-    }
-    const cells = state.colonyLayout;
-    const k = keyOf(x, y);
-    const existing = cells[k];
+    const items = normalizeItems(state.colonyLayout);
+    state.colonyLayout = items;
+    const occ = buildOccupancyMap(items);
+    const hit = occ.get(`${gx},${gy}`);
 
-    if (activeTool === 'erase' || existing === activeTool) {
-      delete cells[k];
-      saveState();
-      renderColonyLayout(ctx);
-      return;
-    }
-
-    // In-game rule: hub can replace corridor, and corridor can replace hub
-    if (existing === 'corridor' && activeTool === 'hub') {
-      cells[k] = 'hub';
-      saveState();
-      renderColonyLayout(ctx);
-      return;
-    }
-    if (existing === 'hub' && activeTool === 'corridor') {
-      cells[k] = 'corridor';
-      saveState();
-      renderColonyLayout(ctx);
-      return;
-    }
-
-    if (!existing) {
-      const connected = computeConnectedSet(cells);
-      const path = findAutoCorridorPath(cells, connected, x, y);
-      if (path && path.length > 0 && path.length <= 6) {
-        for (const [px, py] of path) {
-          cells[keyOf(px, py)] = 'corridor';
-        }
+    if (activeTool === 'erase') {
+      if (hit && hit.id !== '__core__') {
+        state.colonyLayout = items.filter((it) => it.id !== hit.id);
+        saveState();
+        renderColonyLayout(ctx);
       }
+      return;
     }
 
-    cells[k] = activeTool;
+    if (hit && hit.id !== '__core__') {
+      // In-game rule: hub <-> corridor swap
+      if (hit.type === 'corridor' && activeTool === 'hub') {
+        hit.type = 'hub';
+        saveState();
+        renderColonyLayout(ctx);
+        return;
+      }
+      if (hit.type === 'hub' && activeTool === 'corridor') {
+        hit.type = 'corridor';
+        saveState();
+        renderColonyLayout(ctx);
+        return;
+      }
+      // Click same building type -> remove it
+      if (hit.type === activeTool) {
+        state.colonyLayout = items.filter((it) => it.id !== hit.id);
+        saveState();
+        renderColonyLayout(ctx);
+      }
+      return;
+    }
+
+    const dims = getActiveDims();
+    if (!canPlaceFootprint(occ, gx, gy, dims.w, dims.h)) return;
+
+    items.push({
+      id: `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      type: activeTool,
+      x: gx,
+      y: gy,
+      w: dims.w,
+      h: dims.h
+    });
     saveState();
     renderColonyLayout(ctx);
   }
@@ -220,12 +234,15 @@
     const { esc } = ctx;
     palEl.innerHTML = TOOLS.map((t) => {
       const isAct = t.key === activeTool;
-      const kwTxt = t.kw > 0 ? `+${t.kw} kW` : (t.kw < 0 ? `${t.kw} kW` : '');
+      const w = (isAct && rotated) ? t.h : t.w;
+      const h = (isAct && rotated) ? t.w : t.h;
+      const sizeTxt = t.key === 'erase' ? '' : `${w}×${h}`;
+      const kwTxt = t.kw > 0 ? `+${t.kw}kW` : (t.kw < 0 ? `${t.kw}kW` : '');
       return `
-        <button type="button" class="col-tool-btn${isAct ? ' active' : ''}" data-col-tool="${esc(t.key)}" title="${esc(t.label)}${kwTxt ? ` (${kwTxt})` : ''}">
+        <button type="button" class="col-tool-btn${isAct ? ' active' : ''}" data-col-tool="${esc(t.key)}" title="${esc(t.label)} (${sizeTxt}${kwTxt ? `, ${kwTxt}` : ''})">
           <span class="col-tool-dot" style="background:${esc(t.color)};"></span>
           <span class="col-tool-name">${esc(t.label)}</span>
-          ${kwTxt ? `<span class="col-tool-kw">${esc(kwTxt)}</span>` : ''}
+          <span class="col-tool-kw">${esc([sizeTxt, kwTxt].filter(Boolean).join(' · '))}</span>
         </button>
       `;
     }).join('');
@@ -233,17 +250,27 @@
     palEl.querySelectorAll('[data-col-tool]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTool = btn.dataset.colTool;
+        rotated = false;
+        updateRotateLabel();
         renderPalette(ctx);
       });
     });
+  }
+
+  function updateRotateLabel() {
+    const btn = document.getElementById('btn-col-layout-rotate');
+    if (!btn) return;
+    const dims = getActiveDims();
+    btn.textContent = `↻ Drehen (R): ${dims.w}×${dims.h}`;
   }
 
   function renderColonyLayout(ctx) {
     const svgWrap = document.getElementById('col-layout-svg-wrap');
     if (!svgWrap) return;
     const { state, esc } = ctx;
-    const cells = state.colonyLayout || {};
-    const stats = summarizeLayout(cells);
+    const items = normalizeItems(state.colonyLayout);
+    state.colonyLayout = items;
+    const stats = summarizeLayout(items);
 
     const badgeBuildings = document.getElementById('col-layout-buildings-badge');
     if (badgeBuildings) {
@@ -264,9 +291,7 @@
 
     const badgeNet = document.getElementById('col-layout-network-badge');
     if (badgeNet) {
-      const hubs = stats.counts.hub || 0;
-      const cors = stats.counts.corridor || 0;
-      badgeNet.textContent = `Gangnetz: ${hubs}× Knoten · ${cors}× Gang`;
+      badgeNet.textContent = `Gangnetz: ${stats.counts.hub || 0}× Knoten · ${stats.counts.corridor || 0}× Gang`;
     }
 
     const warnEl = document.getElementById('col-layout-warn');
@@ -279,64 +304,47 @@
       }
     }
 
-    const cellPx = 34;
+    const cellPx = 22;
     const sizePx = GRID_SIZE * cellPx;
     const centerPx = (CENTER + 0.5) * cellPx;
     const radiusPx = MAX_RADIUS * cellPx;
 
-    let gridSvg = `<circle cx="${centerPx}" cy="${centerPx}" r="${radiusPx}" fill="none" stroke="rgba(34,197,94,0.35)" stroke-width="1.5" stroke-dasharray="5 4" />`;
+    let svg = `<circle cx="${centerPx}" cy="${centerPx}" r="${radiusPx}" fill="none" stroke="rgba(34,197,94,0.35)" stroke-width="1.5" stroke-dasharray="5 4" />`;
 
-    // Draw corridor connection lines between adjacent connectors/buildings
+    // Base grid cells
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
-        const t = getCellType(cells, x, y);
-        if (!t) continue;
-        const cx = (x + 0.5) * cellPx;
-        const cy = (y + 0.5) * cellPx;
-        if (x + 1 < GRID_SIZE) {
-          const rt = getCellType(cells, x + 1, y);
-          if (rt && (isConnectorKey(t) || isConnectorKey(rt))) {
-            gridSvg += `<line x1="${cx}" y1="${cy}" x2="${cx + cellPx}" y2="${cy}" stroke="#94A3B8" stroke-width="6" stroke-linecap="butt" />`;
-          }
-        }
-        if (y + 1 < GRID_SIZE) {
-          const bt = getCellType(cells, x, y + 1);
-          if (bt && (isConnectorKey(t) || isConnectorKey(bt))) {
-            gridSvg += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + cellPx}" stroke="#94A3B8" stroke-width="6" stroke-linecap="butt" />`;
-          }
-        }
-      }
-    }
-
-    // Draw grid cells
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        const rx = x * cellPx;
-        const ry = y * cellPx;
         const inside = inBuildRadius(x, y);
-        const t = getCellType(cells, x, y);
-        const k = keyOf(x, y);
-        const isConn = stats.connected.has(k);
-
-        gridSvg += `<rect class="col-grid-cell${inside ? '' : ' out'}" x="${rx + 1}" y="${ry + 1}" width="${cellPx - 2}" height="${cellPx - 2}" rx="4" data-gx="${x}" data-gy="${y}" />`;
-
-        if (t === 'core') {
-          gridSvg += `<rect x="${rx + 3}" y="${ry + 3}" width="${cellPx - 6}" height="${cellPx - 6}" rx="6" fill="#F5B700" stroke="#09090B" stroke-width="1.5" pointer-events="none" />`;
-          gridSvg += `<text x="${rx + cellPx / 2}" y="${ry + cellPx / 2 + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#09090B" pointer-events="none">HUB</text>`;
-        } else if (t === 'corridor') {
-          gridSvg += `<rect x="${rx + 9}" y="${ry + 9}" width="${cellPx - 18}" height="${cellPx - 18}" rx="3" fill="#64748B" stroke="${isConn ? '#CBD5E1' : '#EF4444'}" stroke-width="1.2" pointer-events="none" />`;
-        } else if (t === 'hub') {
-          gridSvg += `<circle cx="${rx + cellPx / 2}" cy="${ry + cellPx / 2}" r="10" fill="#94A3B8" stroke="${isConn ? '#F8FAFC' : '#EF4444'}" stroke-width="1.8" pointer-events="none" />`;
-          gridSvg += `<text x="${rx + cellPx / 2}" y="${ry + cellPx / 2 + 3}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#09090B" pointer-events="none">K</text>`;
-        } else if (t && TOOL_MAP[t]) {
-          const tool = TOOL_MAP[t];
-          gridSvg += `<rect x="${rx + 4}" y="${ry + 4}" width="${cellPx - 8}" height="${cellPx - 8}" rx="5" fill="${esc(tool.color)}" stroke="${isConn ? '#09090B' : '#EF4444'}" stroke-width="${isConn ? '1.2' : '2'}" pointer-events="none" />`;
-          gridSvg += `<text x="${rx + cellPx / 2}" y="${ry + cellPx / 2 + 3}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)}</text>`;
-        }
+        svg += `<rect class="col-grid-cell${inside ? '' : ' out'}" x="${x * cellPx + 0.5}" y="${y * cellPx + 0.5}" width="${cellPx - 1}" height="${cellPx - 1}" rx="2" data-gx="${x}" data-gy="${y}" />`;
       }
     }
 
-    svgWrap.innerHTML = `<svg viewBox="0 0 ${sizePx} ${sizePx}" class="col-layout-svg" role="img" aria-label="Virtueller Kolonie Layout Builder">${gridSvg}</svg>`;
+    // Central Hub (11,11)
+    svg += `<rect x="${CENTER * cellPx + 1.5}" y="${CENTER * cellPx + 1.5}" width="${cellPx - 3}" height="${cellPx - 3}" rx="4" fill="#F5B700" stroke="#09090B" stroke-width="1.5" pointer-events="none" />`;
+    svg += `<text x="${centerPx}" y="${centerPx + 3}" text-anchor="middle" font-size="7" font-weight="800" fill="#09090B" pointer-events="none">HUB</text>`;
+
+    // Placed items (multi-cell footprints)
+    for (const it of items) {
+      const tool = TOOL_MAP[it.type];
+      if (!tool) continue;
+      const isConn = stats.connected.has(it.id);
+      const rx = it.x * cellPx;
+      const ry = it.y * cellPx;
+      const rw = it.w * cellPx;
+      const rh = it.h * cellPx;
+
+      if (it.type === 'corridor') {
+        svg += `<rect x="${rx + 4}" y="${ry + 4}" width="${rw - 8}" height="${rh - 8}" rx="2" fill="#64748B" stroke="${isConn ? '#CBD5E1' : '#EF4444'}" stroke-width="1.2" pointer-events="none" />`;
+      } else if (it.type === 'hub') {
+        svg += `<circle cx="${rx + rw / 2}" cy="${ry + rh / 2}" r="7" fill="#94A3B8" stroke="${isConn ? '#F8FAFC' : '#EF4444'}" stroke-width="1.5" pointer-events="none" />`;
+        svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#09090B" pointer-events="none">K</text>`;
+      } else {
+        svg += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="4" fill="${esc(tool.color)}" fill-opacity="0.88" stroke="${isConn ? '#09090B' : '#EF4444'}" stroke-width="${isConn ? '1.3' : '2'}" pointer-events="none" />`;
+        svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="${it.w >= 3 ? 9 : 6.5}" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)} (${it.w}×${it.h})</text>`;
+      }
+    }
+
+    svgWrap.innerHTML = `<svg viewBox="0 0 ${sizePx} ${sizePx}" class="col-layout-svg" role="img" aria-label="Virtueller Kolonie Layout Builder">${svg}</svg>`;
 
     svgWrap.querySelectorAll('[data-gx]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -347,8 +355,10 @@
 
   function initColonyLayoutUI(ctx) {
     const { state, saveState } = ctx;
-    if (!state.colonyLayout || typeof state.colonyLayout !== 'object') {
-      state.colonyLayout = { ...PRESET_LAYOUTS.starter };
+    if (!state.colonyLayout) {
+      state.colonyLayout = PRESET_LAYOUTS.starter.map((x) => ({ ...x }));
+    } else {
+      state.colonyLayout = normalizeItems(state.colonyLayout);
     }
 
     document.querySelectorAll('[data-col-subtab]').forEach((btn) => {
@@ -357,10 +367,28 @@
       });
     });
 
+    const rotBtn = document.getElementById('btn-col-layout-rotate');
+    const doRotate = () => {
+      rotated = !rotated;
+      updateRotateLabel();
+      renderPalette(ctx);
+    };
+    if (rotBtn) rotBtn.addEventListener('click', doRotate);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'r' && state.activeTab === 'colony' && state.activeColonySubtab === 'layout') {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          doRotate();
+        }
+      }
+    });
+
     document.querySelectorAll('[data-col-layout-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.colLayoutPreset;
-        state.colonyLayout = { ...(PRESET_LAYOUTS[key] || {}) };
+        state.colonyLayout = (PRESET_LAYOUTS[key] || []).map((x) => ({ ...x }));
         saveState();
         renderColonyLayout(ctx);
       });
@@ -369,7 +397,7 @@
     const btnSync = document.getElementById('btn-col-layout-sync');
     if (btnSync) {
       btnSync.addEventListener('click', () => {
-        const stats = summarizeLayout(state.colonyLayout || {});
+        const stats = summarizeLayout(normalizeItems(state.colonyLayout));
         state.colonyCounts = { ...stats.counts };
         saveState();
         if (root.SpaceGameExtraUI && typeof root.SpaceGameExtraUI.renderColony === 'function') {
@@ -382,7 +410,7 @@
     const btnGoal = document.getElementById('btn-col-layout-goal');
     if (btnGoal) {
       btnGoal.addEventListener('click', () => {
-        const stats = summarizeLayout(state.colonyLayout || {});
+        const stats = summarizeLayout(normalizeItems(state.colonyLayout));
         const grouped = {};
         for (const [key, qty] of Object.entries(stats.counts)) {
           const tool = TOOL_MAP[key];
@@ -399,7 +427,7 @@
     const btnExport = document.getElementById('btn-col-layout-export');
     if (btnExport) {
       btnExport.addEventListener('click', () => {
-        const json = JSON.stringify({ v: 1, cells: state.colonyLayout || {} });
+        const json = JSON.stringify({ v: 2, items: normalizeItems(state.colonyLayout) });
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(json).catch(() => {});
         }
@@ -414,14 +442,9 @@
         if (!raw) return;
         try {
           const parsed = JSON.parse(raw);
-          const cells = parsed && parsed.cells ? parsed.cells : parsed;
-          if (!cells || typeof cells !== 'object') return;
-          const clean = {};
-          for (const [k, v] of Object.entries(cells)) {
-            if (/^\d+,\d+$/.test(k) && TOOL_MAP[v] && v !== 'erase') {
-              clean[k] = v;
-            }
-          }
+          const list = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : null);
+          if (!list) return;
+          const clean = list.filter((it) => it && TOOL_MAP[it.type] && Number.isFinite(it.x) && Number.isFinite(it.y) && it.w >= 1 && it.h >= 1);
           state.colonyLayout = clean;
           saveState();
           renderColonyLayout(ctx);
@@ -431,6 +454,7 @@
       });
     }
 
+    updateRotateLabel();
     renderPalette(ctx);
     renderColonyLayout(ctx);
   }
