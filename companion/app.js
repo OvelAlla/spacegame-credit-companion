@@ -33,6 +33,10 @@
     activeFittingSubtab: 'config',
     activeGuideSubtab: 'weasel',
     activeTimerSubtab: 'routes',
+    activeGoalSubtab: 'tree',
+    timePlanMinutes: 45,
+    timePlanMode: 'mine',
+    timePlanSearch: '',
     systemId: 'system_1',
     shipId: 'hull_starter_utility',
     cargoCapacity: 121,
@@ -564,6 +568,13 @@
     document.querySelectorAll('.timer-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'timer-subtab-' + subName));
   }
 
+  function switchGoalSubtab(subName) {
+    state.activeGoalSubtab = subName === 'time' ? 'time' : 'tree';
+    saveState();
+    document.querySelectorAll('[data-goal-subtab]').forEach((b) => b.classList.toggle('active', b.dataset.goalSubtab === state.activeGoalSubtab));
+    document.querySelectorAll('.goal-subtab-panel').forEach((p) => p.classList.toggle('active', p.id === 'goal-subtab-' + state.activeGoalSubtab));
+  }
+
   function applyLoadoutToBestPaths(shipId, fitting) {
     const cfg = Calc.extractShipConfigFromFitting(shipId, fitting);
     state.shipId = cfg.shipId;
@@ -595,6 +606,7 @@
     saveState();
     Extra.renderGoalCalculator(getCtx());
     switchTab('goal');
+    switchGoalSubtab('tree');
   }
 
   function openGoalBatch(targets) {
@@ -606,6 +618,7 @@
     saveState();
     Extra.renderGoalCalculator(getCtx());
     switchTab('goal');
+    switchGoalSubtab('tree');
   }
 
   function loadFittingPreset(presetId) {
@@ -676,6 +689,7 @@
       switchFittingSubtab,
       switchGuideSubtab,
       switchTimerSubtab,
+      switchGoalSubtab,
       applyLoadoutToBestPaths,
       openGoalItem,
       openGoalBatch,
@@ -1652,6 +1666,7 @@
     renderRoutes();
     Extra.renderFitting(ctx);
     Extra.renderGoalCalculator(ctx);
+    if (typeof Extra.renderTimePlanner === 'function') Extra.renderTimePlanner(ctx);
     Extra.renderTimersList(ctx);
     Extra.renderSessionPanel(ctx);
     Extra.renderColony(ctx);
@@ -1807,6 +1822,7 @@
       btn.addEventListener('click', () => switchMarketSubtab(btn.dataset.subtab));
     });
     switchMarketSubtab(state.activeMarketSubtab || 'exchange');
+    switchGoalSubtab(state.activeGoalSubtab || 'tree');
 
     document.getElementById('cfg-system').addEventListener('change', (e) => {
       state.systemId = e.target.value;

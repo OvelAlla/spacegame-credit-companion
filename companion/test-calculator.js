@@ -511,4 +511,52 @@ assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'fakeuser.github.io')), 'Forei
 assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'my-space-game-tool.com')), 'Foreign domains must be flagged');
 assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'ovelalla.github.io.evil.example')), 'Look-alike host must be flagged');
 
+// 26. Time-Window Production Planner ("Ich habe X Minuten Zeit")
+const tpMine = Calc.planProductionForTimeWindow({
+  minutes: 45,
+  mode: 'mine',
+  systemId: 'tau_ceti',
+  inventory: { mat_iron: 20, mat_copper: 10 },
+  shipId: 'weasel',
+  laserCount: 2,
+  laserTier: 1,
+  lensType: 'lens_normal',
+  useRefinery: true,
+  allowS2: false
+});
+assert.strictEqual(tpMine.minutes, 45, 'Time planner must preserve requested minutes');
+assert.strictEqual(tpMine.budgetSec, 2700, '45 minutes must equal 2700 seconds budget');
+assert.ok(tpMine.results.length > 0, 'Mine mode must return profitable production options');
+for (const r of tpMine.results) {
+  assert.ok(r.batches >= 1, `Batches must be >= 1 for ${r.recipeId}`);
+  assert.ok(r.usedSec <= tpMine.budgetSec + 0.001, `Used time (${r.usedSec}s) must fit inside budget (${tpMine.budgetSec}s) for ${r.recipeId}`);
+  assert.ok(r.netProfit > 0, `Net profit must be positive for ${r.recipeId}`);
+}
+
+const tpStockEmpty = Calc.planProductionForTimeWindow({
+  minutes: 30,
+  mode: 'stock',
+  systemId: 'tau_ceti',
+  inventory: {}
+});
+assert.strictEqual(tpStockEmpty.results.length, 0, 'Stock-only mode with empty hangar must yield 0 craftable recipes');
+
+const tpStockFull = Calc.planProductionForTimeWindow({
+  minutes: 30,
+  mode: 'stock',
+  systemId: 'tau_ceti',
+  inventory: { ore_iron_nickel: 100 }
+});
+assert.ok(tpStockFull.results.length > 0, 'Stock-only mode with ore in hangar must find matching recipes');
+assert.ok(tpStockFull.results.every((r) => r.hasAllInHangar), 'Stock-only results must be 100% covered by hangar inventory');
+
+const tpBuy = Calc.planProductionForTimeWindow({
+  minutes: 60,
+  mode: 'buy',
+  systemId: 'tau_ceti',
+  inventory: {}
+});
+assert.ok(tpBuy.results.length > 0, 'Buy mode must find profitable recipes even with empty hangar');
+assert.ok(tpBuy.results.every((r) => r.mineSec === 0), 'Buy mode must have 0 mining seconds');
+
 console.log('ALL TESTS PASSED!');

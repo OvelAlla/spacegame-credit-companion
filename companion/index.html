@@ -589,51 +589,100 @@
         </div>
       </section>
 
-      <!-- TAB 4: ZIEL-RECHNER (RÜCKWÄRTS) -->
+      <!-- TAB 4: ZIEL-RECHNER (RÜCKWÄRTS) & ZEIT-PLANER -->
       <section id="tab-goal" class="tab-panel">
-        <div class="grid-2col">
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Ziel-Item &amp; Optionen</h2>
-              <span class="muted">rekursiv bis zum Roherz</span>
-            </div>
-            <div class="quick-chips-section">
-              <div class="chips-label">Beliebte Ziele:</div>
-              <div id="goal-quick-chips" class="chips-wrap"></div>
-            </div>
-            <div class="add-custom-row">
-              <select id="goal-item-select"></select>
-              <input id="goal-qty" type="number" min="1" value="1" />
-              <div class="btn-group">
-                <button id="btn-goal-add-batch" class="btn-primary" title="Zur Multi-Ziel-Liste hinzufügen">+ Zur Liste</button>
-                <button id="btn-goal-clear-checks" class="btn-mini danger" title="Checkliste zurücksetzen">Reset ✓</button>
+        <div class="subtab-bar">
+          <button class="btn-ghost active" data-goal-subtab="tree">Bauplan &amp; Ressourcen</button>
+          <button class="btn-ghost" data-goal-subtab="time">Zeit-Planer (X Min.)</button>
+        </div>
+
+        <div id="goal-subtab-tree" class="goal-subtab-panel active">
+          <div class="grid-2col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Ziel-Item &amp; Optionen</h2>
+                <span class="muted">rekursiv bis zum Roherz</span>
               </div>
+              <div class="quick-chips-section">
+                <div class="chips-label">Beliebte Ziele:</div>
+                <div id="goal-quick-chips" class="chips-wrap"></div>
+              </div>
+              <div class="add-custom-row">
+                <select id="goal-item-select"></select>
+                <input id="goal-qty" type="number" min="1" value="1" />
+                <div class="btn-group">
+                  <button id="btn-goal-add-batch" class="btn-primary" title="Zur Multi-Ziel-Liste hinzufügen">+ Zur Liste</button>
+                  <button id="btn-goal-clear-checks" class="btn-mini danger" title="Checkliste zurücksetzen">Reset ✓</button>
+                </div>
+              </div>
+              <div id="goal-batch-list" class="chips-wrap" style="margin-bottom:8px;"></div>
+              <div class="toggle-row">
+                <label class="check-chip">
+                  <input id="goal-use-refinery" type="checkbox" checked />
+                  <span>Raffinerie (90%) statt Bord-Schmelze (70%)</span>
+                </label>
+                <label class="check-chip">
+                  <input id="goal-alu-cond" type="checkbox" />
+                  <span>Leiterkabel aus Aluminium</span>
+                </label>
+                <label class="check-chip">
+                  <input id="goal-hemp-plates" type="checkbox" />
+                  <span>Strukturplatten aus Hanf</span>
+                </label>
+              </div>
+              <div id="goal-summary-boxes" style="margin-top:10px;"></div>
             </div>
-            <div id="goal-batch-list" class="chips-wrap" style="margin-bottom:8px;"></div>
-            <div class="toggle-row">
-              <label class="check-chip">
-                <input id="goal-use-refinery" type="checkbox" checked />
-                <span>Raffinerie (90%) statt Bord-Schmelze (70%)</span>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Farming-Checkliste &amp; Bauplan</h2>
+                <span id="goal-trips-badge" class="badge">0 Flüge</span>
+              </div>
+              <div id="goal-tree-output"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="goal-subtab-time" class="goal-subtab-panel">
+          <div class="panel" style="margin-bottom: 12px;">
+            <div class="panel-head">
+              <div>
+                <div class="hero-kicker">„Ich habe X Minuten Spielzeit“ · Hangar-Abgleich &amp; Smart-Planer</div>
+                <h2 style="margin-top:2px;">Zeit- &amp; Produktionsplaner</h2>
+              </div>
+              <span id="tp-summary-badge" class="badge green">45 Min. Budget</span>
+            </div>
+
+            <div class="time-plan-controls">
+              <label class="field">
+                <span>Verfügbare Zeit (Minuten)</span>
+                <input id="tp-minutes" type="number" min="5" max="480" step="5" value="45" />
               </label>
-              <label class="check-chip">
-                <input id="goal-alu-cond" type="checkbox" />
-                <span>Leiterkabel aus Aluminium</span>
+              <label class="field">
+                <span>Beschaffung / Modus</span>
+                <select id="tp-mode">
+                  <option value="mine">Erz selbst abbauen + produzieren (inkl. Hangar)</option>
+                  <option value="stock">Nur aus meinem Hangar- / Optimierer-Lager</option>
+                  <option value="buy">Fehlende Zutaten am Markt zukaufen</option>
+                </select>
               </label>
-              <label class="check-chip">
-                <input id="goal-hemp-plates" type="checkbox" />
-                <span>Strukturplatten aus Hanf</span>
+              <label class="field">
+                <span>Filter (DE / EN)</span>
+                <input id="tp-search" type="search" placeholder="Rezept oder Item filtern..." />
               </label>
             </div>
-            <div id="goal-summary-boxes" style="margin-top:10px;"></div>
+
+            <div class="chips-wrap" style="margin-top: 8px;">
+              <button type="button" class="item-chip" data-tp-min="15">15 Min.</button>
+              <button type="button" class="item-chip" data-tp-min="30">30 Min.</button>
+              <button type="button" class="item-chip" data-tp-min="45">45 Min.</button>
+              <button type="button" class="item-chip" data-tp-min="60">60 Min.</button>
+              <button type="button" class="item-chip" data-tp-min="90">90 Min.</button>
+              <button type="button" class="item-chip" data-tp-min="120">2 Std.</button>
+            </div>
           </div>
 
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Farming-Checkliste &amp; Bauplan</h2>
-              <span id="goal-trips-badge" class="badge">0 Flüge</span>
-            </div>
-            <div id="goal-tree-output"></div>
-          </div>
+          <div id="tp-results-list" class="card-list"></div>
         </div>
       </section>
 

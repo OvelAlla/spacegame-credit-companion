@@ -698,6 +698,52 @@
       saveState();
       renderGoalCalculator(ctx);
     });
+
+    document.querySelectorAll('[data-goal-subtab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof ctx.switchGoalSubtab === 'function') ctx.switchGoalSubtab(btn.dataset.goalSubtab);
+      });
+    });
+
+    const tpMinInp = document.getElementById('tp-minutes');
+    if (tpMinInp) {
+      tpMinInp.value = String(state.timePlanMinutes || 45);
+      tpMinInp.addEventListener('input', (e) => {
+        state.timePlanMinutes = Math.max(5, Math.min(480, Math.floor(Number(e.target.value) || 45)));
+        saveState();
+        renderTimePlanner(ctx);
+      });
+    }
+
+    document.querySelectorAll('[data-tp-min]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mins = Math.max(5, Math.min(480, Number(btn.dataset.tpMin) || 45));
+        state.timePlanMinutes = mins;
+        if (tpMinInp) tpMinInp.value = String(mins);
+        saveState();
+        renderTimePlanner(ctx);
+      });
+    });
+
+    const tpModeSel = document.getElementById('tp-mode');
+    if (tpModeSel) {
+      tpModeSel.value = state.timePlanMode || 'mine';
+      tpModeSel.addEventListener('change', (e) => {
+        state.timePlanMode = e.target.value || 'mine';
+        saveState();
+        renderTimePlanner(ctx);
+      });
+    }
+
+    const tpSearchInp = document.getElementById('tp-search');
+    if (tpSearchInp) {
+      tpSearchInp.value = state.timePlanSearch || '';
+      tpSearchInp.addEventListener('input', (e) => {
+        state.timePlanSearch = e.target.value || '';
+        saveState();
+        renderTimePlanner(ctx);
+      });
+    }
   }
 
   function renderGoalCalculator(ctx) {
@@ -840,6 +886,104 @@
         state.goalChecks[e.target.dataset.goalChk] = e.target.checked;
         saveState();
         renderGoalCalculator(ctx);
+      });
+    });
+  }
+
+  function renderTimePlanner(ctx) {
+    const listEl = document.getElementById('tp-results-list');
+    if (!listEl || typeof Calc.planProductionForTimeWindow !== 'function') return;
+    const { state, fmtCr, fmtDur, esc } = ctx;
+
+    const plan = Calc.planProductionForTimeWindow({
+      minutes: state.timePlanMinutes || 45,
+      mode: state.timePlanMode || 'mine',
+      systemId: state.systemId,
+      inventory: state.inventory || {},
+      shipId: state.shipId,
+      laserCount: state.laserCount,
+      laserTier: state.laserTier,
+      lensType: state.lensType,
+      useRefinery: state.useRefinery !== false,
+      allowS2: state.recipeAllowS2 !== false,
+      stockRatio: state.stockRatio,
+      itemStockRatios: state.itemStockRatios,
+      search: state.timePlanSearch || ''
+    });
+
+    const badge = document.getElementById('tp-summary-badge');
+    if (badge) {
+      badge.textContent = `${plan.minutes} Min. · ${plan.shipName} (${Math.round(plan.m3PerHour)} m³/h) · ${plan.results.length} Treffer`;
+    }
+
+    if (!plan.results.length) {
+      listEl.innerHTML = `<div class="muted" style="padding:10px;">Keine passenden Produktionswege im gewählten Zeitfenster (${esc(String(plan.minutes))} Min.) gefunden. Tipp: Modus auf „Selbst abbauen + produzieren“ oder „Fehlende Zutaten zukaufen“ stellen oder Zeitfenster erhöhen.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = plan.results.map((r, idx) => {
+      const outSummary = r.outputList.map((o) => `${o.qty}× ${o.name}`).join(', ');
+      const chips = (r.stockStatus || []).map((st) => {
+        if (st.missing <= 0) {
+          return `<span class="badge green">✓ ${esc(st.name)}: ${st.inHangar}/${st.needed} im Hangar</span>`;
+        }
+        const extra = st.mineSec > 0
+          ? ` (${fmtDur(st.mineSec)})`
+          : st.buyCostCr > 0
+            ? ` (~${fmtCr(st.buyCostCr)})`
+            : '';
+        if (st.inHangar > 0) {
+          return `<span class="badge accent">${esc(st.name)}: ${st.inHangar}/${st.needed} im Hangar · fehlt ${st.missing}${extra}</span>`;
+        }
+        return `<span class="badge">${esc(st.name)}: fehlt ${st.missing}${extra}</span>`;
+      }).join('');
+
+      const metaParts = [
+        `${r.batches}× Chargen → ${outSummary}`,
+        `Zeit: ${fmtDur(r.usedSec)} / ${fmtDur(plan.budgetSec)} (${r.utilizationPct} %)`
+      ];
+      if (r.mineSec > 0) metaParts.push(`Abbau: ${fmtDur(r.mineSec)}`);
+      if (r.missingBuyCostCr > 0) metaParts.push(`Zukauf: −${fmtCr(r.missingBuyCostCr)}`);
+
+      return `
+        <div class="time-plan-card${idx === 0 ? ' best' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge ${idx === 0 ? 'accent' : ''}">#${idx + 1}</span>
+                <span class="badge">T${esc(String(r.tier))}</span>
+                <strong>${esc(r.name)}</strong>
+                <span class="muted">(${esc(r.facilityName)}${r.lines > 1 ? ` · ${r.lines}× Queue` : ''})</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">${esc(metaParts.join(' · '))}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="kpi-value" style="color:var(--green);">+${fmtCr(r.netProfit)}</div>
+              <div class="muted">${fmtCr(r.effectiveCrPerHour)}/h</div>
+            </div>
+          </div>
+          ${chips ? `<div class="time-plan-ing-grid">${chips}</div>` : ''}
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-mini" data-tp-open-goal="${esc(r.primaryOutputId)}" data-tp-open-qty="${r.primaryOutputQty}">Im Bauplan öffnen →</button>
+            <button type="button" class="btn-mini" data-tp-open-mkt="${esc(r.primaryOutputId)}">Im Börsen-Chart →</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-tp-open-goal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof ctx.openGoalItem === 'function') {
+          ctx.openGoalItem(btn.dataset.tpOpenGoal, Number(btn.dataset.tpOpenQty) || 1);
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-tp-open-mkt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof ctx.openMarketItem === 'function') {
+          ctx.openMarketItem(btn.dataset.tpOpenMkt);
+        }
       });
     });
   }
@@ -1421,6 +1565,7 @@
     renderFitting,
     initGoalUI,
     renderGoalCalculator,
+    renderTimePlanner,
     initTimersAndSessionUI,
     renderTimersList,
     renderSessionPanel,

@@ -3903,6 +3903,232 @@
     return 0;
   }
 
+  // ---------- 9. Time-Boxed Production Planner ("Ich habe X Minuten Zeit") ----------
+
+  function planProductionForTimeWindow(options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const minutes = clamp(Math.round(Number(opts.minutes || 45)), 5, 480);
+    const budgetSec = minutes * 60;
+    const mode = ['stock', 'mine', 'buy'].includes(opts.mode) ? opts.mode : 'mine';
+    const sysId = opts.systemId || 'system_1';
+    const inventory = opts.inventory || {};
+    const useRefinery = opts.useRefinery !== false;
+    const allowS2 = opts.allowS2 !== false;
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const itemStockRatios = opts.itemStockRatios || {};
+    const search = String(opts.search || '').trim().toLowerCase();
+
+    const miningReqs = computeMiningRequirements(sysId, {
+      shipId: opts.shipId || 'hull_starter_utility',
+      laserCount: opts.laserCount || 1,
+      laserTier: opts.laserTier || 1,
+      lensType: opts.lensType || 'part_focus_lens',
+      useRefinery,
+      allowS2
+    }, D);
+    const tiers = computeRecipeTiers(D);
+    const selfCraftCosts = computeSelfCraftCosts(sysId, {
+      stockRatio,
+      itemStockRatios,
+      rawFree: mode === 'mine',
+      useRefinery,
+      allowS2
+    }, D);
+
+    const candidates = [];
+
+    for (const r of D.recipes || []) {
+      if (Object.keys(r.outputs || {}).some((o) => o.startsWith('hull_'))) continue;
+      if (!allowS2 && (r.id === 'make_deuterium' || (r.inputs && r.inputs.mat_deuterium > 0))) continue;
+
+      const inEntries = Object.entries(r.inputs || {}).filter(([k]) => k !== 'credits');
+      if (inEntries.length === 0) continue;
+
+      const facId = pickDefaultRecipeFacility(r, useRefinery);
+      const fac = D.facilities[facId] || D.facilities.factory;
+      const lines = fac.lines || 1;
+      const waveSec = Math.max(1, Math.round(r.duration * (fac.durationFactor || 1)));
+
+      const timeForBatches = (n) => {
+        const prodSec = Math.ceil(n / lines) * waveSec;
+        if (mode !== 'mine') return { prodSec, mineSec: 0, totalSec: prodSec };
+        let mineSec = 0;
+        for (const [inId, q] of inEntries) {
+          const needed = n * q;
+          const have = Math.floor(inventory[inId] || 0);
+          const missing = Math.max(0, needed - have);
+          mineSec += missing * (miningReqs.miningSec[inId] || 0);
+        }
+        mineSec = Math.round(mineSec);
+        return { prodSec, mineSec, totalSec: prodSec + mineSec };
+      };
+
+      let maxBatches = 0;
+      const maxQueueBatches = Math.min(500, Math.floor(budgetSec / waveSec) * lines);
+
+      if (mode === 'stock') {
+        let maxStock = Infinity;
+        for (const [inId, q] of inEntries) {
+          const have = Math.floor(inventory[inId] || 0);
+          maxStock = Math.min(maxStock, q > 0 ? Math.floor(have / q) : 0);
+        }
+        maxBatches = Math.min(maxQueueBatches, Number.isFinite(maxStock) ? maxStock : 0);
+      } else if (mode === 'buy') {
+        maxBatches = maxQueueBatches;
+      } else {
+        // Binary search exact max batches where mining missing ores + parallel prod <= budgetSec
+        let lo = 1;
+        let hi = maxQueueBatches;
+        while (lo <= hi) {
+          const mid = Math.floor((lo + hi) / 2);
+          if (timeForBatches(mid).totalSec <= budgetSec) {
+            maxBatches = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+      }
+
+      if (maxBatches < 1) continue;
+
+      const evalAtBatches = (batches) => {
+        if (batches < 1) return null;
+        const ev = evaluateRecipeAdvanced(r.id, batches, facId, sysId, {
+          stockRatio,
+          itemStockRatios,
+          valuationMode: mode === 'mine' ? 'farmed' : 'sell',
+          sellModel: 'instant',
+          includeMining: mode === 'mine',
+          miningReqs,
+          tiers,
+          selfCraftCosts,
+          allowS2,
+          inventory
+        }, D);
+        if (!ev || ev.lockedReason) return null;
+
+        const timing = timeForBatches(batches);
+        let missingBuyCostCr = 0;
+        const stockStatus = [];
+        let totalInHangar = 0;
+        let totalMissing = 0;
+
+        for (const [inId, q] of inEntries) {
+          const needed = batches * q;
+          const have = Math.floor(inventory[inId] || 0);
+          const usedFromHangar = Math.min(needed, have);
+          const missing = Math.max(0, needed - usedFromHangar);
+          totalInHangar += usedFromHangar;
+          totalMissing += missing;
+
+          let buyCost = 0;
+          let mineItemSec = 0;
+          if (missing > 0) {
+            if (mode === 'mine' && (miningReqs.miningSec[inId] || 0) > 0) {
+              mineItemSec = Math.round(missing * miningReqs.miningSec[inId]);
+            } else {
+              const st = resolveStockForItem(inId, sysId, stockRatio, itemStockRatios, D);
+              buyCost = Math.round(simulateMarketBuy(inId, missing, sysId, null, st, D).totalCredits);
+              missingBuyCostCr += buyCost;
+            }
+          }
+
+          stockStatus.push({
+            id: inId,
+            name: D.items[inId]?.name || inId,
+            needed,
+            inHangar: usedFromHangar,
+            missing,
+            buyCostCr: buyCost,
+            mineSec: mineItemSec
+          });
+        }
+
+        const lensCost = mode === 'mine' ? ev.lensWearCr : 0;
+        const cashNetProfit = mode === 'buy'
+          ? Math.round(ev.outputSellValue - ev.totalFees - missingBuyCostCr)
+          : (mode === 'mine'
+              ? Math.round(ev.outputSellValue - ev.totalFees - lensCost - missingBuyCostCr)
+              : Math.round(ev.outputSellValue - ev.totalFees));
+
+        return { batches, ev, timing, missingBuyCostCr, stockStatus, totalInHangar, totalMissing, lensCost, cashNetProfit };
+      };
+
+      let bestEval = null;
+      if (mode === 'buy' && maxBatches > 1) {
+        // In buy mode, market saturation can make maxQueueBatches less profitable than an intermediate batch count
+        const probes = Array.from(new Set([
+          1, 2, 5, 10, 20, 35, 60, 100, 160, 250, 380, maxBatches,
+          Math.max(1, Math.floor(maxBatches / 2)),
+          Math.max(1, Math.floor(maxBatches / 4))
+        ].filter((b) => b >= 1 && b <= maxBatches)));
+        for (const b of probes) {
+          const res = evalAtBatches(b);
+          if (res && res.cashNetProfit > 0 && (!bestEval || res.cashNetProfit > bestEval.cashNetProfit)) {
+            bestEval = res;
+          }
+        }
+      } else {
+        bestEval = evalAtBatches(maxBatches);
+      }
+
+      if (!bestEval || bestEval.cashNetProfit <= 0) continue;
+
+      const { batches: chosenBatches, ev, timing, missingBuyCostCr, stockStatus, totalInHangar, totalMissing, lensCost, cashNetProfit } = bestEval;
+      maxBatches = chosenBatches;
+
+      if (search) {
+        const outIds = Object.keys(ev.outputs || {});
+        const bi = [...inEntries.map(([k]) => k), ...outIds].map((id) => getBilingualSearchText(id, D)).join(' ');
+        const hay = `${ev.name} ${ev.facilityName} ${bi}`.toLowerCase();
+        if (!hay.includes(search)) continue;
+      }
+
+      const usedSec = Math.max(1, timing.totalSec);
+      const primaryOut = ev.outputList[0] || null;
+      candidates.push({
+        recipeId: r.id,
+        name: ev.name,
+        tier: ev.tier,
+        facilityId: facId,
+        facilityName: ev.facilityName,
+        lines,
+        batches: maxBatches,
+        prodSec: timing.prodSec,
+        mineSec: timing.mineSec,
+        usedSec,
+        utilizationPct: Math.min(100, Math.round((usedSec / budgetSec) * 100)),
+        outputList: ev.outputList,
+        primaryOutputId: primaryOut?.id || null,
+        primaryOutputQty: primaryOut?.totalQty || 0,
+        outputSellValue: ev.outputSellValue,
+        totalFees: ev.totalFees,
+        lensCost,
+        missingBuyCostCr,
+        netProfit: cashNetProfit,
+        effectiveCrPerHour: Math.round((cashNetProfit / usedSec) * 3600),
+        stockStatus,
+        hasAllInHangar: totalMissing === 0,
+        hasSomeInHangar: totalInHangar > 0
+      });
+    }
+
+    candidates.sort((a, b) => b.netProfit - a.netProfit || b.effectiveCrPerHour - a.effectiveCrPerHour);
+
+    return {
+      minutes,
+      budgetSec,
+      mode,
+      systemId: sysId,
+      shipName: miningReqs.shipName,
+      m3PerHour: miningReqs.m3PerHour,
+      totalCandidates: candidates.length,
+      results: candidates.slice(0, 30)
+    };
+  }
+
   const QA_SIGNATURE = Object.freeze({
     engine: 'SpaceGameCalc',
     author: 'Quiq Aerospace',
@@ -3958,6 +4184,7 @@
     computeMiningRequirements,
     summarizeInventoryLogistics,
     calculateLogisticsPlan,
+    planProductionForTimeWindow,
     compareReleaseTags
   };
 

@@ -2388,3 +2388,35 @@ body.overlay-mode .logistics-controls-grid {
   color: var(--muted);
   margin-top: auto;
 }
+
+/* ---------- Zeit-Planer Subtab (Ziel-Rechner) ---------- */
+.goal-subtab-panel { display: none; }
+.goal-subtab-panel.active { display: block; }
+.time-plan-controls {
+  display: grid;
+  grid-template-columns: 0.75fr 1.4fr 1.1fr;
+  gap: 10px;
+}
+.time-plan-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+}
+.time-plan-card.best {
+  border-left: 3px solid var(--accent);
+}
+.time-plan-ing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+body.overlay-mode .time-plan-controls {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 720px) {
+  .time-plan-controls {
+    grid-template-columns: 1fr;
+  }
+}
