@@ -108,6 +108,9 @@
         <button id="btn-font-size" class="header-icon-btn header-fontsize-btn" type="button" title="Schriftgröße anpassen (100 %)" aria-label="Schriftgröße anpassen" aria-expanded="false" aria-controls="font-size-popover">
           <span class="fontsize-glyph" aria-hidden="true">Aa</span>
         </button>
+        <button id="btn-theme-picker" class="header-icon-btn" type="button" title="App-Theme / Farbauswahl" aria-label="App-Theme wählen" aria-expanded="false" aria-controls="theme-picker-popover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
         <button id="btn-layout-toggle" class="header-icon-btn" type="button" title="Zwischen Kompakt-Overlay und Dashboard wechseln" aria-label="Ansicht wechseln">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
         </button>
@@ -129,6 +132,30 @@
           <button class="btn-mini active" type="button" data-font-preset="100">Standard (100 %)</button>
           <button class="btn-mini" type="button" data-font-preset="115">Groß (115 %)</button>
           <button class="btn-mini" type="button" data-font-preset="130">XL (130 %)</button>
+        </div>
+      </div>
+      <div id="theme-picker-popover" class="theme-picker-popover" role="dialog" aria-label="App-Theme Farbauswahl" hidden>
+        <div class="font-pop-head">
+          <span class="font-pop-title">APP-THEME / FARBE</span>
+          <strong id="lbl-app-theme" class="param-accent">Standard - Gelb</strong>
+        </div>
+        <div class="theme-option-grid">
+          <button type="button" class="theme-swatch-btn active" data-theme-choice="amber">
+            <span class="theme-swatch-dot" style="background:#F5B700;"></span>
+            <span>Standard - Gelb</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-choice="verse">
+            <span class="theme-swatch-dot" style="background:#A855F7;"></span>
+            <span>Verse - Lila</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-choice="mechanic">
+            <span class="theme-swatch-dot" style="background:#38BDF8;"></span>
+            <span>Mechanic - Blau</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-choice="medic">
+            <span class="theme-swatch-dot" style="background:#EF4444;"></span>
+            <span>Medic - Rot</span>
+          </button>
         </div>
       </div>
     </header>

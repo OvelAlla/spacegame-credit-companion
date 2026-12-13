@@ -34,6 +34,7 @@
     activeGuideSubtab: 'weasel',
     activeTimerSubtab: 'routes',
     activeGoalSubtab: 'tree',
+    appTheme: 'amber',
     timePlanMinutes: 45,
     timePlanMode: 'mine',
     timePlanSearch: '',
@@ -711,6 +712,44 @@
   }
 
   let isFontPopoverOpen = false;
+  let isThemePopoverOpen = false;
+
+  const APP_THEMES = {
+    amber: 'Standard - Gelb',
+    verse: 'Verse - Lila',
+    mechanic: 'Mechanic - Blau',
+    medic: 'Medic - Rot'
+  };
+
+  function applyAppTheme(themeId) {
+    const id = APP_THEMES[themeId] ? themeId : 'amber';
+    state.appTheme = id;
+    if (document.body) {
+      if (id === 'amber') document.body.removeAttribute('data-theme');
+      else document.body.setAttribute('data-theme', id);
+    }
+    const lbl = document.getElementById('lbl-app-theme');
+    if (lbl) lbl.textContent = APP_THEMES[id];
+    document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.themeChoice === id);
+    });
+    const btn = document.getElementById('btn-theme-picker');
+    if (btn) {
+      btn.title = `App-Theme: ${APP_THEMES[id]}`;
+      btn.classList.toggle('active', isThemePopoverOpen || id !== 'amber');
+    }
+  }
+
+  function setThemePopoverOpen(open) {
+    const pop = document.getElementById('theme-picker-popover');
+    const btn = document.getElementById('btn-theme-picker');
+    isThemePopoverOpen = Boolean(open);
+    if (pop) pop.hidden = !isThemePopoverOpen;
+    if (btn) {
+      btn.setAttribute('aria-expanded', isThemePopoverOpen ? 'true' : 'false');
+      btn.classList.toggle('active', isThemePopoverOpen || (state.appTheme && state.appTheme !== 'amber'));
+    }
+  }
 
   function applyFontScale(rawPct) {
     const num = Number(rawPct);
@@ -1882,6 +1921,9 @@
         if (isFontPopoverOpen) {
           setFontPopoverOpen(false);
         }
+        if (isThemePopoverOpen) {
+          setThemePopoverOpen(false);
+        }
       }
       if (e.ctrlKey && !e.altKey && !e.shiftKey) {
         if (e.key === '+' || e.key === '=') {
@@ -1944,6 +1986,27 @@
     document.querySelectorAll('[data-font-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         applyFontScale(Number(btn.dataset.fontPreset));
+        saveState();
+      });
+    });
+
+    const btnThemePicker = document.getElementById('btn-theme-picker');
+    const themePopover = document.getElementById('theme-picker-popover');
+    if (btnThemePicker && themePopover) {
+      btnThemePicker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isFontPopoverOpen) setFontPopoverOpen(false);
+        setThemePopoverOpen(!isThemePopoverOpen);
+      });
+      document.addEventListener('click', (e) => {
+        if (!isThemePopoverOpen) return;
+        if (themePopover.contains(e.target) || btnThemePicker.contains(e.target)) return;
+        setThemePopoverOpen(false);
+      });
+    }
+    document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyAppTheme(btn.dataset.themeChoice);
         saveState();
       });
     });
@@ -2305,6 +2368,7 @@
   }
 
   function boot() {
+    applyAppTheme(state.appTheme || 'amber');
     applyFontScale(state.fontScalePct != null ? state.fontScalePct : 100);
     initLayoutMode();
     populateSelectors();
