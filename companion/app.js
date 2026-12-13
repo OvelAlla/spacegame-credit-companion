@@ -8,7 +8,7 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
-  const APP_RELEASE_TAG = 'v0.6.1-alpha.6';
+  const APP_RELEASE_TAG = 'v0.6.1-alpha.7';
   const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
   const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
