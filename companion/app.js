@@ -37,6 +37,9 @@
     timePlanMinutes: 45,
     timePlanMode: 'mine',
     timePlanSearch: '',
+    battlePilotName: 'Quiq Pilot',
+    battleShipId: 'hull_allrounder',
+    battleLeaderboard: [],
     systemId: 'system_1',
     shipId: 'hull_starter_utility',
     cargoCapacity: 121,
@@ -156,7 +159,8 @@
         weaselChecklist: parsed.weaselChecklist && typeof parsed.weaselChecklist === 'object' ? parsed.weaselChecklist : {},
         savedLoadouts: Array.isArray(parsed.savedLoadouts) ? parsed.savedLoadouts : [],
         routeRuns: Array.isArray(parsed.routeRuns) ? parsed.routeRuns : [],
-        activeRouteTimer: parsed.activeRouteTimer && typeof parsed.activeRouteTimer === 'object' ? parsed.activeRouteTimer : null
+        activeRouteTimer: parsed.activeRouteTimer && typeof parsed.activeRouteTimer === 'object' ? parsed.activeRouteTimer : null,
+        battleLeaderboard: Array.isArray(parsed.battleLeaderboard) ? parsed.battleLeaderboard : []
       };
     } catch {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1830,6 +1834,9 @@
     Extra.renderFitting(ctx);
     Extra.renderGoalCalculator(ctx);
     if (typeof Extra.renderTimePlanner === 'function') Extra.renderTimePlanner(ctx);
+    if (window.SpaceGameBattleUI && typeof window.SpaceGameBattleUI.renderBattleUI === 'function') {
+      window.SpaceGameBattleUI.renderBattleUI(ctx);
+    }
     Extra.renderTimersList(ctx);
     Extra.renderSessionPanel(ctx);
     Extra.renderColony(ctx);
@@ -2314,6 +2321,9 @@
     Guide.initFittingSubtabsAndTools(ctx);
     Guide.initGlobalSearch(ctx);
     Loadouts.initLoadoutsAndRouteTimer(ctx);
+    if (window.SpaceGameBattleUI && typeof window.SpaceGameBattleUI.initBattleUI === 'function') {
+      window.SpaceGameBattleUI.initBattleUI(ctx);
+    }
     bindEvents();
     renderAll();
     Extra.startClockTick(ctx);

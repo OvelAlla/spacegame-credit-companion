@@ -1062,7 +1062,8 @@
       { kind: 'Guide', label: 'Fokuslinsen Vergleich (Normal / Hart / Präzision)', keywords: 'fokuslinse harte präzisionslinse linsen zyklen abbau', action: { type: 'guide', sub: 'basics' } },
       { kind: 'Guide', label: 'System-Atlas (tau Ceti, 40 Eridani B, Procyon, epsilon Eridani)', keywords: 'systeme atlas erz werft deuterium kolonie pvp märzbach', action: { type: 'guide', sub: 'atlas' } },
       { kind: 'Rechner', label: 'Warp & Sprungantrieb-Rechner', keywords: 'warp sprungantrieb tank treibstoff verschleiss reparatur au', action: { type: 'fit_sub', sub: 'warp' } },
-      { kind: 'Rechner', label: 'Zeit-Planer: Was schaffe ich in X Minuten?', keywords: 'zeit planer x minuten produktionsplaner hangar beschaffen zeitfenster', action: { type: 'goal_sub', sub: 'time' } }
+      { kind: 'Rechner', label: 'Zeit-Planer: Was schaffe ich in X Minuten?', keywords: 'zeit planer x minuten produktionsplaner hangar beschaffen zeitfenster', action: { type: 'goal_sub', sub: 'time' } },
+      { kind: 'Minigame', label: 'Pocket Battle: Pixel-Schiffskampf & Win Streak', keywords: 'pocket battle minigame spiel pokemon kampf streak top list pixel schiff', action: { type: 'tab', tab: 'battle' } }
     ];
 
     for (const s of DATA.ships || []) {
@@ -1151,6 +1152,8 @@
       } else if (a.type === 'goal_sub') {
         ctx.switchTab('goal');
         if (typeof ctx.switchGoalSubtab === 'function') ctx.switchGoalSubtab(a.sub);
+      } else if (a.type === 'tab') {
+        ctx.switchTab(a.tab);
       } else if (a.type === 'ship') {
         ctx.openShipInFitting(a.id);
       } else if (a.type === 'module') {

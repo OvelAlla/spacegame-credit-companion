@@ -62,6 +62,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span class="tab-label">PvE-Kampf</span>
         </button>
+        <button class="tab-btn" data-tab="battle" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="tab-label">Pocket Battle</span>
+        </button>
       </nav>
       <div class="nav-drawer-foot">
         <div>SPACE GAME <strong id="drawer-version">0.6.1-alpha</strong></div>
@@ -693,6 +697,7 @@
           <button class="btn-ghost active" data-timer-subtab="routes">Route-Tracker &amp; Stats</button>
           <button class="btn-ghost" data-timer-subtab="countdowns">Countdown-Timer</button>
           <button class="btn-ghost" data-timer-subtab="session">Session &amp; OBS</button>
+          <button id="btn-timers-open-battle" class="btn-mini accent-btn" type="button" style="margin-left:auto;">⚔️ Wartezeit überbrücken: Pocket Battle →</button>
         </div>
 
         <div id="timer-subtab-routes" class="timer-subtab-panel active">
@@ -1176,6 +1181,40 @@
           <div id="guide-atlas-content"></div>
         </div>
       </section>
+
+      <!-- TAB 9: POCKET BATTLE MINIGAME -->
+      <section id="tab-battle" class="tab-panel">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Pocket Battle · Schiffskampf-Minigame</h2>
+            <div class="btn-group">
+              <button id="btn-battle-random-ship" class="btn-mini" type="button">🎲 Zufalls-Schiff</button>
+              <button id="btn-battle-new-run" class="btn-mini accent-btn" type="button">🔄 Neuen Run starten</button>
+            </div>
+          </div>
+
+          <div class="battle-setup-row">
+            <div class="field">
+              <label for="battle-pilot-name">Pilotenname (für Top List)</label>
+              <input id="battle-pilot-name" type="text" maxlength="24" placeholder="Quiq Pilot" />
+            </div>
+            <div class="field">
+              <label for="battle-ship-select">Dein Pixel-Schiff</label>
+              <select id="battle-ship-select"></select>
+            </div>
+          </div>
+
+          <div id="battle-stage-wrap"></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <div class="panel-head">
+            <h2>Lokale TOP LIST (Hall of Fame · Win Streaks)</h2>
+            <button id="btn-battle-clear-lb" class="btn-mini danger" type="button">Liste leeren</button>
+          </div>
+          <div id="battle-leaderboard-list" class="card-list"></div>
+        </div>
+      </section>
     </main>
 
     <footer class="hud-footer">
@@ -1240,6 +1279,7 @@
   <script src="calculator.js"></script>
   <script src="guard.js"></script>
   <script src="ui-extra.js"></script>
+  <script src="ui-battle.js"></script>
   <script src="ui-guide.js"></script>
   <script src="ui-loadouts.js"></script>
   <script src="ui-market.js"></script>
