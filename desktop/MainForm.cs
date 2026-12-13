@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -11,6 +14,9 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Windows.Globalization;
+using Windows.Graphics.Imaging;
+using Windows.Media.Ocr;
 
 namespace SpaceGameCompanion;
 
@@ -702,6 +708,16 @@ internal sealed class MainForm : Form
                         bool openModal = root.TryGetProperty("openModal", out var omProp) && omProp.ValueKind == JsonValueKind.True;
                         _ = CheckForUpdatesAsync(openModal);
                     }
+                    else if (msgType == "hangarOcr")
+                    {
+                        string source = root.TryGetProperty("source", out var srcProp) && srcProp.ValueKind == JsonValueKind.String
+                            ? (srcProp.GetString() ?? "clipboard")
+                            : "clipboard";
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke(new Action(() => HandleHangarOcrRequest(source)));
+                        }
+                    }
                 }
                 catch
                 {
@@ -822,6 +838,152 @@ internal sealed class MainForm : Form
                 ok = false,
                 openModal,
                 error = ex.Message
+            });
+        }
+    }
+
+    private void HandleHangarOcrRequest(string source)
+    {
+        try
+        {
+            Bitmap? sourceBmp = null;
+            if (string.Equals(source, "file", StringComparison.OrdinalIgnoreCase))
+            {
+                using var dlg = new OpenFileDialog
+                {
+                    Title = "Hangar-Screenshot auswählen (Experimentell)",
+                    Filter = "Bilddateien (*.png;*.jpg;*.jpeg;*.bmp;*.webp)|*.png;*.jpg;*.jpeg;*.bmp;*.webp|Alle Dateien (*.*)|*.*",
+                    Multiselect = false
+                };
+                if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(dlg.FileName))
+                {
+                    PostUpdateCheckResult(new { type = "hangarOcrResult", ok = false, cancelled = true, source });
+                    return;
+                }
+                using var loaded = Image.FromFile(dlg.FileName);
+                sourceBmp = new Bitmap(loaded);
+            }
+            else
+            {
+                if (!Clipboard.ContainsImage())
+                {
+                    PostUpdateCheckResult(new
+                    {
+                        type = "hangarOcrResult",
+                        ok = false,
+                        cancelled = false,
+                        source,
+                        error = "Kein Bild in der Zwischenablage gefunden. Tipp: Im Spiel mit Win+Shift+S einen Bereich vom Hangar kopieren und dann erneut klicken."
+                    });
+                    return;
+                }
+                using var clipImg = Clipboard.GetImage();
+                if (clipImg == null)
+                {
+                    PostUpdateCheckResult(new
+                    {
+                        type = "hangarOcrResult",
+                        ok = false,
+                        cancelled = false,
+                        source,
+                        error = "Zwischenablage-Bild konnte nicht gelesen werden."
+                    });
+                    return;
+                }
+                sourceBmp = new Bitmap(clipImg);
+            }
+
+            _ = Task.Run(() => RunHangarOcrAsync(sourceBmp, source));
+        }
+        catch (Exception ex)
+        {
+            PostUpdateCheckResult(new
+            {
+                type = "hangarOcrResult",
+                ok = false,
+                cancelled = false,
+                source,
+                error = $"Screenshot konnte nicht geladen werden: {ex.Message}"
+            });
+        }
+    }
+
+    private async Task RunHangarOcrAsync(Bitmap rawBmp, string source)
+    {
+        try
+        {
+            using (rawBmp)
+            {
+                int scale = rawBmp.Width < 1600 ? 2 : 1;
+                using var workBmp = new Bitmap(rawBmp.Width * scale, rawBmp.Height * scale, PixelFormat.Format32bppArgb);
+                using (var g = Graphics.FromImage(workBmp))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.SmoothingMode = SmoothingMode.HighQuality;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.DrawImage(rawBmp, 0, 0, workBmp.Width, workBmp.Height);
+                }
+
+                using var ms = new MemoryStream();
+                workBmp.Save(ms, ImageFormat.Png);
+                ms.Position = 0;
+
+                using var ras = ms.AsRandomAccessStream();
+                var decoder = await BitmapDecoder.CreateAsync(ras);
+                using var softwareBmp = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
+
+                OcrEngine? engine =
+                    OcrEngine.TryCreateFromLanguage(new Language("de-DE")) ??
+                    OcrEngine.TryCreateFromUserProfileLanguages() ??
+                    OcrEngine.TryCreateFromLanguage(new Language("en-US"));
+
+                if (engine == null)
+                {
+                    PostUpdateCheckResult(new
+                    {
+                        type = "hangarOcrResult",
+                        ok = false,
+                        cancelled = false,
+                        source,
+                        error = "Windows-OCR-Engine (de-DE / en-US) ist auf diesem System nicht verfügbar."
+                    });
+                    return;
+                }
+
+                OcrResult ocrResult = await engine.RecognizeAsync(softwareBmp);
+                var lines = new List<object>();
+                foreach (var line in ocrResult.Lines)
+                {
+                    var words = line.Words.Select(w => new
+                    {
+                        text = w.Text,
+                        x = Math.Round(w.BoundingRect.X, 1),
+                        y = Math.Round(w.BoundingRect.Y, 1),
+                        w = Math.Round(w.BoundingRect.Width, 1),
+                        h = Math.Round(w.BoundingRect.Height, 1)
+                    }).ToList();
+                    lines.Add(new { text = line.Text, words });
+                }
+
+                PostUpdateCheckResult(new
+                {
+                    type = "hangarOcrResult",
+                    ok = true,
+                    source,
+                    rawText = ocrResult.Text,
+                    lines
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            PostUpdateCheckResult(new
+            {
+                type = "hangarOcrResult",
+                ok = false,
+                cancelled = false,
+                source,
+                error = $"Windows-OCR fehlgeschlagen: {ex.Message}"
             });
         }
     }

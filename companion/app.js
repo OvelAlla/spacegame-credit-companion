@@ -778,6 +778,166 @@
     }
   }
 
+  let ocrPreviewRows = [];
+
+  function openHangarOcrModal() {
+    const modal = document.getElementById('hangar-ocr-modal');
+    if (!modal) return;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeHangarOcrModal() {
+    const modal = document.getElementById('hangar-ocr-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function setOcrControlsBusy(busy) {
+    const b1 = document.getElementById('btn-ocr-clipboard');
+    const b2 = document.getElementById('btn-ocr-file');
+    if (b1) b1.disabled = busy;
+    if (b2) b2.disabled = busy;
+  }
+
+  function renderHangarOcrPreview(parsed, rawText) {
+    const previewEl = document.getElementById('hangar-ocr-preview');
+    const actionsEl = document.getElementById('hangar-ocr-actions');
+    if (!previewEl || !actionsEl) return;
+
+    ocrPreviewRows = (parsed && parsed.matched ? parsed.matched : []).map((r) => ({
+      ...r,
+      checked: r.confidence !== 'uncertain' && !r.warnHigh
+    }));
+
+    if (ocrPreviewRows.length === 0) {
+      previewEl.hidden = false;
+      actionsEl.hidden = true;
+      const rawSnippet = rawText ? `<details style="margin-top:6px;"><summary class="muted">Erkannter Rohtext anzeigen</summary><pre class="muted" style="white-space:pre-wrap;margin-top:4px;">${esc(rawText)}</pre></details>` : '';
+      previewEl.innerHTML = `<div class="muted">Keine bekannten Items aus der Datenbank erkannt. Tipp: Möglichst nur die Item-Liste (Name + Menge) mit <strong>Win + Shift + S</strong> ausschneiden.</div>${rawSnippet}`;
+      return;
+    }
+
+    const rowsHtml = ocrPreviewRows.map((r, idx) => {
+      const isWarn = r.confidence !== 'exact' || r.qtyMissing || r.warnHigh;
+      const badgeText = r.warnHigh
+        ? '⚠ Hohe Menge prüfen'
+        : (r.qtyMissing ? '⚠ Menge prüfen' : (r.confidence === 'exact' ? '✓ Sicher' : '⚠ Unsicher / Prüfen'));
+      const badgeCls = isWarn ? 'warn' : 'green';
+      return `
+        <div class="hangar-ocr-row${isWarn ? ' uncertain' : ''}">
+          <input type="checkbox" data-ocr-chk="${idx}" ${r.checked ? 'checked' : ''} aria-label="${esc(r.name)} übernehmen" />
+          <div style="flex:1; min-width:150px;">
+            <div><strong>${esc(r.name)}</strong> <span class="badge ${badgeCls}">${esc(badgeText)}</span></div>
+            <div class="muted" style="font-size:calc(11px * var(--font-scale, 1));">OCR: ${esc((r.rawLines || []).join(' | '))}</div>
+          </div>
+          <input type="number" min="1" max="1000000" value="${r.qty}" data-ocr-qty="${idx}" aria-label="Menge für ${esc(r.name)}" />
+        </div>
+      `;
+    }).join('');
+
+    const unmatched = (parsed && parsed.unmatchedLines) || [];
+    const unmatchedHtml = unmatched.length > 0
+      ? `<details style="margin-top:6px;"><summary class="muted">Nicht zugeordnete Zeilen (${unmatched.length})</summary><pre class="muted" style="white-space:pre-wrap;margin-top:4px;">${esc(unmatched.join('\n'))}</pre></details>`
+      : '';
+
+    previewEl.hidden = false;
+    actionsEl.hidden = false;
+    previewEl.innerHTML = rowsHtml + unmatchedHtml;
+
+    previewEl.querySelectorAll('[data-ocr-chk]').forEach((cb) => {
+      cb.addEventListener('change', (e) => {
+        const i = Number(e.target.dataset.ocrChk);
+        if (ocrPreviewRows[i]) ocrPreviewRows[i].checked = e.target.checked;
+      });
+    });
+
+    previewEl.querySelectorAll('[data-ocr-qty]').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const i = Number(e.target.dataset.ocrQty);
+        if (ocrPreviewRows[i]) {
+          ocrPreviewRows[i].qty = Math.max(1, Math.min(1000000, Math.floor(Number(e.target.value) || 1)));
+        }
+      });
+    });
+  }
+
+  function handleHangarOcrResult(msg) {
+    setOcrControlsBusy(false);
+    const statusEl = document.getElementById('hangar-ocr-status');
+    const previewEl = document.getElementById('hangar-ocr-preview');
+    const actionsEl = document.getElementById('hangar-ocr-actions');
+
+    if (!msg || msg.cancelled) {
+      if (statusEl) statusEl.textContent = 'Dateiauswahl abgebrochen.';
+      return;
+    }
+    if (!msg.ok) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--warn, #f59e0b);">${esc(msg.error || 'OCR fehlgeschlagen.')}</span>`;
+      if (previewEl) previewEl.hidden = true;
+      if (actionsEl) actionsEl.hidden = true;
+      return;
+    }
+
+    const parsed = Calc.parseHangarOcrLines(msg.lines || []);
+    if (statusEl) {
+      statusEl.textContent = `${parsed.matched.length} Item(s) erkannt. Bitte Mengen prüfen und Übernahme wählen.`;
+    }
+    renderHangarOcrPreview(parsed, msg.rawText || '');
+  }
+
+  function initHangarOcrUI() {
+    if (!isNativeOverlay || !hasWebViewHost()) return;
+    const triggerBtn = document.getElementById('btn-hangar-ocr');
+    if (triggerBtn) {
+      triggerBtn.hidden = false;
+      triggerBtn.addEventListener('click', openHangarOcrModal);
+    }
+
+    const closeBtn = document.getElementById('btn-hangar-ocr-close');
+    const modal = document.getElementById('hangar-ocr-modal');
+    if (closeBtn) closeBtn.addEventListener('click', closeHangarOcrModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeHangarOcrModal();
+      });
+    }
+
+    const requestScan = (source) => {
+      const statusEl = document.getElementById('hangar-ocr-status');
+      if (statusEl) statusEl.textContent = 'Windows-OCR liest Screenshot...';
+      setOcrControlsBusy(true);
+      try {
+        window.chrome.webview.postMessage({ type: 'hangarOcr', source });
+      } catch {
+        setOcrControlsBusy(false);
+      }
+    };
+
+    const btnClip = document.getElementById('btn-ocr-clipboard');
+    const btnFile = document.getElementById('btn-ocr-file');
+    if (btnClip) btnClip.addEventListener('click', () => requestScan('clipboard'));
+    if (btnFile) btnFile.addEventListener('click', () => requestScan('file'));
+
+    const applyRows = (replaceMode) => {
+      const chosen = ocrPreviewRows.filter((r) => r.checked && r.qty > 0);
+      if (chosen.length === 0) return;
+      if (replaceMode) state.inventory = {};
+      for (const r of chosen) {
+        state.inventory[r.itemId] = (state.inventory[r.itemId] || 0) + r.qty;
+      }
+      saveState();
+      renderAll();
+      closeHangarOcrModal();
+    };
+
+    const btnAdd = document.getElementById('btn-ocr-apply-add');
+    const btnRep = document.getElementById('btn-ocr-apply-replace');
+    if (btnAdd) btnAdd.addEventListener('click', () => applyRows(false));
+    if (btnRep) btnRep.addEventListener('click', () => applyRows(true));
+  }
+
   function initLayoutMode() {
     const params = new URLSearchParams(window.location.search);
     const ovToken = params.get('ovtoken');
@@ -834,6 +994,8 @@
               applyOverlayOpacity(msg.pct, true);
             } else if (msg.type === 'updateCheckResult') {
               applyUpdateCheckResult(msg, Boolean(msg.openModal), false);
+            } else if (msg.type === 'hangarOcrResult') {
+              handleHangarOcrResult(msg);
             } else if (msg.type === 'hostState' || msg.type === 'topMostChanged') {
               if (msg.topMost !== undefined) {
                 overlayTopMost = Boolean(msg.topMost);
@@ -852,6 +1014,7 @@
       applyOverlayOpacity(state.overlayOpacityPct != null ? state.overlayOpacityPct : 100);
       updateTopMostUI();
       if (hasWebViewHost()) {
+        initHangarOcrUI();
         try {
           window.chrome.webview.postMessage({ type: 'getHostState' });
         } catch {}
@@ -1704,6 +1867,10 @@
         const updModal = document.getElementById('update-modal');
         if (updModal && updModal.classList.contains('open')) {
           closeUpdateModal();
+        }
+        const ocrModal = document.getElementById('hangar-ocr-modal');
+        if (ocrModal && ocrModal.classList.contains('open')) {
+          closeHangarOcrModal();
         }
         if (isFontPopoverOpen) {
           setFontPopoverOpen(false);

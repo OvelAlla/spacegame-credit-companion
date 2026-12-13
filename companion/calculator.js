@@ -4129,6 +4129,179 @@
     };
   }
 
+  function levenshteinDist(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = new Array(n + 1);
+    for (let j = 0; j <= n; j++) dp[j] = j;
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j];
+        dp[j] = a[i - 1] === b[j - 1]
+          ? prev
+          : 1 + Math.min(prev, dp[j], dp[j - 1]);
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  }
+
+  function normOcrText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/ß/g, 'ss')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function parseOcrQtyToken(tok) {
+    const s = String(tok || '').trim();
+    if (!s) return 0;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+      return Number(s.replace(/[.,]/g, ''));
+    }
+    const digits = s.replace(/[^\d]/g, '');
+    return digits ? Number(digits) : 0;
+  }
+
+  /**
+   * Experimental (.exe-only): Parse WinRT OCR lines from a hangar screenshot into candidate item matches.
+   * Never mutates inventory directly; returns matched items with confidence flags for user confirmation.
+   */
+  function parseHangarOcrLines(lines, data) {
+    const D = getData(data);
+    const candidates = [];
+    for (const it of Object.values(D.items || {})) {
+      if (!it || it.id === 'credits' || it.id === 'energy') continue;
+      const deNorm = normOcrText(it.name);
+      if (deNorm) candidates.push({ id: it.id, name: it.name, norm: deNorm });
+      const en = getEnglishItemName(it.id);
+      const enNorm = normOcrText(en);
+      if (enNorm && enNorm !== deNorm) {
+        candidates.push({ id: it.id, name: it.name, norm: enNorm });
+      }
+    }
+
+    const byItemId = new Map();
+    const unmatchedLines = [];
+
+    for (const rawLine of (lines || [])) {
+      const rawText = (typeof rawLine === 'string' ? rawLine : (rawLine && rawLine.text) || '').trim();
+      if (!rawText || rawText.length < 2) continue;
+
+      // Strip volume annotations like "(0.4 m³)" or "120 m3" before extracting item count
+      const cleaned = rawText
+        .replace(/\(\s*\d+(?:[.,]\d+)?\s*m[³3]?\s*\)/gi, ' ')
+        .replace(/\b\d+(?:[.,]\d+)?\s*m[³3]\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleaned) continue;
+
+      let qty = 0;
+      let namePart = cleaned;
+
+      let m = cleaned.match(/^\s*(\d[\d.,]*)\s*[x×]?\s+(.+?)\s*$/i);
+      if (m) {
+        qty = parseOcrQtyToken(m[1]);
+        namePart = m[2];
+      } else {
+        m = cleaned.match(/^(.+?)\s*[:\-–—]?\s*[x×]?\s*(\d[\d.,]*)\s*(?:stk\.?|st\.?|x)?\s*$/i);
+        if (m) {
+          namePart = m[1];
+          qty = parseOcrQtyToken(m[2]);
+        }
+      }
+
+      const normName = normOcrText(namePart);
+      if (!normName || normName.length < 2) {
+        unmatchedLines.push(rawText);
+        continue;
+      }
+
+      let best = null;
+      let confidence = 'uncertain';
+
+      // 1. Exact normalized match
+      const exactHit = candidates.find((c) => c.norm === normName);
+      if (exactHit) {
+        best = exactHit;
+        confidence = 'exact';
+      } else {
+        // 2. Longest contained/prefix match
+        let longest = null;
+        for (const c of candidates) {
+          if (c.norm.length >= 4 && (normName.includes(c.norm) || c.norm.includes(normName))) {
+            if (!longest || c.norm.length > longest.norm.length) longest = c;
+          }
+        }
+        if (longest && Math.abs(longest.norm.length - normName.length) <= 6) {
+          best = longest;
+          confidence = 'fuzzy';
+        } else {
+          // 3. Levenshtein fuzzy match for minor OCR typos (e.g. "Si1izium")
+          let minDist = Infinity;
+          let closest = null;
+          for (const c of candidates) {
+            if (Math.abs(c.norm.length - normName.length) > 3) continue;
+            const d = levenshteinDist(normName, c.norm);
+            const maxAllowed = Math.max(1, Math.floor(c.norm.length * 0.25));
+            if (d <= maxAllowed && d < minDist) {
+              minDist = d;
+              closest = c;
+            }
+          }
+          if (closest) {
+            best = closest;
+            confidence = 'uncertain';
+          }
+        }
+      }
+
+      if (!best) {
+        unmatchedLines.push(rawText);
+        continue;
+      }
+
+      const finalQty = qty > 0 ? Math.min(1000000, Math.round(qty)) : 1;
+      const qtyMissing = qty <= 0;
+      const warnHigh = finalQty > 50000;
+      const rowConf = (qtyMissing || warnHigh) && confidence === 'exact' ? 'fuzzy' : confidence;
+
+      if (byItemId.has(best.id)) {
+        const prev = byItemId.get(best.id);
+        prev.qty = Math.min(1000000, prev.qty + finalQty);
+        prev.warnHigh = prev.qty > 50000;
+        if (rowConf === 'uncertain' || (rowConf === 'fuzzy' && prev.confidence === 'exact')) {
+          prev.confidence = rowConf;
+        }
+        prev.rawLines.push(rawText);
+      } else {
+        byItemId.set(best.id, {
+          itemId: best.id,
+          name: best.name,
+          qty: finalQty,
+          confidence: rowConf,
+          qtyMissing,
+          warnHigh,
+          rawLines: [rawText]
+        });
+      }
+    }
+
+    return {
+      matched: Array.from(byItemId.values()),
+      unmatchedLines
+    };
+  }
+
   const QA_SIGNATURE = Object.freeze({
     engine: 'SpaceGameCalc',
     author: 'Quiq Aerospace',
@@ -4185,6 +4358,7 @@
     summarizeInventoryLogistics,
     calculateLogisticsPlan,
     planProductionForTimeWindow,
+    parseHangarOcrLines,
     compareReleaseTags
   };
 

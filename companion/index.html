@@ -374,6 +374,7 @@
                 <button id="btn-preset-silicate" class="btn-mini">160 Silikat</button>
                 <button id="btn-preset-scrap" class="btn-mini">60 Schrott groß</button>
                 <button id="btn-clear-inv" class="btn-mini danger">Leeren</button>
+                <button id="btn-hangar-ocr" class="btn-mini" type="button" hidden title="Experimentell (nur .exe): Hangar-Screenshot per Windows-OCR einlesen &amp; vor Übernahme prüfen">📸 Hangar-Import <span class="badge warn" style="padding:1px 4px;">EXP</span></button>
               </div>
             </div>
 
@@ -1206,6 +1207,32 @@
         </div>
       </div>
       <div id="update-modal-body" class="update-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hangar Screenshot OCR Modal (.exe only, Experimental) -->
+  <div id="hangar-ocr-modal" class="search-modal-backdrop" aria-hidden="true">
+    <div class="search-modal hangar-ocr-modal-card" role="dialog" aria-label="Hangar-Screenshot Import (Experimentell)">
+      <div class="search-modal-head">
+        <span class="badge warn">EXPERIMENTELL · NUR .EXE</span>
+        <strong>Hangar-Import per Screenshot</strong>
+        <button id="btn-hangar-ocr-close" class="btn-mini danger" type="button" style="margin-left:auto;">Esc</button>
+      </div>
+      <div class="hangar-ocr-body">
+        <div class="hangar-ocr-warn">
+          <strong>Hinweis:</strong> Automatische Texterkennung (Windows-OCR, 100 % offline) kann bei unscharfen, skalierten oder überlagerten Screenshots Ziffern oder Namen verlesen. <strong>Bitte alle erkannten Mengen vor dem Übernehmen prüfen!</strong>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="btn-ocr-clipboard" class="btn-primary" type="button">📋 Aus Zwischenablage scannen (Win+Shift+S)</button>
+          <button id="btn-ocr-file" class="btn-mini" type="button">🖼️ Screenshot-Datei wählen...</button>
+        </div>
+        <div id="hangar-ocr-status" class="muted" style="margin-top:8px;">Bereit. Tipp: Im Spiel mit <strong>Win + Shift + S</strong> den Hangar/Frachtraum markieren und dann auf „Aus Zwischenablage scannen“ klicken.</div>
+        <div id="hangar-ocr-preview" class="hangar-ocr-preview" hidden></div>
+        <div id="hangar-ocr-actions" class="btn-row" style="margin-top:10px; justify-content:flex-end;" hidden>
+          <button id="btn-ocr-apply-add" class="btn-mini" type="button">+ Zum Hangar addieren</button>
+          <button id="btn-ocr-apply-replace" class="btn-primary" type="button">✓ Hangar damit ersetzen</button>
+        </div>
+      </div>
     </div>
   </div>
 

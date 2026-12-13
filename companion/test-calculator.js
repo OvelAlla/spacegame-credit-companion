@@ -559,4 +559,20 @@ const tpBuy = Calc.planProductionForTimeWindow({
 assert.ok(tpBuy.results.length > 0, 'Buy mode must find profitable recipes even with empty hangar');
 assert.ok(tpBuy.results.every((r) => r.mineSec === 0), 'Buy mode must have 0 mining seconds');
 
+// 27. Hangar Screenshot OCR Parser (Experimental, .exe-only)
+const ocrParsed = Calc.parseHangarOcrLines([
+  { text: 'Eisen 175' },
+  { text: '49x Nickel' },
+  { text: 'Silizium (0.4 m³) 1.250' },
+  { text: 'Si1izium 50' },
+  { text: 'Unbekanntes UI-Element XYZ' }
+]);
+const ocrById = Object.fromEntries(ocrParsed.matched.map((m) => [m.itemId, m]));
+assert.strictEqual(ocrById.mat_iron.qty, 175, 'OCR parser must extract trailing quantity');
+assert.strictEqual(ocrById.mat_iron.confidence, 'exact', 'Exact DE name must have exact confidence');
+assert.strictEqual(ocrById.mat_nickel.qty, 49, 'OCR parser must extract leading 49x quantity');
+assert.strictEqual(ocrById.mat_silicon.qty, 1300, 'OCR parser must merge duplicate/fuzzy silicon rows (1250 + 50)');
+assert.strictEqual(ocrById.mat_silicon.confidence, 'uncertain', 'Merged fuzzy/uncertain match must retain uncertain flag for user review');
+assert.ok(ocrParsed.unmatchedLines.includes('Unbekanntes UI-Element XYZ'), 'Unknown lines must stay in unmatchedLines');
+
 console.log('ALL TESTS PASSED!');

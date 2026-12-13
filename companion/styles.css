@@ -2420,3 +2420,41 @@ body.overlay-mode .time-plan-controls {
     grid-template-columns: 1fr;
   }
 }
+.hangar-ocr-modal-card {
+  max-width: 620px;
+}
+.hangar-ocr-body {
+  padding: 12px 14px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.hangar-ocr-warn {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: calc(12px * var(--font-scale, 1));
+  line-height: 1.4;
+}
+.hangar-ocr-preview {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hangar-ocr-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.hangar-ocr-row.uncertain {
+  border-left: 3px solid var(--warn, #f59e0b);
+}
+.hangar-ocr-row input[type="number"] {
+  width: 90px;
+}
