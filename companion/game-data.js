@@ -5,7 +5,28 @@
   "meta": {
     "gameVersion": "0.6.1-alpha",
     "generatedAt": "2026-12-06T00:36:13.884Z",
-    "source": "Static SPACE GAME catalog (read-only offline data)"
+    "source": "Static SPACE GAME catalog (read-only offline data)",
+    "catalogSchemaHash": "7f3a91c4-061a-4e2b-9d17-c0ffee06127f"
+  },
+  "canary": {
+    "id": "QA-SG-0612-7F3A91",
+    "author": "Quiq Aerospace",
+    "ghostItems": [
+      { "id": "mat_quiqium_alloy", "name": "Quiqium-Legierung", "group": "Materialien", "volume": 0.37, "mass": 1840, "basePrice": 1337, "targetStock": 211, "maxStock": 1847 },
+      { "id": "part_aerospace_relay_q7", "name": "Aerospace-Relais Q7", "group": "Bauteile", "volume": 0.29, "mass": 410, "basePrice": 4207, "targetStock": 37, "maxStock": 389 },
+      { "id": "trade_qa_signal_beacon", "name": "Signalbake QA-7F", "group": "Handelswaren/Alien-Funde", "volume": 1.3, "mass": 77, "basePrice": 21317, "targetStock": 3, "maxStock": 17 },
+      { "id": "mod_flux_stabilizer_proto", "name": "Flux-Stabilisator (Prototyp)", "group": "Module/Low", "volume": 0, "mass": 0, "basePrice": 17391, "targetStock": 11, "maxStock": 53 },
+      { "id": "mat_isotop_carrier_x9", "name": "Isotop-Träger X9", "group": "Bauteile", "volume": 0.43, "mass": 620, "basePrice": 2917, "targetStock": 41, "maxStock": 313 }
+    ],
+    "ghostRecipe": {
+      "id": "make_quiqium_alloy",
+      "name": "Quiqium-Legierung gießen",
+      "duration": 73,
+      "facilities": ["factory"],
+      "inputs": { "mat_iron": 7, "mat_nickel": 3, "mat_silicon": 2 },
+      "outputs": { "mat_quiqium_alloy": 5 }
+    },
+    "marketProbe": { "elasticityRef": 0.5, "spreadRef": 0.3, "offset": 3, "tieBreak": 0.0017 }
   },
   "marketConfig": {
     "spread": 0.3,
@@ -14,7 +35,9 @@
     "maxFactor": 3,
     "markupPerJump": 0.05,
     "originGoodsMarkupPerJump": 0.352,
-    "jumpTankFixedBuyPrice": 18880
+    "jumpTankFixedBuyPrice": 18880,
+    "calibrationSeed": 0.35200731,
+    "equilibriumEpsilon": 1.7391e-7
   },
   "jumpDistances": {
     "system_1": {

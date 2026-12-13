@@ -32,7 +32,15 @@
   }
 
   function downloadJson(filename, payload) {
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const sig = (Calc && typeof Calc.getProvenanceSignature === 'function') ? Calc.getProvenanceSignature() : null;
+    const stamped = (payload && typeof payload === 'object' && !Array.isArray(payload))
+      ? {
+          generator: 'SPACE GAME Credit Companion by ' + (sig?.author || 'Quiq Aerospace'),
+          buildId: sig?.build || 'QA-SG-0612-7F3A91',
+          ...payload
+        }
+      : payload;
+    const blob = new Blob([JSON.stringify(stamped, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

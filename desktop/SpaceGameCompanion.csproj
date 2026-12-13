@@ -20,7 +20,7 @@
     <Company>Quiq Aerospace</Company>
     <Authors>Quiq Aerospace</Authors>
     <Description>Offline Windows-Overlay fuer SPACE GAME (0.6.1-alpha) - kein Eingriff in den Spielclient.</Description>
-    <Copyright>Copyright (c) 2026 Quiq Aerospace (MIT License)</Copyright>
+    <Copyright>Copyright (c) 2026 Quiq Aerospace - Alle Rechte vorbehalten (Community Freeware)</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
@@ -32,6 +32,7 @@
     <EmbeddedResource Include="..\companion\styles.css" LogicalName="web/styles.css" />
     <EmbeddedResource Include="..\companion\game-data.js" LogicalName="web/game-data.js" />
     <EmbeddedResource Include="..\companion\calculator.js" LogicalName="web/calculator.js" />
+    <EmbeddedResource Include="..\companion\guard.js" LogicalName="web/guard.js" />
     <EmbeddedResource Include="..\companion\ui-extra.js" LogicalName="web/ui-extra.js" />
     <EmbeddedResource Include="..\companion\ui-guide.js" LogicalName="web/ui-guide.js" />
     <EmbeddedResource Include="..\companion\ui-loadouts.js" LogicalName="web/ui-loadouts.js" />

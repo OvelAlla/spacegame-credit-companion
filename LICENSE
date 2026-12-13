@@ -1,21 +1,85 @@
-MIT License
+SPACE GAME Credit Companion — Community Freeware & No-Clone License
+Copyright (c) 2026 Quiq Aerospace. Alle Rechte vorbehalten / All Rights Reserved.
 
-Copyright (c) 2026 Quiq Aerospace
+================================================================================
+DEUTSCHE FASSUNG
+================================================================================
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Diese Software („SPACE GAME Credit Companion“, einschließlich WebApp, Windows-Overlay
+`SpaceGameCompanion.exe`, OBS-Widget, UI-Layout, Quelltext und Berechnungs-Engine)
+wird von Quiq Aerospace kostenlos für die Community bereitgestellt.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. ERLAUBTE NUTZUNG (KOSTENLOS FÜR SPIELER & CREATOR)
+   - Jede Person darf die Software kostenlos herunterladen, lokal ausführen, privat
+     nutzen und in Livestreams oder Videos (z. B. YouTube, Twitch) frei zeigen.
+   - Die Weitergabe direkter Links zur offiziellen GitHub-Seite oder den offiziellen
+     Releases von Quiq Aerospace ist ausdrücklich erwünscht.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. SCHUTZ VOR KLONEN, RE-HOSTING & KOMMERZIELLER VERWERTUNG (UNTERSAGT)
+   Ohne ausdrückliche vorherige schriftliche Genehmigung von Quiq Aerospace ist es
+   untersagt:
+   - die Software oder Teile davon (einschließlich Quellcode, Berechnungs-Engine,
+     Katalogstruktur und Oberflächendesign) zu kopieren, umzubenennen, erneut
+     hochzuladen oder auf fremden Websites / fremden GitHub-Pages zu spiegeln
+     („Re-Hosting“ / „Klonen“);
+   - Urheberhinweise, Herkunftssignaturen, Metadaten oder Wasserzeichen zu entfernen,
+     zu verdecken oder zu verändern;
+   - den Code automatisiert auszulesen oder per KI/LLM neu zu verpacken, um daraus
+     ein eigenes Konkurrenz- oder Parallelprojekt zu veröffentlichen;
+   - die Software oder abgeleitete Versionen zu verkaufen, zu vermieten oder in
+     kostenpflichtige Angebote einzubinden.
+
+3. RECHTE DRITTER (MONKEY CAB STUDIO & COMMUNITY-WIKI)
+   - „SPACE GAME“, alle Spielnamen, offiziellen Spielwerte sowie die verwendeten
+     Schiffs-Icons stammen von Monkey Cab Studio und bleiben vollumfänglich deren
+     geistiges Eigentum. Auf diese Spielinhalte erhebt Quiq Aerospace keinerlei Rechte.
+   - Ergänzende Guide- und Referenzinhalte entstanden unter Mitwirkung und auf Basis
+     des deutschsprachigen SPACE GAME Community-Wikis (spacegame-wiki.lomengrace.de).
+
+4. HAFTUNGSAUSSCHLUSS
+   Die Bereitstellung erfolgt „wie besehen“ (AS IS) ohne jede ausdrückliche oder
+   stillschweigende Gewährleistung. Für eventuelle Schäden aus der Nutzung wird –
+   soweit gesetzlich zulässig – keine Haftung übernommen.
+
+--------------------------------------------------------------------------------
+ENGLISH VERSION
+--------------------------------------------------------------------------------
+
+This software ("SPACE GAME Credit Companion", including the web app, Windows
+overlay executable `SpaceGameCompanion.exe`, OBS widget, UI design, source code,
+and calculation engine) is provided free of charge by Quiq Aerospace.
+
+1. PERMITTED USE (FREE FOR PLAYERS & CREATORS)
+   - Anyone may download, run, and use this software free of charge for personal
+     gameplay, and showcase or capture it in livestreams and videos (e.g., YouTube,
+     Twitch).
+   - Linking directly to the official GitHub repository and official releases by
+     Quiq Aerospace is welcomed.
+
+2. NO CLONING, NO RE-HOSTING & NO COMMERCIAL EXPLOITATION (PROHIBITED)
+   Without prior written permission from Quiq Aerospace, you may NOT:
+   - copy, rebrand, redistribute, mirror, or re-host this software or substantial
+     parts of its code, calculation engine, catalog schema, or UI on third-party
+     websites or external repositories;
+   - remove, obscure, strip, or alter copyright notices, attribution links, build
+     provenance metadata, or watermarks;
+   - scrape, extract, or repackage the codebase via automated scripts or AI/LLMs
+     for publication as another application or derivative project;
+   - sell, sublicense, monetize directly, or bundle this software in commercial
+     products or paywalled packages.
+
+3. THIRD-PARTY INTELLECTUAL PROPERTY
+   - "SPACE GAME", in-game names, game parameters, and ship icons belong to
+     Monkey Cab Studio. Quiq Aerospace claims no ownership over any game IP or
+     original Monkey Cab Studio assets.
+   - Additional guide and reference information credits the German SPACE GAME
+     Community Wiki (spacegame-wiki.lomengrace.de).
+
+4. DISCLAIMER OF WARRANTY
+   THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
+
+Offizielles Projekt / Official Repository:
+https://github.com/OvelAlla/spacegame-credit-companion
+https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw

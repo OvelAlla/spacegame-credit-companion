@@ -1600,6 +1600,46 @@
     }).join('');
   }
 
+  function verifyAppProvenance() {
+    if (window.SpaceGameGuard && typeof window.SpaceGameGuard.ensureCredit === 'function') {
+      window.SpaceGameGuard.ensureCredit();
+      window.SpaceGameGuard.ensureCloneBanner();
+      return;
+    }
+    // Engine-Fallback, falls guard.js aus index.html entfernt wurde
+    const sig = (Calc && typeof Calc.getProvenanceSignature === 'function')
+      ? Calc.getProvenanceSignature()
+      : { author: 'Quiq Aerospace', build: 'QA-SG-0612-7F3A91' };
+    const credit = document.getElementById('sg-credit');
+    if (!credit || !(credit.textContent || '').includes(sig.author)) {
+      const footer = document.querySelector('.hud-footer');
+      if (footer) {
+        if (credit) credit.remove();
+        const span = document.createElement('span');
+        span.id = 'sg-credit';
+        span.className = 'sg-credit';
+        span.setAttribute('data-sg-build', sig.build);
+        span.innerHTML = '© 2026 <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw" target="_blank" rel="noopener noreferrer">' + esc(sig.author) + '</a> · Inoffizielles Fan-Tool';
+        footer.appendChild(span);
+      }
+    }
+    const loc = window.location;
+    const proto = String(loc?.protocol || '').toLowerCase();
+    const host = String(loc?.hostname || '').toLowerCase();
+    const isPrivate = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+    const isOk = proto === 'file:' || proto === 'about:' || !host ||
+      host === 'ovelalla.github.io' || host === 'localhost' || host === '127.0.0.1' ||
+      host === '::1' || host === '[::1]' || host === 'app.spacegame.local' ||
+      host === 'appassets.example' || isPrivate || host.endsWith('.local') || host.endsWith('.localhost');
+    if (!isOk && document.body && !document.getElementById('sg-clone-banner')) {
+      const b = document.createElement('div');
+      b.id = 'sg-clone-banner';
+      b.setAttribute('style', 'position:sticky;top:0;z-index:9999;padding:8px 12px;background:#F5B700;color:#09090B;font-weight:700;font-size:13px;text-align:center;');
+      b.textContent = 'Inoffizielle Kopie erkannt – Original-App & Berechnungs-Engine von ' + sig.author + ' (' + sig.build + ')';
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+  }
+
   function renderAll() {
     const ctx = getCtx();
     updateParamSummary();
@@ -1620,6 +1660,7 @@
     Loadouts.renderSavedLoadouts(ctx);
     Loadouts.renderRouteTimerUI(ctx);
     Loadouts.renderRouteStats(ctx);
+    verifyAppProvenance();
   }
 
   function bindEvents() {
@@ -2092,6 +2133,7 @@
     Extra.startClockTick(ctx);
     initVisitorCounter();
     renderUpdateUI();
+    verifyAppProvenance();
     setTimeout(() => triggerUpdateCheck({ manual: false, openModal: false }), 1800);
   }
 

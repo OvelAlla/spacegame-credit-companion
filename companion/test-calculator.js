@@ -481,4 +481,34 @@ assert.ok(logExp.speedDeltaPct < 0, 'FE expanders must apply negative velocity d
 assert.ok(logExp.roundTripCostCr > logBase.roundTripCostCr, 'Interstellar S1->S2 trip must include jump fuel/repair costs');
 assert.strictEqual(logExp.containers.length, 6, 'Container comparison must cover all 6 container types');
 
+// 25. Provenance Guard, Canary Watermarks & Anti-Clone Fingerprints
+const Guard = require('./guard.js');
+assert.strictEqual(Guard.PROVENANCE.buildId, GAME_DATA.canary.id, 'Data canary id must match guard build id');
+assert.strictEqual(Calc.getProvenanceSignature().build, Guard.PROVENANCE.buildId, 'Calculator signature must match guard build id');
+assert.strictEqual(GAME_DATA.meta.catalogSchemaHash, '7f3a91c4-061a-4e2b-9d17-c0ffee06127f', 'Stealth schemaHash must be present in meta');
+assert.strictEqual(GAME_DATA.marketConfig.calibrationSeed, 0.35200731, 'Stealth calibrationSeed must be present in marketConfig');
+assert.strictEqual(GAME_DATA.marketConfig.equilibriumEpsilon, 1.7391e-7, 'Stealth equilibriumEpsilon must be present in marketConfig');
+assert.strictEqual(Calc.getProvenanceSignature().schemaHash, GAME_DATA.meta.catalogSchemaHash, 'Calculator schemaHash must match meta');
+assert.strictEqual(Calc.getProvenanceSignature().calibrationSeed, GAME_DATA.marketConfig.calibrationSeed, 'Calculator calibrationSeed must match marketConfig');
+assert.strictEqual(GAME_DATA.canary.ghostItems.length, 5, 'Should contain 5 canary ghost items (including neutral prototype IDs)');
+for (const gi of GAME_DATA.canary.ghostItems) {
+  assert.ok(!GAME_DATA.items[gi.id], `Ghost item ${gi.id} must NOT be a live item (never shown to players)`);
+}
+assert.ok(!GAME_DATA.recipes.some((r) => r.id === GAME_DATA.canary.ghostRecipe.id), 'Ghost recipe must stay out of the live recipe list');
+
+const fp = Guard.encodeFingerprint(Guard.PROVENANCE.buildId);
+assert.ok(/^\u2060[\u200B\u200C]+\u2060$/.test(fp), 'Fingerprint must consist only of invisible zero-width characters');
+assert.strictEqual(Guard.decodeFingerprint(`© 2026 Quiq Aerospace · Inoffizielles Fan-Tool${fp}`), Guard.PROVENANCE.buildId, 'Fingerprint must survive text concatenation / copy-paste');
+assert.strictEqual(Guard.decodeFingerprint('ohne Fingerabdruck'), '', 'Plain text must decode to empty string');
+
+const mkLoc = (protocol, hostname) => ({ protocol, hostname });
+assert.ok(Guard.isOfficialOrigin(mkLoc('https:', 'ovelalla.github.io')), 'Official GitHub Pages host must be accepted');
+assert.ok(Guard.isOfficialOrigin(mkLoc('https:', 'app.spacegame.local')), 'Embedded WebView2 host must be accepted');
+assert.ok(Guard.isOfficialOrigin(mkLoc('http:', 'localhost')) && Guard.isOfficialOrigin(mkLoc('http:', '127.0.0.1')), 'Localhost must be accepted');
+assert.ok(Guard.isOfficialOrigin(mkLoc('file:', '')), 'file:// must be accepted');
+assert.ok(Guard.isOfficialOrigin(mkLoc('http:', '192.168.178.20')) && Guard.isOfficialOrigin(mkLoc('http:', '10.0.0.5')) && Guard.isOfficialOrigin(mkLoc('http:', '172.20.1.9')), 'Private LAN hosts (tablet/phone) must be accepted');
+assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'fakeuser.github.io')), 'Foreign GitHub Pages must be flagged');
+assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'my-space-game-tool.com')), 'Foreign domains must be flagged');
+assert.ok(!Guard.isOfficialOrigin(mkLoc('https:', 'ovelalla.github.io.evil.example')), 'Look-alike host must be flagged');
+
 console.log('ALL TESTS PASSED!');

@@ -2232,3 +2232,16 @@ body.overlay-mode .logistics-controls-grid {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Urheber-Hinweis (Provenance Guard) ---------- */
+.sg-credit {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sg-credit a {
+  color: var(--accent);
+  font-weight: 700;
+}
+#sg-clone-banner a {
+  color: #09090B;
+}

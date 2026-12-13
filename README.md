@@ -9,7 +9,7 @@
     <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases"><img src="https://img.shields.io/github/downloads/OvelAlla/spacegame-credit-companion/total?label=Downloads&color=22C55E&style=flat-square&labelColor=18181B" alt="GitHub Downloads" /></a>
     <img src="https://img.shields.io/badge/SPACE_GAME-0.6.1--alpha-F5B700?style=flat-square&labelColor=18181B" alt="SPACE GAME 0.6.1-alpha" />
     <img src="https://img.shields.io/badge/100%25_Offline--Kern-Kein_Server-22C55E?style=flat-square&labelColor=18181B" alt="100% Offline-Kern" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-A1A1AA?style=flat-square&labelColor=18181B" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-Freeware_(No--Clone)-A1A1AA?style=flat-square&labelColor=18181B" alt="Community Freeware (No-Clone)" /></a>
     <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw"><img src="https://img.shields.io/badge/YouTube-Quiq_Aerospace-F5B700?style=flat-square&logo=youtube&logoColor=FF0000&labelColor=18181B" alt="YouTube Quiq Aerospace" /></a>
   </p>
   <p>
@@ -66,7 +66,7 @@
 * **Single-Instance & Tray-Icon:** Ein erneuter Doppelklick auf die `.exe` holt ein ausgeblendetes Overlay sofort wieder nach vorn. Unten rechts in der Windows-Taskleiste steuert das gelbe **Tray-Icon** Ein-/Ausblenden, Transparenz, *Immer im Vordergrund* und den Update-Check jederzeit per Maus.
 * **Wichtige Spiel-Einstellung:** Stelle in *SPACE GAME* unter Grafik **Vollbild (randlos) / Borderless** oder **Fenstermodus** ein *(bei exklusivem Vollbild überdeckt Windows jedes Overlay und fängt systemweite Hotkeys ab)*.
 * **Hotkey-Konflikte (NVIDIA App / GeForce Experience / AMD / Discord):** Sind `Alt + F8 / F9 / F10` bereits durch ein anderes Programm belegt, weicht das Overlay automatisch auf **`Strg + Alt + F8 / F9 / F10`** aus und zeigt den aktuell aktiven Hotkey im UI an. Läuft das Spiel als Administrator, starte `SpaceGameCompanion.exe` ebenfalls als Administrator.
-* **Windows SmartScreen-Hinweis:** Bei einer neuen, nicht kostenpflichtig signierten Open-Source-`.exe` zeigt Windows ggf. *„Der Computer wurde durch Windows geschützt“* → klicke auf **Weitere Informationen → Trotzdem ausführen**.
+* **Windows SmartScreen-Hinweis:** Bei einer neuen, nicht kostenpflichtig signierten Freeware-`.exe` zeigt Windows ggf. *„Der Computer wurde durch Windows geschützt“* → klicke auf **Weitere Informationen → Trotzdem ausführen**.
 
 | Steuerung | Funktion |
 | :--- | :--- |
@@ -111,7 +111,7 @@
 * **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
 
-Lizenziert unter der [MIT License](LICENSE).
+Lizenziert als kostenlose **Community-Freeware** (Alle Rechte am App-Code vorbehalten – kein Klonen / Re-Hosting) – Details siehe [LICENSE](LICENSE).
 
 ---
 

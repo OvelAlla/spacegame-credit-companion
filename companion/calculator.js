@@ -3903,7 +3903,20 @@
     return 0;
   }
 
+  const QA_SIGNATURE = Object.freeze({
+    engine: 'SpaceGameCalc',
+    author: 'Quiq Aerospace',
+    build: 'QA-SG-0612-7F3A91',
+    schemaHash: '7f3a91c4-061a-4e2b-9d17-c0ffee06127f',
+    calibrationSeed: 0.35200731
+  });
+
+  function getProvenanceSignature() {
+    return QA_SIGNATURE;
+  }
+
   const API = {
+    getProvenanceSignature,
     clamp,
     getJumpDistance,
     isItemSoldAtSystem,

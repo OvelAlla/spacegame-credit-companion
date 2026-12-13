@@ -121,6 +121,7 @@
 
       return `
         <svg class="exchange-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lagerstand-Preiskurve für ${esc(item.name)}">
+          <desc data-sg-build="QA-SG-0612-7F3A91">SPACE GAME Credit Companion Chart · Quiq Aerospace</desc>
           <defs>
             <linearGradient id="sgAreaCurve" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#F5B700" stop-opacity="0.28" />
@@ -262,6 +263,7 @@
 
     return `
       <svg class="exchange-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Börsendiagramm Markt-Resets für ${esc(item.name)}">
+        <desc data-sg-build="QA-SG-0612-7F3A91">SPACE GAME Credit Companion Chart · Quiq Aerospace</desc>
         <defs>
           <linearGradient id="sgAreaCycle" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#22C55E" stop-opacity="0.22" />
