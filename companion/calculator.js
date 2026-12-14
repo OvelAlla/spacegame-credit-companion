@@ -3025,6 +3025,10 @@
       if (isDirect) {
         unitCost = 0;
         ingCost = 0;
+      } else if (valuationMode === 'buy') {
+        const buySim = simulateMarketBuy(inId, totalQty, sysId, null, startSt, D);
+        ingCost = buySim.totalCredits > 0 ? buySim.totalCredits : raw1 * totalQty;
+        unitCost = totalQty > 0 ? ingCost / totalQty : raw1;
       } else if (valuationMode === 'sell') {
         ingCost = fallbackRaw;
         unitCost = totalQty > 0 ? ingCost / totalQty : raw1;

@@ -620,7 +620,7 @@
     const search = (state.recipeSearch || '').trim().toLowerCase();
     const facFilter = state.recipeFacility || 'all';
     const sortBy = state.recipeSortBy || 'crPerHour';
-    const valMode = state.recipeValMode || 'sell';
+    const valMode = state.recipeValMode || 'buy';
     const sellModel = state.recipeSellModel || 'best';
     const tierFilter = state.recipeTier || 'all';
     const allowS2 = state.recipeAllowS2 !== false;
@@ -763,9 +763,11 @@
         const det = validSelected.ev;
         const primaryOut = det.outputList[0];
         const selRank = rankMap.get(`${det.recipeId}:${det.facilityId}`);
-        const valLabel = valMode === 'sell'
-          ? 'Verkaufswert'
-          : (valMode === 'craft' ? 'Eigenbau-Kosten' : 'Gefarmt/Loot gratis');
+        const valLabel = valMode === 'buy'
+          ? 'Markt-Einkaufspreis'
+          : (valMode === 'sell'
+              ? 'Vorhanden (Verkaufswert)'
+              : (valMode === 'craft' ? 'Eigenbau-Kosten' : 'Gefarmt/Loot gratis'));
         const stratLabels = {
           base: 'Ohne Verfall',
           instant: 'Sofort (Dump)',

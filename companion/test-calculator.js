@@ -575,4 +575,13 @@ assert.strictEqual(ocrById.mat_silicon.qty, 1300, 'OCR parser must merge duplica
 assert.strictEqual(ocrById.mat_silicon.confidence, 'uncertain', 'Merged fuzzy/uncertain match must retain uncertain flag for user review');
 assert.ok(ocrParsed.unmatchedLines.includes('Unbekanntes UI-Element XYZ'), 'Unknown lines must stay in unmatchedLines');
 
+// 28. Recipe catalog buy-price vs sell-price valuation (e.g., Resistenzbeschichtung Ionen II)
+const evBuy = Calc.evaluateRecipeAdvanced('build_resist_ion_2', 1, 'factory', 'system_1', { valuationMode: 'buy', stockRatio: 1.0 });
+const evSell = Calc.evaluateRecipeAdvanced('build_resist_ion_2', 1, 'factory', 'system_1', { valuationMode: 'sell', stockRatio: 1.0 });
+const bpBuy = evBuy.ingredients.find((i) => i.id === 'blueprint_resist_ion_2');
+const bpSell = evSell.ingredients.find((i) => i.id === 'blueprint_resist_ion_2');
+assert.strictEqual(bpBuy.totalCost, 57500, 'Buy mode must use market buy price (57500 Cr at 100% stock) for blueprint');
+assert.strictEqual(bpSell.totalCost, 42500, 'Sell mode must use market sell price (42500 Cr at 100% stock) for blueprint');
+assert.ok(evBuy.netGain < evSell.netGain, 'Buy-mode net gain must be lower than sell-mode net gain');
+
 console.log('ALL TESTS PASSED!');

@@ -63,7 +63,7 @@
     recipeSearch: '',
     recipeFacility: 'all',
     recipeSortBy: 'crPerHour',
-    recipeValMode: 'sell',
+    recipeValMode: 'buy',
     recipeSellModel: 'best',
     recipeTier: 'all',
     recipeAllowS2: true,
@@ -1348,7 +1348,7 @@
     document.getElementById('rec-search').value = state.recipeSearch;
     document.getElementById('rec-facility').value = state.recipeFacility;
     document.getElementById('rec-sort').value = state.recipeSortBy || 'crPerHour';
-    document.getElementById('rec-val-mode').value = state.recipeValMode || 'sell';
+    document.getElementById('rec-val-mode').value = state.recipeValMode || 'buy';
     const recSellEl = document.getElementById('rec-sell-mode');
     if (recSellEl) recSellEl.value = state.recipeSellModel || 'best';
     const recTierEl = document.getElementById('rec-tier');
