@@ -1,66 +1,69 @@
-/* SPACE GAME Credit Companion - Virtueller Kolonie-Layout-Builder (Idee: Robnex) */
+/* SPACE GAME Credit Companion - Virtueller Kolonie-Layout-Builder (Idee: Robnex · Maße: Shorty) */
 (function (root) {
   'use strict';
 
-  const GRID_SIZE = 23;
-  const CENTER = 11; // (11,11) = Kolonie-Hub
-  const MAX_RADIUS = 10.6;
+  // 1 Zelle = 7 m (1 Gangstück-Länge = 7,03 m)
+  const GRID_SIZE = 71;
+  const CENTER = 35; // Kolonie-Hub belegt (33..37, 33..37) = 5x5
+  const HUB_MIN = 33;
+  const HUB_SIZE = 5;
+  const MAX_RADIUS = 33.5; // ~235 m Kolonie-Bauradius
   const MAX_BUILDINGS = 35;
-  const OXYGEN_RADIUS = 5.5; // Luftkuppel-Sauerstoffkreis in Gangstück-Einheiten
+  const OXYGEN_RADIUS = 18.0; // ~126 m Luftkuppel-Sauerstoffkreis
 
-  // Footprints (w x h in Gangstück-Einheiten) abgeleitet aus den In-Game-Baumenü-Screenshots
+  // Offizielle Maße von Shorty (umgerechnet in 7m-Zellen)
   const TOOLS = [
-    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, color: '#94A3B8' },
-    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, color: '#64748B' },
-    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, color: '#EF4444' },
-    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld', short: 'SOL', cat: 'Kolonie', kw: 135, w: 3, h: 3, needsO2: false, color: '#F59E0B' },
-    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, w: 2, h: 2, needsO2: false, color: '#38BDF8' },
-    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'ADM', cat: 'Kolonie', kw: -8, w: 3, h: 3, needsO2: true, color: '#A78BFA' },
-    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KL-Z', cat: 'Kolonie', kw: -10, w: 2, h: 2, needsO2: true, color: '#EC4899' },
-    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, w: 1, h: 2, needsO2: true, color: '#F472B6' },
-    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEIL', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#22C55E' },
-    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZ', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#84CC16' },
-    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, w: 6, h: 6, needsO2: true, color: '#10B981' },
-    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, w: 1, h: 3, needsO2: true, color: '#EAB308' },
-    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASS', cat: 'Landwirtschaft', kw: -15, w: 2, h: 2, needsO2: true, color: '#0EA5E9' },
-    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, w: 1, h: 2, needsO2: true, color: '#FB923C' },
-    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHL', cat: 'Landwirtschaft', kw: -10, w: 2, h: 2, needsO2: true, color: '#D97706' },
-    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABB', cat: 'Landwirtschaft', kw: -20, w: 2, h: 3, needsO2: true, color: '#F97316' },
-    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FOR', cat: 'Landwirtschaft', kw: -20, w: 4, h: 7, needsO2: true, color: '#6366F1' }
+    { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 2, h: 2, needsO2: false, needsHub: true, color: '#94A3B8' },
+    { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, needsHub: true, color: '#64748B' },
+    { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, needsHub: false, color: '#EF4444' },
+    { key: 'solar', itemId: 'bld_solar_field', label: 'Solarfeld (ohne Gang)', short: 'SOLAR', cat: 'Kolonie', kw: 135, w: 7, h: 5, needsO2: false, needsHub: false, color: '#F59E0B' },
+    { key: 'bluedome', itemId: 'bld_air_dome', label: 'Luftkuppel', short: 'LUFT', cat: 'Kolonie', kw: -2, w: 3, h: 4, needsO2: false, needsHub: true, color: '#38BDF8' },
+    { key: 'admin', itemId: 'bld_admin_center', label: 'Verwaltung', short: 'VERW.', cat: 'Kolonie', kw: -8, w: 16, h: 11, needsO2: true, needsHub: true, color: '#A78BFA' },
+    { key: 'clonecenter', itemId: 'bld_clone_center', label: 'Klonzentrum', short: 'KLON-Z', cat: 'Kolonie', kw: -10, w: 3, h: 4, needsO2: true, needsHub: true, color: '#EC4899' },
+    { key: 'clonepod', itemId: 'bld_clone_pod', label: 'Klonkammer', short: 'KLON', cat: 'Kolonie', kw: -6, w: 2, h: 2, needsO2: true, needsHub: true, color: '#F472B6' },
+    { key: 'greenhouse_herb', itemId: 'bld_greenhouse', label: 'Gewächsh. Heilkraut', short: 'HEILKRAUT', cat: 'Landwirtschaft', kw: -25, w: 20, h: 22, needsO2: true, needsHub: true, color: '#22C55E' },
+    { key: 'greenhouse_wheat', itemId: 'bld_greenhouse', label: 'Gewächsh. Weizen', short: 'WEIZEN', cat: 'Landwirtschaft', kw: -25, w: 20, h: 22, needsO2: true, needsHub: true, color: '#84CC16' },
+    { key: 'greenhouse_hemp', itemId: 'bld_greenhouse', label: 'Gewächsh. Hanf', short: 'HANF', cat: 'Landwirtschaft', kw: -25, w: 20, h: 22, needsO2: true, needsHub: true, color: '#10B981' },
+    { key: 'insects', itemId: 'bld_insect_farm', label: 'Insektenfarm', short: 'INS', cat: 'Landwirtschaft', kw: -12, w: 2, h: 5, needsO2: true, needsHub: true, color: '#EAB308' },
+    { key: 'pump', itemId: 'bld_water_pump', label: 'Wasserpumpe', short: 'WASSER', cat: 'Landwirtschaft', kw: -15, w: 3, h: 3, needsO2: true, needsHub: true, color: '#0EA5E9' },
+    { key: 'mixer', itemId: 'bld_soil_mixer', label: 'Mischanlage', short: 'MISCH', cat: 'Landwirtschaft', kw: -18, w: 3, h: 2, needsO2: true, needsHub: true, color: '#FB923C' },
+    { key: 'mill', itemId: 'bld_mill', label: 'Mühle', short: 'MÜHLE', cat: 'Landwirtschaft', kw: -10, w: 2, h: 5, needsO2: true, needsHub: true, color: '#D97706' },
+    { key: 'excavator', itemId: 'bld_excavator', label: 'Abbau-Fahrzeug', short: 'ABBAU', cat: 'Landwirtschaft', kw: -20, w: 9, h: 6, needsO2: true, needsHub: true, color: '#F97316' },
+    { key: 'research', itemId: 'bld_research_station', label: 'Forschungsstat.', short: 'FORSCH.', cat: 'Landwirtschaft', kw: -20, w: 22, h: 10, needsO2: true, needsHub: true, color: '#6366F1' }
   ];
 
   const TOOL_MAP = Object.fromEntries(TOOLS.map((t) => [t.key, t]));
 
   const PRESET_LAYOUTS = {
     starter: [
-      { id: 'p1', type: 'corridor', x: 11, y: 10, w: 1, h: 1 },
-      { id: 'p2', type: 'solar', x: 10, y: 7, w: 3, h: 3 },
-      { id: 'p3', type: 'corridor', x: 12, y: 11, w: 1, h: 1 },
-      { id: 'p4', type: 'bluedome', x: 13, y: 11, w: 2, h: 2 },
-      { id: 'p5', type: 'corridor', x: 10, y: 11, w: 1, h: 1 },
-      { id: 'p6', type: 'clonecenter', x: 8, y: 10, w: 2, h: 2 },
-      { id: 'p7', type: 'corridor', x: 11, y: 12, w: 1, h: 1 },
-      { id: 'p8', type: 'pump', x: 10, y: 13, w: 2, h: 2 }
+      { id: 's1', s7: 1, type: 'solar', x: 16, y: 16, w: 7, h: 5 },
+      { id: 's2', s7: 1, type: 'corridor', x: 35, y: 32, w: 1, h: 1 },
+      { id: 's3', s7: 1, type: 'corridor', x: 35, y: 31, w: 1, h: 1 },
+      { id: 's4', s7: 1, type: 'bluedome', x: 34, y: 27, w: 3, h: 4 },
+      { id: 's5', s7: 1, type: 'corridor', x: 32, y: 35, w: 1, h: 1 },
+      { id: 's6', s7: 1, type: 'clonecenter', x: 29, y: 33, w: 3, h: 4 },
+      { id: 's7', s7: 1, type: 'corridor', x: 38, y: 35, w: 1, h: 1 },
+      { id: 's8', s7: 1, type: 'pump', x: 39, y: 34, w: 3, h: 3 }
     ],
     booster: [
-      { id: 'b1', type: 'corridor', x: 11, y: 10, w: 1, h: 1 },
-      { id: 'b2', type: 'hub', x: 11, y: 9, w: 1, h: 1 },
-      { id: 'b3', type: 'solar', x: 8, y: 6, w: 3, h: 3 },
-      { id: 'b4', type: 'solar', x: 12, y: 6, w: 3, h: 3 },
-      { id: 'b5', type: 'corridor', x: 12, y: 11, w: 1, h: 1 },
-      { id: 'b6', type: 'hub', x: 13, y: 11, w: 1, h: 1 },
-      { id: 'b7', type: 'greenhouse_herb', x: 14, y: 9, w: 6, h: 6 },
-      { id: 'b8', type: 'corridor', x: 10, y: 11, w: 1, h: 1 },
-      { id: 'b9', type: 'hub', x: 9, y: 11, w: 1, h: 1 },
-      { id: 'b10', type: 'clonecenter', x: 7, y: 10, w: 2, h: 2 },
-      { id: 'b11', type: 'clonepod', x: 9, y: 12, w: 1, h: 2 },
-      { id: 'b12', type: 'clonepod', x: 9, y: 9, w: 1, h: 2 },
-      { id: 'b13', type: 'corridor', x: 11, y: 12, w: 1, h: 1 },
-      { id: 'b14', type: 'hub', x: 11, y: 13, w: 1, h: 1 },
-      { id: 'b15', type: 'pump', x: 9, y: 14, w: 2, h: 2 },
-      { id: 'b16', type: 'insects', x: 12, y: 13, w: 1, h: 3 },
-      { id: 'b17', type: 'mixer', x: 11, y: 14, w: 1, h: 2 },
-      { id: 'b18', type: 'bluedome', x: 11, y: 7, w: 2, h: 2 }
+      { id: 'b1', s7: 1, type: 'solar', x: 14, y: 12, w: 7, h: 5 },
+      { id: 'b2', s7: 1, type: 'solar', x: 22, y: 12, w: 7, h: 5 },
+      { id: 'b3', s7: 1, type: 'corridor', x: 35, y: 32, w: 1, h: 1 },
+      { id: 'b4', s7: 1, type: 'hub', x: 35, y: 30, w: 2, h: 2 },
+      { id: 'b5', s7: 1, type: 'bluedome', x: 34, y: 26, w: 3, h: 4 },
+      { id: 'b6', s7: 1, type: 'corridor', x: 38, y: 35, w: 1, h: 1 },
+      { id: 'b7', s7: 1, type: 'corridor', x: 39, y: 35, w: 1, h: 1 },
+      { id: 'b8', s7: 1, type: 'greenhouse_herb', x: 40, y: 24, w: 20, h: 22 },
+      { id: 'b9', s7: 1, type: 'corridor', x: 32, y: 35, w: 1, h: 1 },
+      { id: 'b10', s7: 1, type: 'hub', x: 30, y: 34, w: 2, h: 2 },
+      { id: 'b11', s7: 1, type: 'clonecenter', x: 27, y: 33, w: 3, h: 4 },
+      { id: 'b12', s7: 1, type: 'clonepod', x: 30, y: 32, w: 2, h: 2 },
+      { id: 'b13', s7: 1, type: 'clonepod', x: 30, y: 36, w: 2, h: 2 },
+      { id: 'b14', s7: 1, type: 'corridor', x: 35, y: 38, w: 1, h: 1 },
+      { id: 'b15', s7: 1, type: 'hub', x: 35, y: 39, w: 2, h: 2 },
+      { id: 'b16', s7: 1, type: 'pump', x: 32, y: 39, w: 3, h: 3 },
+      { id: 'b17', s7: 1, type: 'insects', x: 37, y: 39, w: 2, h: 5 },
+      { id: 'b18', s7: 1, type: 'mixer', x: 34, y: 41, w: 3, h: 2 }
     ],
     empty: []
   };
@@ -82,27 +85,23 @@
   }
 
   function normalizeItems(rawLayout) {
-    if (Array.isArray(rawLayout)) return rawLayout;
-    if (rawLayout && typeof rawLayout === 'object') {
-      const list = [];
-      for (const [k, typeKey] of Object.entries(rawLayout)) {
-        const m = /^(\d+),(\d+)$/.exec(k);
-        if (!m || !TOOL_MAP[typeKey]) continue;
-        const x = Number(m[1]);
-        const y = Number(m[2]);
-        if (x < GRID_SIZE && y < GRID_SIZE) {
-          const t = TOOL_MAP[typeKey];
-          list.push({ id: `m_${x}_${y}`, type: typeKey, x, y, w: t.w, h: t.h });
-        }
+    if (Array.isArray(rawLayout)) {
+      if (rawLayout.length > 0 && !rawLayout[0].s7) {
+        return PRESET_LAYOUTS.starter.map((x) => ({ ...x }));
       }
-      return list;
+      return rawLayout;
     }
-    return [];
+    return PRESET_LAYOUTS.starter.map((x) => ({ ...x }));
   }
 
   function buildOccupancyMap(items) {
     const occ = new Map();
-    occ.set(`${CENTER},${CENTER}`, { id: '__core__', type: 'core', x: CENTER, y: CENTER, w: 1, h: 1 });
+    const coreObj = { id: '__core__', type: 'core', x: HUB_MIN, y: HUB_MIN, w: HUB_SIZE, h: HUB_SIZE };
+    for (let dy = 0; dy < HUB_SIZE; dy++) {
+      for (let dx = 0; dx < HUB_SIZE; dx++) {
+        occ.set(`${HUB_MIN + dx},${HUB_MIN + dy}`, coreObj);
+      }
+    }
     for (const it of items) {
       for (let dy = 0; dy < it.h; dy++) {
         for (let dx = 0; dx < it.w; dx++) {
@@ -113,9 +112,9 @@
     return occ;
   }
 
-  function computeConnectedIds(items, occ) {
+  function computeConnectedIds(occ) {
     const connected = new Set(['__core__']);
-    const queue = [{ id: '__core__', type: 'core', x: CENTER, y: CENTER, w: 1, h: 1 }];
+    const queue = [{ id: '__core__', type: 'core', x: HUB_MIN, y: HUB_MIN, w: HUB_SIZE, h: HUB_SIZE }];
     const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
     while (queue.length > 0) {
@@ -161,7 +160,7 @@
 
   function summarizeLayout(items) {
     const occ = buildOccupancyMap(items);
-    const connected = computeConnectedIds(items, occ);
+    const connected = computeConnectedIds(occ);
     const domes = items.filter((it) => it.type === 'bluedome' && connected.has(it.id));
     const noOxygenIds = new Set();
     const counts = {};
@@ -177,7 +176,7 @@
         totalBuildings += 1;
       }
       netKw += tool.kw;
-      if (!connected.has(it.id)) disconnectedCount += 1;
+      if (tool.needsHub && !connected.has(it.id)) disconnectedCount += 1;
       if (tool.needsO2) {
         const hasO2 = domes.some((d) => rectTouchesOxygenCircle(it, d));
         if (!hasO2) noOxygenIds.add(it.id);
@@ -188,15 +187,16 @@
   }
 
   function applyCellClick(ctx, gx, gy) {
-    if (gx === CENTER && gy === CENTER) return;
     const { state, saveState } = ctx;
     const items = normalizeItems(state.colonyLayout);
     state.colonyLayout = items;
     const occ = buildOccupancyMap(items);
     const hit = occ.get(`${gx},${gy}`);
 
+    if (hit && hit.id === '__core__') return;
+
     if (activeTool === 'erase') {
-      if (hit && hit.id !== '__core__') {
+      if (hit) {
         state.colonyLayout = items.filter((it) => it.id !== hit.id);
         saveState();
         renderColonyLayout(ctx);
@@ -204,19 +204,7 @@
       return;
     }
 
-    if (hit && hit.id !== '__core__') {
-      if (hit.type === 'corridor' && activeTool === 'hub') {
-        hit.type = 'hub';
-        saveState();
-        renderColonyLayout(ctx);
-        return;
-      }
-      if (hit.type === 'hub' && activeTool === 'corridor') {
-        hit.type = 'corridor';
-        saveState();
-        renderColonyLayout(ctx);
-        return;
-      }
+    if (hit) {
       if (hit.type === activeTool) {
         state.colonyLayout = items.filter((it) => it.id !== hit.id);
         saveState();
@@ -230,6 +218,7 @@
 
     items.push({
       id: `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      s7: 1,
       type: activeTool,
       x: gx,
       y: gy,
@@ -240,75 +229,70 @@
     renderColonyLayout(ctx);
   }
 
-  function drawBuildingArtwork(it, tool, rx, ry, rw, rh, cellPx, isConn, missingO2, esc) {
+  function drawBuildingArtwork(it, tool, rx, ry, rw, rh, isConn, missingO2, esc) {
     const cx = rx + rw / 2;
     const cy = ry + rh / 2;
-    const statusStroke = !isConn ? '#EF4444' : (missingO2 ? '#F59E0B' : 'rgba(15, 23, 42, 0.9)');
-    const statusW = (!isConn || missingO2) ? 2 : 1.3;
+    const needsCheck = tool.needsHub && !isConn;
+    const statusStroke = needsCheck ? '#EF4444' : (missingO2 ? '#F59E0B' : 'rgba(15, 23, 42, 0.92)');
+    const statusW = (needsCheck || missingO2) ? 2 : 1.2;
     let art = '';
 
-    // Base shadow pad
-    art += `<rect x="${rx + 2}" y="${ry + 3}" width="${rw - 4}" height="${rh - 4}" rx="5" fill="rgba(0,0,0,0.42)" pointer-events="none" />`;
+    art += `<rect x="${rx + 1.5}" y="${ry + 2.5}" width="${Math.max(2, rw - 3)}" height="${Math.max(2, rh - 3)}" rx="4" fill="rgba(0,0,0,0.42)" pointer-events="none" />`;
 
     if (it.type === 'solar') {
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="4" fill="#1E293B" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      const pad = 5;
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="3" fill="#1E293B" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      const pad = 4;
       const pw = (rw - pad * 2 - 4) / 3;
-      const ph = (rh - pad * 2 - 4) / 3;
-      for (let r = 0; r < 3; r++) {
+      const ph = (rh - pad * 2 - 2) / 2;
+      for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 3; c++) {
-          const px = rx + pad + c * (pw + 2);
-          const py = ry + pad + r * (ph + 2);
-          art += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="1.5" fill="url(#colSolarGrad)" stroke="#93C5FD" stroke-width="0.6" pointer-events="none" />`;
+          art += `<rect x="${rx + pad + c * (pw + 2)}" y="${ry + pad + r * (ph + 2)}" width="${pw}" height="${ph}" rx="1" fill="url(#colSolarGrad)" stroke="#93C5FD" stroke-width="0.5" pointer-events="none" />`;
         }
       }
-      art += `<text x="${cx}" y="${ry + rh - 5}" text-anchor="middle" font-size="7" font-weight="800" fill="#FDE047" pointer-events="none">SOLAR</text>`;
+      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#FDE047" pointer-events="none">SOLAR</text>`;
     } else if (it.type.startsWith('greenhouse_')) {
-      const rDome = Math.min(rw, rh) * 0.46;
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="6" fill="rgba(22, 101, 52, 0.28)" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      art += `<circle cx="${cx}" cy="${cy}" r="${rDome}" fill="${esc(tool.color)}" fill-opacity="0.28" stroke="#86EFAC" stroke-width="1.5" pointer-events="none" />`;
-      // Geodesic lattice lines
+      const rDome = Math.min(rw, rh) * 0.47;
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="6" fill="rgba(22, 101, 52, 0.24)" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      art += `<circle cx="${cx}" cy="${cy}" r="${rDome}" fill="${esc(tool.color)}" fill-opacity="0.26" stroke="#86EFAC" stroke-width="1.5" pointer-events="none" />`;
       for (let a = 0; a < 6; a++) {
         const ang = (a * Math.PI) / 3;
-        const x2 = cx + Math.cos(ang) * rDome;
-        const y2 = cy + Math.sin(ang) * rDome;
-        art += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(187,247,208,0.45)" stroke-width="0.9" pointer-events="none" />`;
+        art += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(ang) * rDome).toFixed(1)}" y2="${(cy + Math.sin(ang) * rDome).toFixed(1)}" stroke="rgba(187,247,208,0.45)" stroke-width="0.9" pointer-events="none" />`;
       }
       art += `<circle cx="${cx}" cy="${cy}" r="${(rDome * 0.52).toFixed(1)}" fill="none" stroke="rgba(187,247,208,0.45)" stroke-width="0.9" pointer-events="none" />`;
-      art += `<rect x="${cx - 24}" y="${cy - 7}" width="48" height="14" rx="4" fill="rgba(9,9,11,0.72)" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#BBF7D0" pointer-events="none">${esc(tool.short)}</text>`;
+      art += `<rect x="${cx - 34}" y="${cy - 8}" width="68" height="16" rx="4" fill="rgba(9,9,11,0.75)" pointer-events="none" />`;
+      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="800" fill="#BBF7D0" pointer-events="none">${esc(tool.short)}</text>`;
     } else if (it.type === 'bluedome') {
       const rDome = Math.min(rw, rh) * 0.42;
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="6" fill="#0F172A" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      art += `<circle cx="${cx}" cy="${cy}" r="${rDome}" fill="url(#colDomeGrad)" stroke="#7DD3FC" stroke-width="1.4" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#F0F9FF" pointer-events="none">O₂</text>`;
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="4" fill="#0F172A" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      art += `<circle cx="${cx}" cy="${cy}" r="${rDome}" fill="url(#colDomeGrad)" stroke="#7DD3FC" stroke-width="1.2" pointer-events="none" />`;
+      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#F0F9FF" pointer-events="none">O₂</text>`;
     } else if (it.type === 'research') {
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="6" fill="#1E1B4B" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      const topCy = ry + rw * 0.46;
-      const ringR = rw * 0.34;
-      art += `<circle cx="${cx}" cy="${topCy}" r="${ringR}" fill="none" stroke="#A5B4FC" stroke-width="4" pointer-events="none" />`;
-      art += `<circle cx="${cx}" cy="${topCy}" r="${ringR * 0.35}" fill="#818CF8" pointer-events="none" />`;
-      art += `<rect x="${cx - 5}" y="${topCy + ringR * 0.3}" width="10" height="${rh * 0.32}" fill="#6366F1" pointer-events="none" />`;
-      art += `<rect x="${rx + 8}" y="${ry + rh * 0.62}" width="${rw - 16}" height="${rh * 0.28}" rx="4" fill="#4F46E5" stroke="#C7D2FE" stroke-width="0.9" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${ry + rh * 0.78}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#EEF2FF" pointer-events="none">FORSCH.</text>`;
-    } else if (it.type === 'pump') {
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="5" fill="#0C4A6E" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      art += `<circle cx="${cx}" cy="${cy}" r="${Math.min(rw, rh) * 0.28}" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.5" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${ry + rh - 5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#E0F2FE" pointer-events="none">WASSER</text>`;
-    } else if (it.type === 'excavator') {
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="5" fill="#431407" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      art += `<circle cx="${cx}" cy="${ry + rh * 0.34}" r="${Math.min(rw, rh) * 0.28}" fill="#F97316" stroke="#FED7AA" stroke-width="1.2" pointer-events="none" />`;
-      art += `<rect x="${rx + 7}" y="${ry + rh * 0.62}" width="${rw - 14}" height="${rh * 0.26}" rx="3" fill="#9A3412" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${ry + rh * 0.79}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFEDD5" pointer-events="none">ABBAU</text>`;
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="5" fill="#1E1B4B" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      const isWide = rw >= rh;
+      if (isWide) {
+        const ringR = rh * 0.36;
+        art += `<circle cx="${rx + rw * 0.28}" cy="${cy}" r="${ringR}" fill="none" stroke="#A5B4FC" stroke-width="4" pointer-events="none" />`;
+        art += `<rect x="${rx + rw * 0.56}" y="${ry + 8}" width="${rw * 0.36}" height="${rh - 16}" rx="4" fill="#4F46E5" stroke="#C7D2FE" stroke-width="0.9" pointer-events="none" />`;
+      } else {
+        const ringR = rw * 0.36;
+        art += `<circle cx="${cx}" cy="${ry + rh * 0.28}" r="${ringR}" fill="none" stroke="#A5B4FC" stroke-width="4" pointer-events="none" />`;
+        art += `<rect x="${rx + 8}" y="${ry + rh * 0.56}" width="${rw - 16}" height="${rh * 0.36}" rx="4" fill="#4F46E5" stroke="#C7D2FE" stroke-width="0.9" pointer-events="none" />`;
+      }
+      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="800" fill="#EEF2FF" pointer-events="none">FORSCH.</text>`;
+    } else if (it.type === 'admin') {
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="5" fill="#2E1065" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      art += `<rect x="${rx + 8}" y="${ry + 8}" width="${rw - 16}" height="${rh - 16}" rx="3" fill="none" stroke="#C4B5FD" stroke-width="1" pointer-events="none" />`;
+      art += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="800" fill="#EDE9FE" pointer-events="none">VERWALTUNG</text>`;
     } else {
-      art += `<rect x="${rx + 2}" y="${ry + 2}" width="${rw - 4}" height="${rh - 4}" rx="4" fill="${esc(tool.color)}" fill-opacity="0.88" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
-      art += `<rect x="${rx + 5}" y="${ry + 5}" width="${rw - 10}" height="${rh - 10}" rx="2.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.8" pointer-events="none" />`;
-      art += `<text x="${cx}" y="${cy + 2.5}" text-anchor="middle" font-size="${it.w >= 2 ? 7 : 5.8}" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)}</text>`;
+      art += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="3" fill="${esc(tool.color)}" fill-opacity="0.88" stroke="${statusStroke}" stroke-width="${statusW}" pointer-events="none" />`;
+      if (rw >= 18) {
+        art += `<text x="${cx}" y="${cy + 2.5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#09090B" pointer-events="none">${esc(tool.short)}</text>`;
+      }
     }
 
     if (missingO2) {
-      art += `<rect x="${rx + 3}" y="${ry + 3}" width="22" height="11" rx="3" fill="#F59E0B" stroke="#09090B" stroke-width="0.8" pointer-events="none" />`;
-      art += `<text x="${rx + 14}" y="${ry + 11}" text-anchor="middle" font-size="7" font-weight="900" fill="#09090B" pointer-events="none">⚠O₂</text>`;
+      art += `<rect x="${rx + 2}" y="${ry + 2}" width="20" height="10" rx="2.5" fill="#F59E0B" stroke="#09090B" stroke-width="0.7" pointer-events="none" />`;
+      art += `<text x="${rx + 12}" y="${ry + 9.5}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#09090B" pointer-events="none">⚠O₂</text>`;
     }
     return art;
   }
@@ -438,7 +422,7 @@
       }
     }
 
-    const cellPx = 22;
+    const cellPx = 8;
     const sizePx = GRID_SIZE * cellPx;
     const centerPx = (CENTER + 0.5) * cellPx;
     const radiusPx = MAX_RADIUS * cellPx;
@@ -451,6 +435,9 @@
           <stop offset="60%" stop-color="#22130D" />
           <stop offset="100%" stop-color="#120B09" />
         </radialGradient>
+        <pattern id="colGridPattern" width="${cellPx}" height="${cellPx}" patternUnits="userSpaceOnUse">
+          <path d="M ${cellPx} 0 L 0 0 0 ${cellPx}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.6" />
+        </pattern>
         <linearGradient id="colSolarGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#1D4ED8" />
           <stop offset="100%" stop-color="#1E3A8A" />
@@ -462,70 +449,51 @@
         </radialGradient>
       </defs>
       <rect width="${sizePx}" height="${sizePx}" fill="url(#colMarsBg)" />
-      <circle cx="95" cy="88" r="28" fill="rgba(0,0,0,0.16)" stroke="rgba(255,180,120,0.06)" stroke-width="1" pointer-events="none" />
-      <circle cx="415" cy="405" r="36" fill="rgba(0,0,0,0.18)" stroke="rgba(255,180,120,0.06)" stroke-width="1" pointer-events="none" />
-      <circle cx="395" cy="110" r="19" fill="rgba(0,0,0,0.14)" pointer-events="none" />
-      <circle cx="${centerPx}" cy="${centerPx}" r="${radiusPx}" fill="rgba(34,197,94,0.03)" stroke="rgba(34,197,94,0.48)" stroke-width="1.6" stroke-dasharray="6 4" pointer-events="none" />
+      <rect width="${sizePx}" height="${sizePx}" fill="url(#colGridPattern)" />
+      <circle cx="110" cy="95" r="32" fill="rgba(0,0,0,0.16)" stroke="rgba(255,180,120,0.06)" stroke-width="1" />
+      <circle cx="460" cy="445" r="42" fill="rgba(0,0,0,0.18)" stroke="rgba(255,180,120,0.06)" stroke-width="1" />
+      <circle cx="435" cy="120" r="22" fill="rgba(0,0,0,0.14)" />
+      <circle cx="${centerPx}" cy="${centerPx}" r="${radiusPx}" fill="rgba(34,197,94,0.03)" stroke="rgba(34,197,94,0.5)" stroke-width="1.6" stroke-dasharray="6 4" />
     `;
-
-    // Base grid cells
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        const inside = inBuildRadius(x, y);
-        svg += `<rect class="col-grid-cell${inside ? '' : ' out'}" x="${x * cellPx + 0.5}" y="${y * cellPx + 0.5}" width="${cellPx - 1}" height="${cellPx - 1}" rx="2" data-gx="${x}" data-gy="${y}" />`;
-      }
-    }
 
     // Luftkuppel oxygen circles
     for (const d of stats.domes) {
       const dcx = (d.x + d.w / 2) * cellPx;
       const dcy = (d.y + d.h / 2) * cellPx;
-      svg += `<circle cx="${dcx}" cy="${dcy}" r="${o2RadiusPx}" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.62)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none" />`;
+      svg += `<circle cx="${dcx}" cy="${dcy}" r="${o2RadiusPx}" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.62)" stroke-width="1.4" stroke-dasharray="4 3" />`;
     }
 
-    // Auto-connecting corridor pipes between connected neighbours
-    for (const it of items) {
-      if (!isConnectorType(it.type)) continue;
-      const cx = (it.x + 0.5) * cellPx;
-      const cy = (it.y + 0.5) * cellPx;
-      const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-      for (const [dx, dy] of dirs) {
-        const nb = stats.occ.get(`${it.x + dx},${it.y + dy}`);
-        if (nb) {
-          const ex = cx + dx * (cellPx * 0.5);
-          const ey = cy + dy * (cellPx * 0.5);
-          svg += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#94A3B8" stroke-width="6.5" stroke-linecap="butt" pointer-events="none" />`;
-          svg += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="butt" pointer-events="none" />`;
-        }
-      }
-    }
+    // Central Hub (33..37, 33..37) = 5x5 with turquoise ring
+    const hubPx = HUB_MIN * cellPx;
+    const hubSizePx = HUB_SIZE * cellPx;
+    svg += `<circle cx="${centerPx}" cy="${centerPx}" r="${hubSizePx * 0.56}" fill="#0F172A" stroke="#22D3EE" stroke-width="3" />`;
+    svg += `<rect x="${hubPx + 2}" y="${hubPx + 2}" width="${hubSizePx - 4}" height="${hubSizePx - 4}" rx="6" fill="#F5B700" stroke="#09090B" stroke-width="1.4" />`;
+    svg += `<text x="${centerPx}" y="${centerPx + 3}" text-anchor="middle" font-size="8" font-weight="900" fill="#09090B">HUB</text>`;
 
-    // Central Hub (11,11) with signature turquoise ring
-    svg += `<circle cx="${centerPx}" cy="${centerPx}" r="${cellPx * 0.62}" fill="#0F172A" stroke="#22D3EE" stroke-width="2.6" pointer-events="none" />`;
-    svg += `<rect x="${CENTER * cellPx + 3}" y="${CENTER * cellPx + 3}" width="${cellPx - 6}" height="${cellPx - 6}" rx="4" fill="#F5B700" stroke="#09090B" stroke-width="1.3" pointer-events="none" />`;
-    svg += `<text x="${centerPx}" y="${centerPx + 2.5}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#09090B" pointer-events="none">HUB</text>`;
-
-    // Placed corridors & hubs first, then buildings on top
+    // Corridors & hubs first
     for (const it of items) {
       if (!isConnectorType(it.type)) continue;
       const isConn = stats.connected.has(it.id);
       const rx = it.x * cellPx;
       const ry = it.y * cellPx;
+      const rw = it.w * cellPx;
+      const rh = it.h * cellPx;
       if (it.type === 'corridor') {
-        svg += `<rect x="${rx + 5}" y="${ry + 5}" width="${cellPx - 10}" height="${cellPx - 10}" rx="2.5" fill="#64748B" stroke="${isConn ? '#E2E8F0' : '#EF4444'}" stroke-width="1.2" pointer-events="none" />`;
+        svg += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="1.5" fill="#64748B" stroke="${isConn ? '#E2E8F0' : '#EF4444'}" stroke-width="0.9" />`;
       } else if (it.type === 'hub') {
-        svg += `<circle cx="${rx + cellPx / 2}" cy="${ry + cellPx / 2}" r="7.5" fill="#94A3B8" stroke="${isConn ? '#F8FAFC' : '#EF4444'}" stroke-width="1.6" pointer-events="none" />`;
-        svg += `<text x="${rx + cellPx / 2}" y="${ry + cellPx / 2 + 2.5}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#09090B" pointer-events="none">K</text>`;
+        svg += `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="3" fill="#94A3B8" stroke="${isConn ? '#F8FAFC' : '#EF4444'}" stroke-width="1.2" />`;
+        svg += `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 2.5}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#09090B">K</text>`;
       }
     }
 
+    // Buildings
     for (const it of items) {
       if (isConnectorType(it.type)) continue;
       const tool = TOOL_MAP[it.type];
       if (!tool) continue;
       const isConn = stats.connected.has(it.id);
       const missingO2 = stats.noOxygenIds.has(it.id);
-      svg += drawBuildingArtwork(it, tool, it.x * cellPx, it.y * cellPx, it.w * cellPx, it.h * cellPx, cellPx, isConn, missingO2, esc);
+      svg += drawBuildingArtwork(it, tool, it.x * cellPx, it.y * cellPx, it.w * cellPx, it.h * cellPx, isConn, missingO2, esc);
     }
 
     svg += `<g id="col-ghost-layer" pointer-events="none"></g>`;
@@ -533,28 +501,28 @@
     svgWrap.innerHTML = `
       <svg viewBox="0 0 ${sizePx} ${sizePx}" class="col-layout-svg" role="img" aria-label="Virtueller Kolonie Layout Builder">${svg}</svg>
       <div class="col-layout-legend">
-        <span><i style="background:#22C55E;"></i> Bauradius</span>
+        <span><i style="background:#22C55E;"></i> Bauradius (~235 m)</span>
         <span><i style="background:#38BDF8;"></i> O₂-Kreis</span>
+        <span><i style="background:#F59E0B;"></i> Solar (ohne Gang)</span>
         <span><i style="background:#EF4444;"></i> Keine Hub-Verbindung</span>
-        <span><i style="background:#F59E0B;"></i> O₂ fehlt</span>
       </div>
     `;
 
+    const svgEl = svgWrap.querySelector('.col-layout-svg');
     const ghostLayer = document.getElementById('col-ghost-layer');
-    const clearGhost = () => {
-      if (ghostLayer) ghostLayer.innerHTML = '';
-    };
+    if (svgEl) {
+      const toGridCoords = (ev) => {
+        const rect = svgEl.getBoundingClientRect();
+        const gx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(((ev.clientX - rect.left) / rect.width) * GRID_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(((ev.clientY - rect.top) / rect.height) * GRID_SIZE)));
+        return { gx, gy };
+      };
 
-    svgWrap.querySelectorAll('[data-gx]').forEach((el) => {
-      el.addEventListener('click', () => {
-        applyCellClick(ctx, Number(el.dataset.gx), Number(el.dataset.gy));
-      });
-      el.addEventListener('mouseenter', () => {
+      svgEl.addEventListener('mousemove', (ev) => {
         if (!ghostLayer) return;
-        const gx = Number(el.dataset.gx);
-        const gy = Number(el.dataset.gy);
+        const { gx, gy } = toGridCoords(ev);
         if (activeTool === 'erase') {
-          ghostLayer.innerHTML = `<rect x="${gx * cellPx + 1}" y="${gy * cellPx + 1}" width="${cellPx - 2}" height="${cellPx - 2}" rx="3" fill="rgba(239,68,68,0.28)" stroke="#EF4444" stroke-width="1.5" />`;
+          ghostLayer.innerHTML = `<rect x="${gx * cellPx}" y="${gy * cellPx}" width="${cellPx}" height="${cellPx}" rx="2" fill="rgba(239,68,68,0.35)" stroke="#EF4444" stroke-width="1.5" />`;
           return;
         }
         const dims = getActiveDims();
@@ -563,7 +531,7 @@
         const ry = gy * cellPx;
         const rw = dims.w * cellPx;
         const rh = dims.h * cellPx;
-        let gHtml = `<rect x="${rx + 1}" y="${ry + 1}" width="${rw - 2}" height="${rh - 2}" rx="4" fill="${ok ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)'}" stroke="${ok ? '#22C55E' : '#EF4444'}" stroke-width="1.6" />`;
+        let gHtml = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="${ok ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)'}" stroke="${ok ? '#22C55E' : '#EF4444'}" stroke-width="1.5" />`;
         if (activeTool === 'bluedome') {
           const dcx = (gx + dims.w / 2) * cellPx;
           const dcy = (gy + dims.h / 2) * cellPx;
@@ -571,10 +539,16 @@
         }
         ghostLayer.innerHTML = gHtml;
       });
-    });
 
-    const svgEl = svgWrap.querySelector('.col-layout-svg');
-    if (svgEl) svgEl.addEventListener('mouseleave', clearGhost);
+      svgEl.addEventListener('mouseleave', () => {
+        if (ghostLayer) ghostLayer.innerHTML = '';
+      });
+
+      svgEl.addEventListener('click', (ev) => {
+        const { gx, gy } = toGridCoords(ev);
+        applyCellClick(ctx, gx, gy);
+      });
+    }
   }
 
   function initColonyLayoutUI(ctx) {
@@ -651,7 +625,7 @@
     const btnExport = document.getElementById('btn-col-layout-export');
     if (btnExport) {
       btnExport.addEventListener('click', () => {
-        const json = JSON.stringify({ v: 2, items: normalizeItems(state.colonyLayout) });
+        const json = JSON.stringify({ v: 3, s7: 1, items: normalizeItems(state.colonyLayout) });
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(json).catch(() => {});
         }
@@ -668,7 +642,9 @@
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : null);
           if (!list) return;
-          const clean = list.filter((it) => it && TOOL_MAP[it.type] && Number.isFinite(it.x) && Number.isFinite(it.y) && it.w >= 1 && it.h >= 1);
+          const clean = list
+            .filter((it) => it && TOOL_MAP[it.type] && Number.isFinite(it.x) && Number.isFinite(it.y) && it.w >= 1 && it.h >= 1)
+            .map((it) => ({ ...it, s7: 1 }));
           state.colonyLayout = clean;
           saveState();
           renderColonyLayout(ctx);
