@@ -1,4 +1,4 @@
-// Calculation engine for SPACE GAME Credit Companion (0.6.1-alpha formulas)
+// Calculation engine for SPACE GAME Credit Companion (0.7.2-alpha formulas)
 // Works both in browser (window.SpaceGameCalc) and Node.js (module.exports).
 
 (function (root) {
@@ -1064,12 +1064,15 @@
 
     const milestones = [
       { id: 'mod_scrap_cutter', name: 'Schrottschneider', cost: 20700, desc: 'Schaltet Schrottfeld-Loot & Großteile frei' },
-      { id: 'hull_allrounder', name: 'Weasel (Allrounder, 250 m³)', cost: 120000, desc: '3 High-Slots, Kabelbaum M, kampffähig' },
-      { id: 'mod_jump_drive_1', name: 'Sprungantrieb I (Kaufpreis)', cost: 200000, desc: 'Öffnet Stargates nach S2, S3 & S4 (ab Weasel)' },
-      { id: 'hull_miner', name: 'Armadillo (Bergbau, 800 m³)', cost: 350000, desc: '+25 % Ertrag, 3 Laser-Slots' },
-      { id: 'hull_hauler', name: 'GX3 (Hauler, 3.000 m³)', cost: 350000, desc: 'Riesiger Handels- & Erz-Frachter' },
-      { id: 'hull_combat', name: 'Moskva (Kampfschiff)', cost: 350000, desc: '4 Waffen, starker Dynamo & Deflektor' },
-      { id: 'hull_luxus', name: 'Märzbach (Endgame-Ziel)', cost: 7800000, desc: 'Bauwert der Werft-Fertigung in System 3' }
+      { id: 'hull_rts56', name: 'Sicrox Tyr (Leichter Jäger, 80 m³)', cost: 65000, desc: '2× Raketenwerfer, +25 % Deflektor, Täuschkörper' },
+      { id: 'hull_sr6', name: 'Vidar Cohort „Maulwurf“ (Bergbau, 200 m³)', cost: 73800, desc: '+15 % Ertrag, Kabelbaum M, Tarnfeld (V)' },
+      { id: 'hull_rts42', name: 'HMV Argonaut (Frachter, 2.010 m³)', cost: 100000, desc: '2.000 m³ Kiste, halber Warp-Sprit & -Verschleiß' },
+      { id: 'mod_jump_drive_1', name: 'Sprungantrieb I (Kessler 130k / Bau 14,9k)', cost: 130000, desc: 'Öffnet Stargates in alle 9 Systeme (ab Weasel)' },
+      { id: 'hull_allrounder', name: 'Weasel (Allrounder, 250 m³)', cost: 500000, desc: '3 High-Slots, Kabelbaum M, Sprungantrieb-fähig' },
+      { id: 'hull_miner', name: 'Armadillo (Bergbau, 800 m³)', cost: 1475300, desc: '+25 % Ertrag, 3 Laser-Slots' },
+      { id: 'hull_hauler', name: 'GX3 (Hauler, 3.000 m³)', cost: 1475300, desc: 'Riesiger Handels- & Erz-Frachter' },
+      { id: 'hull_combat', name: 'Moskva (Kampfschiff)', cost: 1475300, desc: '4 Waffen, starker Dynamo & Deflektor' },
+      { id: 'hull_luxus', name: 'Märzbach (Endgame-Ziel)', cost: 9300000, desc: 'Bauwert der Werft-Fertigung in Procyon' }
     ];
 
     return milestones.map((m) => {
@@ -1715,7 +1718,7 @@
   function simulateColony(counts, options, data) {
     const D = getData(data);
     const opts = options || {};
-    const systemId = opts.systemId === 'system_3' ? 'system_3' : 'system_1';
+    const systemId = opts.systemId === 'system_4a' ? 'system_4a' : (opts.systemId === 'system_2' ? 'system_2' : 'system_1');
     const boostActive = Boolean(opts.boostActive);
     const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
     const c = counts || {};
@@ -2042,7 +2045,8 @@
       const m = D.modules[dId];
       if (!m) return null;
       const a = m.attributes || {};
-      const fitsShip = (ship.cpu || 0) >= (m.cpu || 0) && (ship.powergrid || 0) >= (m.powergrid || 0);
+      const hasJumpSlot = !m.jump || Boolean(ship.slots && ship.slots.jump);
+      const fitsShip = hasJumpSlot && (ship.cpu || 0) >= (m.cpu || 0) && (ship.powergrid || 0) >= (m.powergrid || 0);
       const warpFuelBase = a.warp_fuel_base != null ? a.warp_fuel_base : 1.5;
       const warpFuelPerAu = a.warp_fuel_per_au != null ? a.warp_fuel_per_au : 3.0;
       const warpWearBase = a.warp_wear_base != null ? a.warp_wear_base : 2.0;
@@ -2056,7 +2060,7 @@
       const repairCostCr = Math.round(warpWearPct * repairPerPct);
       const fuelBuyCostCr = Math.round(warpFuel * fuelUnitPrice);
 
-      const jumpWearPct = m.jump ? jumpCount * (a.jump_wear || 20) : 0;
+      const jumpWearPct = m.jump ? jumpCount * (a.jump_wear || 10) : 0;
       const jumpTanksNeeded = m.jump ? jumpCount : 0;
       const jumpCostCr = m.jump && jumpCount > 0 ? jumpCount * costPerJump : 0;
       const totalTripCostCr = repairCostCr + fuelBuyCostCr + jumpCostCr;
@@ -2069,7 +2073,9 @@
         powergrid: m.powergrid || 0,
         isJumpDrive: Boolean(m.jump),
         fitsShip,
-        fitNote: !fitsShip ? `Benötigt ${m.cpu} CPU / ${m.powergrid} PG (${ship.name}: ${ship.cpu}/${ship.powergrid})` : null,
+        fitNote: !hasJumpSlot
+          ? `${ship.name} hat keinen Sprung-Slot`
+          : (!fitsShip ? `Benötigt ${m.cpu} CPU / ${m.powergrid} PG (${ship.name}: ${ship.cpu}/${ship.powergrid})` : null),
         warpSpeedAu: a.warp_speed || 2,
         warpCalcSec: a.warp_calculation_time || 6,
         warpTimeOneWaySec,
@@ -2689,7 +2695,60 @@
     bio_stim_mining: 'Mining Booster',
     bio_stim_attack: 'Attack Booster',
     bio_stim_defense: 'Defense Booster',
-    bio_stim_flight: 'Flight Booster'
+    bio_stim_flight: 'Flight Booster',
+    mod_warp_rescue_1: 'Warp Repair Module',
+    mod_decoy_1: 'Decoy Launcher',
+    mod_hide_1: 'Cloaking Field',
+    upg_cpu_1: 'CPU Upgrade I',
+    upg_cpu_2: 'CPU Upgrade II',
+    upg_cpu_3: 'CPU Upgrade III',
+    upg_cpu_4: 'CPU Upgrade IV',
+    upg_powergrid_1: 'Powergrid Upgrade I',
+    upg_powergrid_2: 'Powergrid Upgrade II',
+    upg_powergrid_3: 'Powergrid Upgrade III',
+    upg_powergrid_4: 'Powergrid Upgrade IV',
+    upg_cargo_1: 'Cargo Hold Upgrade I',
+    upg_cargo_2: 'Cargo Hold Upgrade II',
+    upg_cargo_3: 'Cargo Hold Upgrade III',
+    upg_cargo_4: 'Cargo Hold Upgrade IV',
+    upg_hull_1: 'Protection Upgrade I',
+    upg_hull_2: 'Protection Upgrade II',
+    upg_hull_3: 'Protection Upgrade III',
+    upg_hull_4: 'Protection Upgrade IV',
+    hull_press: 'Press Ship',
+    hull_rts56: 'Sicrox Tyr',
+    hull_sr6: 'Vidar Cohort "Maulwurf"',
+    hull_rts42: 'HMV Argonaut',
+    mod_cargo_pod_rts42: 'Cargo Pod',
+    xmas_gift: 'Christmas Present',
+    xmas_star: 'Sparkle Star',
+    trade_cargo_data: 'Cargo Data',
+    award_alpha_pioneer: 'Alpha Pioneer',
+    award_xmas_2026_gift: 'Gift Finder 2026',
+    award_xmas_2026_most_gifts: 'Gift Record 2026',
+    award_burps_top: 'Burps Top Rank',
+    award_battle_luyten_2026: 'Battle of Luyten\'s Star',
+    award_battle_luyten_2026_kills_gold: 'Battle of Luyten\'s Star: Kills (Gold)',
+    award_battle_luyten_2026_kills_silver: 'Battle of Luyten\'s Star: Kills (Silver)',
+    award_battle_luyten_2026_kills_bronze: 'Battle of Luyten\'s Star: Kills (Bronze)',
+    award_battle_luyten_2026_damage_dealt_gold: 'Battle of Luyten\'s Star: Damage Dealt (Gold)',
+    award_battle_luyten_2026_damage_dealt_silver: 'Battle of Luyten\'s Star: Damage Dealt (Silver)',
+    award_battle_luyten_2026_damage_dealt_bronze: 'Battle of Luyten\'s Star: Damage Dealt (Bronze)',
+    award_battle_luyten_2026_damage_taken_gold: 'Battle of Luyten\'s Star: Damage Taken (Gold)',
+    award_battle_luyten_2026_damage_taken_silver: 'Battle of Luyten\'s Star: Damage Taken (Silver)',
+    award_battle_luyten_2026_damage_taken_bronze: 'Battle of Luyten\'s Star: Damage Taken (Bronze)',
+    award_battle_luyten_2026_assists_gold: 'Battle of Luyten\'s Star: Assists (Gold)',
+    award_battle_luyten_2026_assists_silver: 'Battle of Luyten\'s Star: Assists (Silver)',
+    award_battle_luyten_2026_assists_bronze: 'Battle of Luyten\'s Star: Assists (Bronze)',
+    award_battle_luyten_2026_front_time_gold: 'Battle of Luyten\'s Star: Front Time (Gold)',
+    award_battle_luyten_2026_front_time_silver: 'Battle of Luyten\'s Star: Front Time (Silver)',
+    award_battle_luyten_2026_front_time_bronze: 'Battle of Luyten\'s Star: Front Time (Bronze)',
+    award_burps_2026_gold: 'Burps List 2026: Richest Pilots (Gold)',
+    award_burps_2026_silver: 'Burps List 2026: Richest Pilots (Silver)',
+    award_burps_2026_bronze: 'Burps List 2026: Richest Pilots (Bronze)',
+    award_xmas_2026_gifts_gold: 'Christmas 2026: Presents (Gold)',
+    award_xmas_2026_gifts_silver: 'Christmas 2026: Presents (Silver)',
+    award_xmas_2026_gifts_bronze: 'Christmas 2026: Presents (Bronze)'
   };
 
   function getEnglishItemName(itemId) {

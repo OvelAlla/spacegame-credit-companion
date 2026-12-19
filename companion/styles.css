@@ -2903,3 +2903,60 @@ body.overlay-mode .col-layout-grid {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Landingpage / Startseite ---------- */
+.home-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.home-hero-head h2 {
+  margin: 0 0 4px 0;
+  font-size: calc(16px * var(--font-scale, 1));
+}
+.home-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px;
+}
+.home-tile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.home-tile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+.home-tile-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.home-tile-icon {
+  font-size: calc(18px * var(--font-scale, 1));
+  line-height: 1;
+}
+.home-tile-title {
+  font-weight: 700;
+  font-size: calc(13.5px * var(--font-scale, 1));
+  color: var(--text-strong, #fff);
+}
+.home-tile-desc {
+  font-size: calc(11.5px * var(--font-scale, 1));
+  color: var(--muted);
+  line-height: 1.4;
+}

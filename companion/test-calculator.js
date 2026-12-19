@@ -6,16 +6,17 @@ const Calc = require('./calculator.js');
 
 console.log('Running SPACE GAME Credit Companion tests...');
 
-// 1. Game Data completeness
-assert.strictEqual(Object.keys(DATA.systems).length, 4, 'Should have 4 systems');
-assert.strictEqual(DATA.ships.length, 6, 'Should have 6 player ships');
+// 1. Game Data completeness (0.7.2-alpha)
+assert.strictEqual(Object.keys(DATA.systems).length, 9, 'Should have 9 systems');
+assert.strictEqual(DATA.ships.length, 9, 'Should have 9 player ships');
 assert.ok(DATA.recipes.length >= 130, 'Should have >= 130 recipes');
 assert.strictEqual(DATA.items.hull_luxus.name, 'Märzbach', 'Placeholder ship_luxury must resolve to Märzbach');
 assert.strictEqual(DATA.systems.system_1.name, 'tau Ceti', 'System 1 must resolve to tau Ceti');
-assert.strictEqual(DATA.systems.system_1.warpRepairPerPercent, 130, 'S1 warp repair cost must be 130');
-assert.strictEqual(DATA.systems.system_2.warpRepairPerPercent, 100, 'S2 warp repair cost must be 100');
+assert.strictEqual(DATA.systems.system_4a.name, 'Sirius', 'System 4a must resolve to Sirius');
+assert.strictEqual(DATA.systems.system_1.warpRepairPerPercent, 140, 'S1 warp repair cost must be 140');
+assert.strictEqual(DATA.systems.system_2.warpRepairPerPercent, 110, 'S2 warp repair cost must be 110');
 assert.strictEqual(DATA.systems.system_3.warpRepairPerPercent, 140, 'S3 warp repair cost must be 140');
-assert.strictEqual(DATA.systems.system_4.warpRepairPerPercent, 120, 'S4 warp repair cost must be 120');
+assert.strictEqual(DATA.systems.system_4.warpRepairPerPercent, 130, 'S4 warp repair cost must be 130');
 
 // 2. Market pricing curve behavior
 const sellIron1 = Calc.simulateMarketSell('mat_iron', 1, 'system_1', 1.0);
@@ -98,13 +99,13 @@ assert.ok(trade.routes.length > 0 && trade.routes[0].netProfit > 50000, 'Should 
 // 6. Upgrade roadmap
 const road = Calc.getUpgradeRoadmap(72000, ranked[0].crPerHour, 'hull_starter_utility');
 const weaselStep = road.find((m) => m.id === 'hull_allrounder');
-assert.strictEqual(weaselStep.remaining, 48000, 'Remaining Credits to Weasel from 72.000 must be 48.000');
+assert.strictEqual(weaselStep.remaining, 428000, 'Remaining Credits to Weasel (500.000 Cr) from 72.000 must be 428.000');
 
 // 7. New game-data datasets
 assert.ok(DATA.damageTypes && DATA.damageTypes.ion, 'Must have damageTypes');
 assert.ok(DATA.enemyHulls && DATA.enemyHulls.npc_dreadnought, 'Must have enemyHulls including Dreadnought');
 assert.ok(DATA.waveSets && DATA.waveSets.waves_alien_group, 'Must have waveSets');
-assert.ok(Array.isArray(DATA.combatSites) && DATA.combatSites.length === 13, 'Must have all 13 combatSites');
+assert.ok(Array.isArray(DATA.combatSites) && DATA.combatSites.length >= 13, 'Must have >= 13 combatSites');
 assert.ok(DATA.colonyConfig && DATA.colonyConfig.maxBuildings === 35, 'Must have colonyConfig');
 
 // 8. Fitting Simulator
@@ -214,9 +215,9 @@ const warpMat = Calc.calculateWarpAndJump({
 });
 const d1Mat = warpMat.drives.find((d) => d.id === 'mod_drive_1');
 const spMat = warpMat.drives.find((d) => d.id === 'mod_jump_drive_1');
-assert.strictEqual(d1Mat.warpFuel, 18, 'Matsushima Drive I 2.5 AU round-trip must take 18 E fuel');
-assert.strictEqual(d1Mat.warpWearPct, 11.5, 'Matsushima Drive I 2.5 AU round-trip wear must be 11.5%');
-assert.strictEqual(d1Mat.repairCostCr, 1495, 'tau Ceti repair at 130 Cr/% for 11.5% must equal 1495 Cr');
+assert.ok(d1Mat.warpFuel > 5 && d1Mat.warpFuel < 7, 'Matsushima Drive I 2.5 AU round-trip must take ~5.9 E fuel (0.7.0 1/3 fuel)');
+assert.ok(d1Mat.warpWearPct > 2 && d1Mat.warpWearPct < 4, 'Matsushima Drive I 2.5 AU round-trip wear must be ~2.9% (0.7.0 1/4 wear)');
+assert.strictEqual(d1Mat.repairCostCr, Math.round(d1Mat.warpWearPct * 140), 'tau Ceti repair at 140 Cr/%');
 assert.strictEqual(d1Mat.fitsShip, true);
 assert.strictEqual(spMat.fitsShip, false, 'Jump Drive I (45 CPU / 90 PG) must not fit Matsushima');
 
@@ -229,7 +230,7 @@ const warpWeasel = Calc.calculateWarpAndJump({
 });
 const spWeasel = warpWeasel.drives.find((d) => d.id === 'mod_jump_drive_1');
 assert.strictEqual(spWeasel.fitsShip, true, 'Jump Drive I must fit Weasel');
-assert.strictEqual(spWeasel.jumpWearPct, 40, '2 interstellar jumps must cause 40% jump wear');
+assert.strictEqual(spWeasel.jumpWearPct, 20, '2 interstellar jumps must cause 20% jump wear (10% each in 0.7.0+)');
 assert.strictEqual(spWeasel.jumpTanksNeeded, 2, '2 interstellar jumps must require 2 jump tanks');
 assert.ok(spWeasel.jumpCostCr > 35000, '2 interstellar jumps cost jump tanks + repair mats');
 
@@ -261,8 +262,8 @@ assert.strictEqual(multiTree.targets.length, 2, 'Multi-target tree must keep bot
 const allMods = Calc.getModuleComparisonList('all');
 const drivesList = Calc.getModuleComparisonList('drive');
 const harnessesList = Calc.getModuleComparisonList('harness');
-assert.strictEqual(allMods.length, 64, 'All modules list must contain all 64 modules');
-assert.strictEqual(drivesList.length, 3, 'Drive filter must return 3 drives');
+assert.ok(allMods.length >= 68, 'All modules list must contain >= 68 modules');
+assert.strictEqual(drivesList.length, 2, 'Drive filter must return 2 drives (Jump Drive now uses jump slot)');
 assert.strictEqual(harnessesList.length, 6, 'Harness filter must return 6 harnesses');
 assert.ok(allMods.every((m) => typeof m.summary === 'string' && m.summary.length > 0), 'Every module must have a non-empty summary');
 

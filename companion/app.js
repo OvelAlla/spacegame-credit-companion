@@ -8,7 +8,7 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
-  const APP_RELEASE_TAG = 'v0.6.1-alpha.9';
+  const APP_RELEASE_TAG = 'v0.7.2-alpha';
   const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
   const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
@@ -28,7 +28,7 @@
   }
 
   const DEFAULT_STATE = {
-    activeTab: 'paths',
+    activeTab: 'home',
     activeMarketSubtab: 'exchange',
     activeFittingSubtab: 'config',
     activeGuideSubtab: 'weasel',
@@ -115,7 +115,7 @@
     timers: [],
     session: { startedAt: null, startCredits: 0, loggedTotal: 0, entries: [] },
     obsTitle: 'ROAD TO WEASEL',
-    obsTarget: 120000,
+    obsTarget: 500000,
     obsRate: 0,
     colonySystem: 'system_1',
     colonyBoost: false,
@@ -2066,7 +2066,10 @@
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
-    switchTab(state.activeTab || 'paths');
+    document.querySelectorAll('[data-home-tab]').forEach((tile) => {
+      tile.addEventListener('click', () => switchTab(tile.dataset.homeTab));
+    });
+    switchTab(state.activeTab || 'home');
 
     document.querySelectorAll('[data-subtab]').forEach((btn) => {
       btn.addEventListener('click', () => switchMarketSubtab(btn.dataset.subtab));
@@ -2396,6 +2399,9 @@
     Extra.initFlagsUI(ctx);
     MarketUI.initMarketUI(ctx);
     Guide.initGuideUI(ctx);
+    if (window.SpaceGameChangelogsUI && typeof window.SpaceGameChangelogsUI.initChangelogsUI === 'function') {
+      window.SpaceGameChangelogsUI.initChangelogsUI(ctx);
+    }
     Guide.initFittingSubtabsAndTools(ctx);
     Guide.initGlobalSearch(ctx);
     Loadouts.initLoadoutsAndRouteTimer(ctx);

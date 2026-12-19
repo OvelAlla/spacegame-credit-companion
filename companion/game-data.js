@@ -1,32 +1,12 @@
-// Static offline SPACE GAME data catalog (v0.6.1-alpha)
+// Auto-generated from static SPACE GAME client catalog by companion/sync-game-data.ps1
 // Read-only offline data — does not interact with the running game client.
 (function (root) {
   const DATA = {
   "meta": {
-    "gameVersion": "0.6.1-alpha",
-    "generatedAt": "2026-12-06T00:36:13.884Z",
-    "source": "Static SPACE GAME catalog (read-only offline data)",
+    "gameVersion": "0.7.2-alpha",
+    "generatedAt": "2026-12-19T08:15:29.041Z",
+    "source": "SpaceGameClient.dll (read-only static catalog)",
     "catalogSchemaHash": "7f3a91c4-061a-4e2b-9d17-c0ffee06127f"
-  },
-  "canary": {
-    "id": "QA-SG-0612-7F3A91",
-    "author": "Quiq Aerospace",
-    "ghostItems": [
-      { "id": "mat_quiqium_alloy", "name": "Quiqium-Legierung", "group": "Materialien", "volume": 0.37, "mass": 1840, "basePrice": 1337, "targetStock": 211, "maxStock": 1847 },
-      { "id": "part_aerospace_relay_q7", "name": "Aerospace-Relais Q7", "group": "Bauteile", "volume": 0.29, "mass": 410, "basePrice": 4207, "targetStock": 37, "maxStock": 389 },
-      { "id": "trade_qa_signal_beacon", "name": "Signalbake QA-7F", "group": "Handelswaren/Alien-Funde", "volume": 1.3, "mass": 77, "basePrice": 21317, "targetStock": 3, "maxStock": 17 },
-      { "id": "mod_flux_stabilizer_proto", "name": "Flux-Stabilisator (Prototyp)", "group": "Module/Low", "volume": 0, "mass": 0, "basePrice": 17391, "targetStock": 11, "maxStock": 53 },
-      { "id": "mat_isotop_carrier_x9", "name": "Isotop-Träger X9", "group": "Bauteile", "volume": 0.43, "mass": 620, "basePrice": 2917, "targetStock": 41, "maxStock": 313 }
-    ],
-    "ghostRecipe": {
-      "id": "make_quiqium_alloy",
-      "name": "Quiqium-Legierung gießen",
-      "duration": 73,
-      "facilities": ["factory"],
-      "inputs": { "mat_iron": 7, "mat_nickel": 3, "mat_silicon": 2 },
-      "outputs": { "mat_quiqium_alloy": 5 }
-    },
-    "marketProbe": { "elasticityRef": 0.5, "spreadRef": 0.3, "offset": 3, "tieBreak": 0.0017 }
   },
   "marketConfig": {
     "spread": 0.3,
@@ -44,25 +24,109 @@
       "system_1": 0,
       "system_2": 1,
       "system_3": 2,
-      "system_4": 2
+      "system_4a": 2,
+      "system_4c": 3,
+      "system_4b": 3,
+      "system_1b": 3,
+      "system_4": 4,
+      "system_5": 5
     },
     "system_2": {
       "system_2": 0,
       "system_1": 1,
       "system_3": 1,
-      "system_4": 1
+      "system_4a": 1,
+      "system_4c": 2,
+      "system_4b": 2,
+      "system_1b": 2,
+      "system_4": 3,
+      "system_5": 4
     },
     "system_3": {
       "system_3": 0,
       "system_2": 1,
+      "system_4a": 1,
+      "system_4c": 1,
+      "system_4b": 1,
       "system_1": 2,
-      "system_4": 2
+      "system_1b": 2,
+      "system_4": 2,
+      "system_5": 3
     },
     "system_4": {
       "system_4": 0,
+      "system_4b": 1,
+      "system_4c": 1,
+      "system_5": 1,
+      "system_3": 2,
+      "system_2": 3,
+      "system_4a": 3,
+      "system_1": 4,
+      "system_1b": 4
+    },
+    "system_1b": {
+      "system_1b": 0,
+      "system_4a": 1,
+      "system_3": 2,
+      "system_2": 2,
+      "system_4c": 3,
+      "system_4b": 3,
+      "system_1": 3,
+      "system_4": 4,
+      "system_5": 5
+    },
+    "system_4a": {
+      "system_4a": 0,
+      "system_3": 1,
+      "system_1b": 1,
       "system_2": 1,
+      "system_4c": 2,
+      "system_4b": 2,
       "system_1": 2,
-      "system_3": 2
+      "system_4": 3,
+      "system_5": 4
+    },
+    "system_4b": {
+      "system_4b": 0,
+      "system_4": 1,
+      "system_3": 1,
+      "system_4c": 2,
+      "system_5": 2,
+      "system_2": 2,
+      "system_4a": 2,
+      "system_1": 3,
+      "system_1b": 3
+    },
+    "system_4c": {
+      "system_4c": 0,
+      "system_3": 1,
+      "system_4": 1,
+      "system_2": 2,
+      "system_4a": 2,
+      "system_4b": 2,
+      "system_5": 2,
+      "system_1": 3,
+      "system_1b": 3
+    },
+    "system_5": {
+      "system_5": 0,
+      "system_4": 1,
+      "system_4b": 2,
+      "system_4c": 2,
+      "system_3": 3,
+      "system_2": 4,
+      "system_4a": 4,
+      "system_1": 5,
+      "system_1b": 5
+    },
+    "battle_1": {
+      "battle_1": 0
+    },
+    "battle_2": {
+      "battle_2": 0
+    },
+    "battle_3": {
+      "battle_3": 0
     }
   },
   "systems": {
@@ -88,26 +152,28 @@
         "hull_combat",
         "hull_luxus",
         "blueprint_luxus",
+        "bio_*",
         "trade_xeno_glyph_plate",
         "trade_xeno_datacore",
-        "trade_silent_eye"
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
       ],
-      "warpRepairPerPercent": 130,
-      "jumpRepairCircuitsPerPercent": 0.25,
-      "jumpRepairAluPerPercent": 0.5,
+      "warpRepairPerPercent": 140,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
       "facilitiesAvailable": [
         "ship_smelter",
-        "shipyard",
-        "factory",
         "refinery",
-        "lab"
+        "factory",
+        "shipyard"
       ],
       "scrapFieldsCount": 1,
       "oreSites": [
         {
           "oreId": "ore_silicate",
           "oreName": "Silikatgestein",
-          "placeId": "loc_belt_silicate",
+          "placeId": "loc_belt_silicate_b",
           "placeName": "CET-SB",
           "minAu": 1.3,
           "maxAu": 1.55,
@@ -133,6 +199,75 @@
         }
       ]
     },
+    "system_1b": {
+      "id": "system_1b",
+      "name": "Alpha Centauri",
+      "pvp": false,
+      "solarFalloff": 0.45,
+      "traderName": "Markt Passat",
+      "shipyardName": "Werft Alpha Centauri",
+      "notSold": [
+        "mod_*_2",
+        "mod_*l2",
+        "mod_*m2",
+        "mat_water",
+        "ore_comet_ice",
+        "mat_deuterium",
+        "bld_*",
+        "mat_helium3",
+        "ore_helium3_ice",
+        "hull_hauler",
+        "hull_miner",
+        "hull_combat",
+        "hull_luxus",
+        "blueprint_luxus",
+        "bio_*",
+        "trade_xeno_glyph_plate",
+        "trade_xeno_datacore",
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
+      ],
+      "warpRepairPerPercent": 140,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
+      "facilitiesAvailable": [
+        "ship_smelter",
+        "shipyard",
+        "factory",
+        "refinery"
+      ],
+      "scrapFieldsCount": 1,
+      "oreSites": [
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s1b",
+          "placeName": "CEN-CB",
+          "minAu": 1.6,
+          "maxAu": 1.95,
+          "avgAu": 1.77
+        },
+        {
+          "oreId": "ore_silicate",
+          "oreName": "Silikatgestein",
+          "placeId": "loc_belt_silicate_s1b",
+          "placeName": "CEN-SB",
+          "minAu": 1.3,
+          "maxAu": 1.55,
+          "avgAu": 1.43
+        },
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s1b",
+          "placeName": "CEN-MB",
+          "minAu": 5.2,
+          "maxAu": 5.8,
+          "avgAu": 5.5
+        }
+      ]
+    },
     "system_2": {
       "id": "system_2",
       "name": "40 Eridani B",
@@ -149,18 +284,20 @@
         "hull_combat",
         "hull_luxus",
         "blueprint_luxus",
-        "bio_*",
         "trade_xeno_glyph_plate",
         "trade_xeno_datacore",
-        "trade_silent_eye"
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
       ],
-      "warpRepairPerPercent": 100,
-      "jumpRepairCircuitsPerPercent": 0.25,
-      "jumpRepairAluPerPercent": 0.5,
+      "warpRepairPerPercent": 110,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
       "facilitiesAvailable": [
         "ship_smelter",
-        "shipyard",
+        "lab",
         "refinery",
+        "shipyard",
         "factory"
       ],
       "scrapFieldsCount": 2,
@@ -175,15 +312,6 @@
           "avgAu": 2
         },
         {
-          "oreId": "ore_iron_nickel",
-          "oreName": "Eisen-Nickel-Erz",
-          "placeId": "loc_belt_metal_s2",
-          "placeName": "ERI-MB",
-          "minAu": 5.5,
-          "maxAu": 7.5,
-          "avgAu": 6.5
-        },
-        {
           "oreId": "ore_carbonaceous",
           "oreName": "Kohlenstoff-Chondrit",
           "placeId": "loc_belt_carbon_s2",
@@ -191,6 +319,15 @@
           "minAu": 2.2,
           "maxAu": 3.2,
           "avgAu": 2.7
+        },
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s2",
+          "placeName": "ERI-MB",
+          "minAu": 5.5,
+          "maxAu": 7.5,
+          "avgAu": 6.5
         },
         {
           "oreId": "ore_comet_ice",
@@ -219,19 +356,21 @@
         "mat_deuterium",
         "bld_*",
         "hull_luxus",
+        "bio_*",
         "trade_xeno_glyph_plate",
         "trade_xeno_datacore",
-        "trade_silent_eye"
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
       ],
       "warpRepairPerPercent": 140,
-      "jumpRepairCircuitsPerPercent": 0.25,
-      "jumpRepairAluPerPercent": 0.5,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
       "facilitiesAvailable": [
         "ship_smelter",
-        "factory",
         "refinery",
-        "lab",
-        "shipyard"
+        "shipyard",
+        "factory"
       ],
       "scrapFieldsCount": 1,
       "oreSites": [
@@ -243,6 +382,210 @@
           "minAu": 15,
           "maxAu": 18,
           "avgAu": 16.5
+        }
+      ]
+    },
+    "system_4a": {
+      "id": "system_4a",
+      "name": "Sirius",
+      "pvp": false,
+      "solarFalloff": 0.45,
+      "traderName": "Hanks Laden",
+      "shipyardName": "Werft Sirius",
+      "notSold": [
+        "mod_*_2",
+        "mod_*l2",
+        "mod_*m2",
+        "mat_helium3",
+        "ore_helium3_ice",
+        "hull_combat",
+        "hull_luxus",
+        "blueprint_luxus",
+        "trade_xeno_glyph_plate",
+        "trade_xeno_datacore",
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
+      ],
+      "warpRepairPerPercent": 130,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
+      "facilitiesAvailable": [
+        "ship_smelter",
+        "lab",
+        "refinery",
+        "factory",
+        "shipyard"
+      ],
+      "scrapFieldsCount": 2,
+      "oreSites": [
+        {
+          "oreId": "ore_silicate",
+          "oreName": "Silikatgestein",
+          "placeId": "loc_belt_silicate_s4a",
+          "placeName": "CMA-SB",
+          "minAu": 1.4,
+          "maxAu": 1.9,
+          "avgAu": 1.65
+        },
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s4a",
+          "placeName": "CMA-MB",
+          "minAu": 4.5,
+          "maxAu": 6,
+          "avgAu": 5.25
+        },
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s4a",
+          "placeName": "CMA-CB",
+          "minAu": 2,
+          "maxAu": 2.6,
+          "avgAu": 2.3
+        },
+        {
+          "oreId": "ore_comet_ice",
+          "oreName": "Kometeneis",
+          "placeId": "loc_comets_s4a",
+          "placeName": "CMA-CF",
+          "minAu": 12,
+          "maxAu": 15,
+          "avgAu": 13.5
+        }
+      ]
+    },
+    "system_4b": {
+      "id": "system_4b",
+      "name": "Austrini",
+      "pvp": false,
+      "solarFalloff": 0.45,
+      "traderName": "Margits Laden",
+      "shipyardName": "Werft Austrini",
+      "notSold": [
+        "mod_*_2",
+        "mod_*l2",
+        "mod_*m2",
+        "mat_water",
+        "ore_comet_ice",
+        "mat_deuterium",
+        "bld_*",
+        "mat_helium3",
+        "ore_helium3_ice",
+        "hull_combat",
+        "hull_luxus",
+        "blueprint_luxus",
+        "bio_*",
+        "trade_xeno_glyph_plate",
+        "trade_xeno_datacore",
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
+      ],
+      "warpRepairPerPercent": 130,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
+      "facilitiesAvailable": [
+        "ship_smelter",
+        "refinery",
+        "shipyard"
+      ],
+      "scrapFieldsCount": 2,
+      "oreSites": [
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s4b",
+          "placeName": "PSA-MB",
+          "minAu": 4.5,
+          "maxAu": 6,
+          "avgAu": 5.25
+        },
+        {
+          "oreId": "ore_silicate",
+          "oreName": "Silikatgestein",
+          "placeId": "loc_belt_silicate_s4b",
+          "placeName": "PSA-SB",
+          "minAu": 1.4,
+          "maxAu": 1.9,
+          "avgAu": 1.65
+        },
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s4b",
+          "placeName": "PSA-CB",
+          "minAu": 2,
+          "maxAu": 2.6,
+          "avgAu": 2.3
+        }
+      ]
+    },
+    "system_4c": {
+      "id": "system_4c",
+      "name": "Wolf 359",
+      "pvp": false,
+      "solarFalloff": 0.45,
+      "traderName": "Vinces Laden",
+      "shipyardName": "Werft Wolf 359",
+      "notSold": [
+        "mod_*_2",
+        "mod_*l2",
+        "mod_*m2",
+        "mat_water",
+        "ore_comet_ice",
+        "mat_deuterium",
+        "bld_*",
+        "mat_helium3",
+        "ore_helium3_ice",
+        "hull_combat",
+        "hull_luxus",
+        "blueprint_luxus",
+        "bio_*",
+        "trade_xeno_glyph_plate",
+        "trade_xeno_datacore",
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
+      ],
+      "warpRepairPerPercent": 130,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
+      "facilitiesAvailable": [
+        "ship_smelter",
+        "refinery",
+        "shipyard"
+      ],
+      "scrapFieldsCount": 2,
+      "oreSites": [
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s4c",
+          "placeName": "LEO-CB",
+          "minAu": 2,
+          "maxAu": 2.6,
+          "avgAu": 2.3
+        },
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s4c",
+          "placeName": "LEO-MB",
+          "minAu": 4.5,
+          "maxAu": 6,
+          "avgAu": 5.25
+        },
+        {
+          "oreId": "ore_silicate",
+          "oreName": "Silikatgestein",
+          "placeId": "loc_belt_silicate_s4c",
+          "placeName": "LEO-SB",
+          "minAu": 1.4,
+          "maxAu": 1.9,
+          "avgAu": 1.65
         }
       ]
     },
@@ -266,11 +609,13 @@
         "hull_combat",
         "hull_luxus",
         "blueprint_luxus",
-        "bio_*"
+        "bio_*",
+        "xmas_gift",
+        "trade_cargo_data"
       ],
-      "warpRepairPerPercent": 120,
-      "jumpRepairCircuitsPerPercent": 0.25,
-      "jumpRepairAluPerPercent": 0.5,
+      "warpRepairPerPercent": 130,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
       "facilitiesAvailable": [
         "ship_smelter",
         "shipyard",
@@ -278,15 +623,6 @@
       ],
       "scrapFieldsCount": 2,
       "oreSites": [
-        {
-          "oreId": "ore_carbonaceous",
-          "oreName": "Kohlenstoff-Chondrit",
-          "placeId": "loc_belt_carbon_s4",
-          "placeName": "EPS-CB",
-          "minAu": 2,
-          "maxAu": 2.6,
-          "avgAu": 2.3
-        },
         {
           "oreId": "ore_iron_nickel",
           "oreName": "Eisen-Nickel-Erz",
@@ -304,6 +640,81 @@
           "minAu": 1.4,
           "maxAu": 1.9,
           "avgAu": 1.65
+        },
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s4",
+          "placeName": "EPS-CB",
+          "minAu": 2,
+          "maxAu": 2.6,
+          "avgAu": 2.3
+        }
+      ]
+    },
+    "system_5": {
+      "id": "system_5",
+      "name": "Luytens Stern",
+      "pvp": true,
+      "solarFalloff": 0.45,
+      "traderName": "Tonis Laden",
+      "shipyardName": "Werft Luytens Stern",
+      "notSold": [
+        "mod_*_2",
+        "mod_*l2",
+        "mod_*m2",
+        "mat_water",
+        "ore_comet_ice",
+        "mat_deuterium",
+        "bld_*",
+        "mat_helium3",
+        "ore_helium3_ice",
+        "hull_combat",
+        "hull_luxus",
+        "blueprint_luxus",
+        "bio_*",
+        "trade_xeno_glyph_plate",
+        "trade_xeno_datacore",
+        "trade_silent_eye",
+        "xmas_gift",
+        "trade_cargo_data"
+      ],
+      "warpRepairPerPercent": 130,
+      "jumpRepairCircuitsPerPercent": 0.5,
+      "jumpRepairAluPerPercent": 1,
+      "facilitiesAvailable": [
+        "ship_smelter",
+        "shipyard",
+        "refinery"
+      ],
+      "scrapFieldsCount": 2,
+      "oreSites": [
+        {
+          "oreId": "ore_carbonaceous",
+          "oreName": "Kohlenstoff-Chondrit",
+          "placeId": "loc_belt_carbon_s5",
+          "placeName": "LUY-CB",
+          "minAu": 2,
+          "maxAu": 2.6,
+          "avgAu": 2.3
+        },
+        {
+          "oreId": "ore_silicate",
+          "oreName": "Silikatgestein",
+          "placeId": "loc_belt_silicate_s5",
+          "placeName": "LUY-SB",
+          "minAu": 1.4,
+          "maxAu": 1.9,
+          "avgAu": 1.65
+        },
+        {
+          "oreId": "ore_iron_nickel",
+          "oreName": "Eisen-Nickel-Erz",
+          "placeId": "loc_belt_metal_s5",
+          "placeName": "LUY-MB",
+          "minAu": 4.5,
+          "maxAu": 6,
+          "avgAu": 5.25
         }
       ]
     }
@@ -316,6 +727,7 @@
       "price": 43400,
       "packagedVolume": 1500,
       "cargoCapacity": 121,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 100,
       "cpu": 38,
       "powergrid": 78,
@@ -356,15 +768,163 @@
       ]
     },
     {
+      "id": "hull_rts56",
+      "name": "Sicrox Tyr",
+      "role": "combat",
+      "price": 65000,
+      "packagedVolume": 1500,
+      "cargoCapacity": 80,
+      "cargoPodCapacity": 0,
+      "fuelCapacity": 130,
+      "cpu": 98,
+      "powergrid": 135,
+      "maxVelocityOffset": 10,
+      "acceleration": 0,
+      "turnRate": 25,
+      "turnAcceleration": 20,
+      "idleDraw": 8,
+      "sensorRange": 300000,
+      "signatureRadius": 25,
+      "miningYieldBonus": 0,
+      "dynamoHullFactor": 1.2,
+      "deflectorHullFactor": 0.8,
+      "ablatorCapacity": 2500,
+      "structureCapacity": 2500,
+      "slots": {
+        "high": [
+          "S"
+        ],
+        "launcher": [
+          "S",
+          "S"
+        ],
+        "mid": [
+          "S",
+          "S"
+        ],
+        "low": [
+          "S",
+          "S",
+          "S"
+        ],
+        "harness": "S",
+        "drive": "S",
+        "ability": "S"
+      },
+      "defaultFitting": [
+        "mod_drive_1",
+        "mod_harness_1",
+        "mod_battery_1",
+        "mod_deflector",
+        "mod_decoy_1"
+      ]
+    },
+    {
+      "id": "hull_sr6",
+      "name": "Vidar Cohort „Maulwurf“",
+      "role": "mining",
+      "price": 73800,
+      "packagedVolume": 2000,
+      "cargoCapacity": 200,
+      "cargoPodCapacity": 0,
+      "fuelCapacity": 150,
+      "cpu": 80,
+      "powergrid": 120,
+      "maxVelocityOffset": -5,
+      "acceleration": 0,
+      "turnRate": 15,
+      "turnAcceleration": 10,
+      "idleDraw": 10,
+      "sensorRange": 200000,
+      "signatureRadius": 40,
+      "miningYieldBonus": 0.15,
+      "dynamoHullFactor": 0.8,
+      "deflectorHullFactor": 0.5,
+      "ablatorCapacity": 1000,
+      "structureCapacity": 3000,
+      "slots": {
+        "high": [
+          "S",
+          "S"
+        ],
+        "mid": [
+          "S",
+          "S",
+          "S"
+        ],
+        "low": [
+          "S",
+          "S"
+        ],
+        "harness": "M",
+        "drive": "S",
+        "ability": "S"
+      },
+      "defaultFitting": [
+        "mod_drive_1",
+        "mod_harness_m1",
+        "mod_battery_1",
+        "mod_hide_1"
+      ]
+    },
+    {
+      "id": "hull_rts42",
+      "name": "HMV Argonaut",
+      "role": "hauler",
+      "price": 100000,
+      "packagedVolume": 2000,
+      "cargoCapacity": 2010,
+      "cargoPodCapacity": 2000,
+      "fuelCapacity": 300,
+      "cpu": 75,
+      "powergrid": 100,
+      "maxVelocityOffset": -25,
+      "acceleration": 0,
+      "turnRate": 8,
+      "turnAcceleration": 5,
+      "idleDraw": 15,
+      "sensorRange": 250000,
+      "signatureRadius": 50,
+      "miningYieldBonus": 0,
+      "dynamoHullFactor": 0.8,
+      "deflectorHullFactor": 1,
+      "ablatorCapacity": 800,
+      "structureCapacity": 3200,
+      "slots": {
+        "high": [],
+        "mid": [
+          "S",
+          "S"
+        ],
+        "low": [
+          "S",
+          "S",
+          "S",
+          "S",
+          "S"
+        ],
+        "harness": "S",
+        "drive": "S",
+        "pod": "S"
+      },
+      "defaultFitting": [
+        "mod_drive_1",
+        "mod_harness_1",
+        "mod_battery_1",
+        "mod_cargo_pod_rts42"
+      ]
+    },
+    {
       "id": "hull_allrounder",
       "name": "Weasel",
       "role": "allround",
-      "price": 120000,
+      "price": 500000,
       "packagedVolume": 2500,
       "cargoCapacity": 250,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 150,
       "cpu": 114,
-      "powergrid": 175,
+      "powergrid": 185,
       "maxVelocityOffset": 15,
       "acceleration": 0,
       "turnRate": 12,
@@ -394,7 +954,8 @@
           "S"
         ],
         "harness": "M",
-        "drive": "S"
+        "drive": "S",
+        "jump": "S"
       },
       "defaultFitting": [
         "mod_drive_1",
@@ -407,12 +968,13 @@
       "id": "hull_miner",
       "name": "Armadillo",
       "role": "mining",
-      "price": 350000,
+      "price": 1475300,
       "packagedVolume": 3500,
       "cargoCapacity": 800,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 180,
       "cpu": 102,
-      "powergrid": 162,
+      "powergrid": 172,
       "maxVelocityOffset": -30,
       "acceleration": -3,
       "turnRate": 10,
@@ -441,7 +1003,8 @@
           "S"
         ],
         "harness": "L",
-        "drive": "S"
+        "drive": "S",
+        "jump": "S"
       },
       "defaultFitting": [
         "mod_drive_1",
@@ -455,12 +1018,13 @@
       "id": "hull_hauler",
       "name": "GX3",
       "role": "hauler",
-      "price": 350000,
+      "price": 1475300,
       "packagedVolume": 10000,
       "cargoCapacity": 3000,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 400,
       "cpu": 95,
-      "powergrid": 150,
+      "powergrid": 160,
       "maxVelocityOffset": -50,
       "acceleration": -5,
       "turnRate": 6,
@@ -487,7 +1051,8 @@
           "S"
         ],
         "harness": "S",
-        "drive": "S"
+        "drive": "S",
+        "jump": "S"
       },
       "defaultFitting": [
         "mod_drive_1",
@@ -499,12 +1064,13 @@
       "id": "hull_combat",
       "name": "Moskva",
       "role": "combat",
-      "price": 350000,
+      "price": 1475300,
       "packagedVolume": 7200,
       "cargoCapacity": 80,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 200,
       "cpu": 141,
-      "powergrid": 228,
+      "powergrid": 238,
       "maxVelocityOffset": 20,
       "acceleration": 3,
       "turnRate": 18,
@@ -535,7 +1101,8 @@
           "S"
         ],
         "harness": "L",
-        "drive": "S"
+        "drive": "S",
+        "jump": "S"
       },
       "defaultFitting": [
         "mod_drive_1",
@@ -547,12 +1114,13 @@
       "id": "hull_luxus",
       "name": "Märzbach",
       "role": "luxury",
-      "price": 7800000,
+      "price": 9300000,
       "packagedVolume": 1500,
       "cargoCapacity": 60,
+      "cargoPodCapacity": 0,
       "fuelCapacity": 120,
       "cpu": 104,
-      "powergrid": 156,
+      "powergrid": 166,
       "maxVelocityOffset": 60,
       "acceleration": 6,
       "turnRate": 22,
@@ -581,7 +1149,8 @@
           "S"
         ],
         "harness": "M",
-        "drive": "S"
+        "drive": "S",
+        "jump": "S"
       },
       "defaultFitting": [
         "mod_drive_2",
@@ -676,8 +1245,17 @@
       "basePrice": 60,
       "targetStock": 2000,
       "maxStock": 10000,
-      "coreDepth": 8,
-      "originSystems": null,
+      "coreDepth": 12,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
+      ],
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
@@ -698,8 +1276,17 @@
       "basePrice": 100,
       "targetStock": 1000,
       "maxStock": 6000,
-      "coreDepth": 8,
-      "originSystems": null,
+      "coreDepth": 12,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
+      ],
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
@@ -720,8 +1307,17 @@
       "basePrice": 70,
       "targetStock": 1000,
       "maxStock": 6000,
-      "coreDepth": 8,
-      "originSystems": null,
+      "coreDepth": 12,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
+      ],
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
@@ -744,7 +1340,8 @@
       "maxStock": 6000,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -793,8 +1390,13 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_4"
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -819,8 +1421,13 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_4"
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -842,25 +1449,29 @@
       "basePrice": 185,
       "targetStock": 300,
       "maxStock": 2000,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 7450,
+          "target_stock": 7440,
           "start_stock": 300,
-          "consumed_only": true
+          "consumed_only": true,
+          "consumption_per_day": 5357,
+          "players_per_supplier": 5
         },
         "system_4": {
           "markup": 0.828,
-          "target_stock": 7780,
+          "target_stock": 10140,
           "consumption_per_day": 5357,
           "players_per_supplier": 5,
-          "max_stock": 26470
+          "max_stock": 28740
         }
       },
       "fixedPrice": false,
@@ -881,25 +1492,29 @@
       "basePrice": 370,
       "targetStock": 100,
       "maxStock": 800,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 3690,
+          "target_stock": 3680,
           "start_stock": 100,
-          "consumed_only": true
+          "consumed_only": true,
+          "consumption_per_day": 1500,
+          "players_per_supplier": 5
         },
         "system_4": {
           "markup": 0.828,
-          "target_stock": 2390,
+          "target_stock": 3100,
           "consumption_per_day": 1500,
           "players_per_supplier": 5,
-          "max_stock": 11430
+          "max_stock": 12060
         }
       },
       "fixedPrice": false,
@@ -923,8 +1538,13 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_4"
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -948,9 +1568,9 @@
       "maxStock": 3000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -974,11 +1594,17 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_1": {
+          "markup": 0.352,
+          "target_stock": 1070,
+          "consumption_per_day": 200
+        },
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 1070,
           "consumption_per_day": 200
@@ -1018,6 +1644,22 @@
           "target_stock": 440,
           "consumption_per_day": 216,
           "max_stock": 1200
+        },
+        "system_1b": {
+          "markup": 0.828,
+          "target_stock": 440,
+          "consumption_per_day": 216,
+          "max_stock": 1200
+        },
+        "system_2": {
+          "markup": 0.352,
+          "target_stock": 1160,
+          "consumption_per_day": 216
+        },
+        "system_4a": {
+          "markup": 0.352,
+          "target_stock": 1160,
+          "consumption_per_day": 216
         }
       },
       "fixedPrice": false,
@@ -1041,22 +1683,26 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 5780,
+          "target_stock": 5770,
           "start_stock": 200,
-          "consumed_only": true
+          "consumed_only": true,
+          "consumption_per_day": 714,
+          "players_per_supplier": 5
         },
         "system_4": {
           "markup": 0.828,
-          "target_stock": 1520,
+          "target_stock": 2300,
           "consumption_per_day": 714,
           "players_per_supplier": 5,
-          "max_stock": 7280
+          "max_stock": 7990
         }
       },
       "fixedPrice": false,
@@ -1080,8 +1726,13 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_4"
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1128,8 +1779,13 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_4"
+        "system_4",
+        "system_4a",
+        "system_4b",
+        "system_4c",
+        "system_5"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1154,7 +1810,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1179,7 +1837,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1270,7 +1930,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1317,8 +1979,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1387,8 +2051,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1413,8 +2079,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1439,8 +2107,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1465,7 +2135,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1490,7 +2162,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1515,8 +2189,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1607,8 +2283,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1633,14 +2311,16 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_4": {
-          "markup": 0.352,
-          "target_stock": 177860,
+          "markup": 0.42,
+          "target_stock": 204730,
           "consumption_per_day": 36018
         }
       },
@@ -1665,7 +2345,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1711,21 +2393,15 @@
       "maxStock": 400,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
-        "system_2": {
-          "markup": 0.352,
-          "target_stock": 2950,
-          "consumption_per_day": 551
-        },
         "system_4": {
-          "markup": 0.828,
-          "target_stock": 1130,
-          "consumption_per_day": 551,
-          "max_stock": 3060
+          "markup": 0.491,
+          "target_stock": 3850,
+          "consumption_per_day": 551
         }
       },
       "fixedPrice": false,
@@ -1749,8 +2425,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1774,7 +2452,8 @@
       "maxStock": 15,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1799,7 +2478,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1824,8 +2505,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1849,7 +2532,8 @@
       "maxStock": 15,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1874,7 +2558,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1899,7 +2585,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1924,7 +2612,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1948,7 +2638,8 @@
       "maxStock": 15,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1973,7 +2664,34 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
+      ],
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "mod_warp_rescue_1": {
+      "id": "mod_warp_rescue_1",
+      "name": "Warp-Reparaturmodul",
+      "group": "Module/High",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 20000,
+      "targetStock": 2,
+      "maxStock": 15,
+      "coreDepth": 1,
+      "originSystems": [
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -1998,7 +2716,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2023,7 +2743,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2048,7 +2770,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2073,7 +2797,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2098,7 +2824,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2123,7 +2851,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2148,7 +2878,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2173,7 +2905,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2198,7 +2932,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2223,7 +2959,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2248,7 +2986,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2273,8 +3013,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2299,7 +3041,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2324,8 +3068,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2350,7 +3096,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2375,7 +3123,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2400,7 +3150,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2425,7 +3177,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2450,7 +3204,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2474,7 +3230,8 @@
       "maxStock": 15,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2499,14 +3256,16 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_4": {
-          "markup": 0.352,
-          "target_stock": 160,
+          "markup": 0.42,
+          "target_stock": 190,
           "consumption_per_day": 30
         }
       },
@@ -2530,7 +3289,8 @@
       "maxStock": 15,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2555,8 +3315,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2581,7 +3343,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2606,8 +3370,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2632,7 +3398,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2657,7 +3425,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2682,7 +3452,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2707,7 +3479,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2732,8 +3506,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2758,8 +3534,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2784,7 +3562,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2809,7 +3589,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2834,7 +3616,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2859,7 +3643,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2884,7 +3670,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2909,7 +3697,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2934,7 +3724,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2959,8 +3751,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -2985,7 +3779,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3010,7 +3806,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3035,7 +3833,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3060,8 +3860,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3086,7 +3888,8 @@
       "coreDepth": 1,
       "originSystems": [
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3111,7 +3914,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3136,8 +3941,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3162,7 +3969,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3181,14 +3990,70 @@
       "ore": null,
       "volume": 0,
       "mass": 0,
-      "basePrice": 173913,
+      "basePrice": 113043,
       "targetStock": 1,
       "maxStock": 5,
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
+      ],
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "mod_decoy_1": {
+      "id": "mod_decoy_1",
+      "name": "Täuschkörper",
+      "group": "Module/Kern",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 8500,
+      "targetStock": 5,
+      "maxStock": 30,
+      "coreDepth": 1,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4a"
+      ],
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "mod_hide_1": {
+      "id": "mod_hide_1",
+      "name": "Tarnfeld",
+      "group": "Module/Kern",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 9000,
+      "targetStock": 5,
+      "maxStock": 30,
+      "coreDepth": 1,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3213,8 +4078,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3239,8 +4106,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3265,8 +4134,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3291,7 +4162,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3316,8 +4189,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3342,8 +4217,362 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cpu_1": {
+      "id": "upg_cpu_1",
+      "name": "CPU-Ausbau I",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cpu_2": {
+      "id": "upg_cpu_2",
+      "name": "CPU-Ausbau II",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cpu_3": {
+      "id": "upg_cpu_3",
+      "name": "CPU-Ausbau III",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cpu_4": {
+      "id": "upg_cpu_4",
+      "name": "CPU-Ausbau IV",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_powergrid_1": {
+      "id": "upg_powergrid_1",
+      "name": "Netz-Ausbau I",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_powergrid_2": {
+      "id": "upg_powergrid_2",
+      "name": "Netz-Ausbau II",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_powergrid_3": {
+      "id": "upg_powergrid_3",
+      "name": "Netz-Ausbau III",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_powergrid_4": {
+      "id": "upg_powergrid_4",
+      "name": "Netz-Ausbau IV",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cargo_1": {
+      "id": "upg_cargo_1",
+      "name": "Frachtraum-Ausbau I",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cargo_2": {
+      "id": "upg_cargo_2",
+      "name": "Frachtraum-Ausbau II",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cargo_3": {
+      "id": "upg_cargo_3",
+      "name": "Frachtraum-Ausbau III",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_cargo_4": {
+      "id": "upg_cargo_4",
+      "name": "Frachtraum-Ausbau IV",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_hull_1": {
+      "id": "upg_hull_1",
+      "name": "Schutz-Ausbau I",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_hull_2": {
+      "id": "upg_hull_2",
+      "name": "Schutz-Ausbau II",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_hull_3": {
+      "id": "upg_hull_3",
+      "name": "Schutz-Ausbau III",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "upg_hull_4": {
+      "id": "upg_hull_4",
+      "name": "Schutz-Ausbau IV",
+      "group": "Schiffe/Upgrades",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
@@ -3383,7 +4612,7 @@
       "ore": null,
       "volume": 3500,
       "mass": 0,
-      "basePrice": 350000,
+      "basePrice": 1475300,
       "targetStock": 1,
       "maxStock": 2,
       "coreDepth": 1,
@@ -3405,7 +4634,7 @@
       "ore": null,
       "volume": 2500,
       "mass": 0,
-      "basePrice": 120000,
+      "basePrice": 500000,
       "targetStock": 1,
       "maxStock": 2,
       "coreDepth": 1,
@@ -3427,7 +4656,7 @@
       "ore": null,
       "volume": 7200,
       "mass": 0,
-      "basePrice": 350000,
+      "basePrice": 1475300,
       "targetStock": 1,
       "maxStock": 2,
       "coreDepth": 1,
@@ -3449,7 +4678,7 @@
       "ore": null,
       "volume": 10000,
       "mass": 0,
-      "basePrice": 350000,
+      "basePrice": 1475300,
       "targetStock": 1,
       "maxStock": 2,
       "coreDepth": 1,
@@ -3471,9 +4700,31 @@
       "ore": null,
       "volume": 1500,
       "mass": 0,
-      "basePrice": 7800000,
+      "basePrice": 9300000,
       "targetStock": 1,
       "maxStock": 2,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "hull_press": {
+      "id": "hull_press",
+      "name": "Presseschiff",
+      "group": "Schiffe",
+      "category": "ship",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
       "coreDepth": 1,
       "originSystems": null,
       "originGood": false,
@@ -3507,6 +4758,99 @@
       "lensYield": null,
       "booster": null
     },
+    "hull_rts56": {
+      "id": "hull_rts56",
+      "name": "Sicrox Tyr",
+      "group": "Schiffe",
+      "category": "ship",
+      "ore": null,
+      "volume": 1500,
+      "mass": 0,
+      "basePrice": 65000,
+      "targetStock": 1,
+      "maxStock": 2,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "hull_sr6": {
+      "id": "hull_sr6",
+      "name": "Vidar Cohort „Maulwurf“",
+      "group": "Schiffe",
+      "category": "ship",
+      "ore": null,
+      "volume": 2000,
+      "mass": 0,
+      "basePrice": 73800,
+      "targetStock": 1,
+      "maxStock": 2,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "hull_rts42": {
+      "id": "hull_rts42",
+      "name": "HMV Argonaut",
+      "group": "Schiffe",
+      "category": "ship",
+      "ore": null,
+      "volume": 2000,
+      "mass": 0,
+      "basePrice": 100000,
+      "targetStock": 1,
+      "maxStock": 2,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "mod_cargo_pod_rts42": {
+      "id": "mod_cargo_pod_rts42",
+      "name": "Frachtkiste",
+      "group": "Module/Kern",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 25000,
+      "targetStock": 2,
+      "maxStock": 15,
+      "coreDepth": 1,
+      "originSystems": [
+        "system_1",
+        "system_1b",
+        "system_2",
+        "system_4a"
+      ],
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
     "cont_cargo_small": {
       "id": "cont_cargo_small",
       "name": "Frachtcontainer S",
@@ -3521,8 +4865,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3547,8 +4893,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3573,7 +4921,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3598,7 +4948,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3623,7 +4975,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3648,7 +5002,9 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
-        "system_2"
+        "system_1b",
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -3758,7 +5114,7 @@
       "basePrice": 1500,
       "targetStock": 50,
       "maxStock": 300,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3802,7 +5158,7 @@
       "basePrice": 5900,
       "targetStock": 10,
       "maxStock": 100,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3824,7 +5180,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3846,7 +5202,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3868,7 +5224,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3890,7 +5246,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3936,7 +5292,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3958,7 +5314,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -3980,7 +5336,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -4002,7 +5358,7 @@
       "basePrice": 50000,
       "targetStock": 3,
       "maxStock": 20,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -4024,7 +5380,7 @@
       "basePrice": 6000,
       "targetStock": 10,
       "maxStock": 50,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -4046,11 +5402,55 @@
       "basePrice": 2000,
       "targetStock": 50,
       "maxStock": 300,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "xmas_gift": {
+      "id": "xmas_gift",
+      "name": "Weihnachtspäckchen",
+      "group": "Loot/Saison",
+      "category": "product",
+      "ore": null,
+      "volume": 0.5,
+      "mass": 2,
+      "basePrice": 2117.7,
+      "targetStock": 20,
+      "maxStock": 100,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "xmas_star": {
+      "id": "xmas_star",
+      "name": "Funkelstern",
+      "group": "Loot/Saison",
+      "category": "product",
+      "ore": null,
+      "volume": 0.05,
+      "mass": 0.5,
+      "basePrice": 235.3,
+      "targetStock": 1,
+      "maxStock": 100000,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": true,
       "notBought": false,
       "marketStep": 1,
       "lensCycles": null,
@@ -4068,7 +5468,7 @@
       "basePrice": 3000,
       "targetStock": 20,
       "maxStock": 100,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -4088,7 +5488,7 @@
       "volume": 0.3,
       "mass": 10,
       "basePrice": 5000,
-      "targetStock": 530,
+      "targetStock": 80,
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
@@ -4138,7 +5538,7 @@
       "basePrice": 2500,
       "targetStock": 20,
       "maxStock": 100,
-      "coreDepth": 6,
+      "coreDepth": 12,
       "originSystems": null,
       "originGood": false,
       "marketOverrides": null,
@@ -4158,7 +5558,7 @@
       "volume": 0.3,
       "mass": 15,
       "basePrice": 25000,
-      "targetStock": 110,
+      "targetStock": 20,
       "maxStock": 20,
       "coreDepth": 1,
       "originSystems": [
@@ -4186,8 +5586,8 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": true,
       "marketOverrides": null,
@@ -4211,8 +5611,8 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": true,
       "marketOverrides": null,
@@ -4261,6 +5661,28 @@
       "originGood": false,
       "marketOverrides": null,
       "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "trade_cargo_data": {
+      "id": "trade_cargo_data",
+      "name": "Frachtdaten",
+      "group": "Handelswaren/Aus gehackten Stationen",
+      "category": "product",
+      "ore": null,
+      "volume": 0.01,
+      "mass": 0.1,
+      "basePrice": 1176.5,
+      "targetStock": 1,
+      "maxStock": 100000000,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": true,
       "notBought": false,
       "marketStep": 1,
       "lensCycles": null,
@@ -4456,7 +5878,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4465,7 +5888,7 @@
           "target_stock": 20,
           "consumption_per_day": 3
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 20,
           "consumption_per_day": 3
@@ -4491,7 +5914,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4500,7 +5924,7 @@
           "target_stock": 100,
           "consumption_per_day": 19
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 100,
           "consumption_per_day": 19
@@ -4526,7 +5950,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4535,7 +5960,7 @@
           "target_stock": 20,
           "consumption_per_day": 3
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 20,
           "consumption_per_day": 3
@@ -4561,7 +5986,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4570,7 +5996,7 @@
           "target_stock": 70,
           "consumption_per_day": 13
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 70,
           "consumption_per_day": 13
@@ -4596,7 +6022,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4605,7 +6032,7 @@
           "target_stock": 20,
           "consumption_per_day": 3
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 20,
           "consumption_per_day": 3
@@ -4631,7 +6058,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4640,7 +6068,7 @@
           "target_stock": 30,
           "consumption_per_day": 6
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 30,
           "consumption_per_day": 6
@@ -4666,7 +6094,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4675,7 +6104,7 @@
           "target_stock": 20,
           "consumption_per_day": 4
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 20,
           "consumption_per_day": 4
@@ -4701,7 +6130,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4710,7 +6140,7 @@
           "target_stock": 50,
           "consumption_per_day": 9
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 50,
           "consumption_per_day": 9
@@ -4736,7 +6166,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4745,7 +6176,7 @@
           "target_stock": 70,
           "consumption_per_day": 13
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 70,
           "consumption_per_day": 13
@@ -4771,7 +6202,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4780,7 +6212,7 @@
           "target_stock": 70,
           "consumption_per_day": 13
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 70,
           "consumption_per_day": 13
@@ -4806,7 +6238,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4815,7 +6248,7 @@
           "target_stock": 100,
           "consumption_per_day": 19
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 100,
           "consumption_per_day": 19
@@ -4841,7 +6274,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4850,7 +6284,7 @@
           "target_stock": 20,
           "consumption_per_day": 4
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 20,
           "consumption_per_day": 4
@@ -4876,7 +6310,8 @@
       "maxStock": 500,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4885,7 +6320,7 @@
           "target_stock": 4180,
           "consumption_per_day": 786
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 4180,
           "consumption_per_day": 786
@@ -4911,7 +6346,8 @@
       "maxStock": 50,
       "coreDepth": 1,
       "originSystems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
@@ -4920,7 +6356,7 @@
           "target_stock": 420,
           "consumption_per_day": 78
         },
-        "system_3": {
+        "system_1b": {
           "markup": 0.352,
           "target_stock": 420,
           "consumption_per_day": 78
@@ -4946,8 +6382,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -4971,8 +6407,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -4996,8 +6432,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5021,8 +6457,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5046,8 +6482,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5071,8 +6507,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5096,8 +6532,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5121,8 +6557,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5146,17 +6582,11 @@
       "maxStock": 300,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
-      "marketOverrides": {
-        "system_2": {
-          "markup": 0.352,
-          "target_stock": 60820,
-          "consumption_per_day": 7945
-        }
-      },
+      "marketOverrides": null,
       "fixedPrice": false,
       "notBought": false,
       "marketStep": 10,
@@ -5178,8 +6608,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5204,8 +6636,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5230,8 +6664,10 @@
       "coreDepth": 1,
       "originSystems": [
         "system_1",
+        "system_1b",
         "system_2",
-        "system_3"
+        "system_3",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5277,8 +6713,8 @@
       "maxStock": 2000,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5302,17 +6738,11 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
-      "marketOverrides": {
-        "system_2": {
-          "markup": 0.352,
-          "target_stock": 500,
-          "consumption_per_day": 94
-        }
-      },
+      "marketOverrides": null,
       "fixedPrice": false,
       "notBought": false,
       "marketStep": 1,
@@ -5338,16 +6768,16 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_4": {
-          "markup": 0.828,
-          "target_stock": 190,
+          "markup": 1.471,
+          "target_stock": 100,
           "consumption_per_day": 94,
-          "max_stock": 520
+          "max_stock": 430
         }
       },
       "fixedPrice": false,
@@ -5375,16 +6805,16 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": {
         "system_4": {
-          "markup": 0.828,
-          "target_stock": 190,
+          "markup": 1.471,
+          "target_stock": 100,
           "consumption_per_day": 94,
-          "max_stock": 520
+          "max_stock": 430
         }
       },
       "fixedPrice": false,
@@ -5413,8 +6843,8 @@
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
-        "system_1",
-        "system_3"
+        "system_2",
+        "system_4a"
       ],
       "originGood": false,
       "marketOverrides": null,
@@ -5431,6 +6861,578 @@
           "turn_acceleration_bonus": 0.05
         }
       }
+    },
+    "award_alpha_pioneer": {
+      "id": "award_alpha_pioneer",
+      "name": "Alpha-Pionier",
+      "group": "Mission Patches",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_xmas_2026_gift": {
+      "id": "award_xmas_2026_gift",
+      "name": "Päckchenfinder 2026",
+      "group": "Mission Patches",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_xmas_2026_most_gifts": {
+      "id": "award_xmas_2026_most_gifts",
+      "name": "Päckchen-Rekord 2026",
+      "group": "Mission Patches",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_burps_top": {
+      "id": "award_burps_top",
+      "name": "Burps-Spitzenplatz",
+      "group": "Mission Patches",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026": {
+      "id": "award_battle_luyten_2026",
+      "name": "Schlacht um Luytens Stern",
+      "group": "Mission Patches",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_kills_gold": {
+      "id": "award_battle_luyten_2026_kills_gold",
+      "name": "Schlacht um Luytens Stern: Abschüsse (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_kills_silver": {
+      "id": "award_battle_luyten_2026_kills_silver",
+      "name": "Schlacht um Luytens Stern: Abschüsse (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_kills_bronze": {
+      "id": "award_battle_luyten_2026_kills_bronze",
+      "name": "Schlacht um Luytens Stern: Abschüsse (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_dealt_gold": {
+      "id": "award_battle_luyten_2026_damage_dealt_gold",
+      "name": "Schlacht um Luytens Stern: Ausgeteilter Schaden (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_dealt_silver": {
+      "id": "award_battle_luyten_2026_damage_dealt_silver",
+      "name": "Schlacht um Luytens Stern: Ausgeteilter Schaden (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_dealt_bronze": {
+      "id": "award_battle_luyten_2026_damage_dealt_bronze",
+      "name": "Schlacht um Luytens Stern: Ausgeteilter Schaden (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_taken_gold": {
+      "id": "award_battle_luyten_2026_damage_taken_gold",
+      "name": "Schlacht um Luytens Stern: Eingesteckter Schaden (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_taken_silver": {
+      "id": "award_battle_luyten_2026_damage_taken_silver",
+      "name": "Schlacht um Luytens Stern: Eingesteckter Schaden (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_damage_taken_bronze": {
+      "id": "award_battle_luyten_2026_damage_taken_bronze",
+      "name": "Schlacht um Luytens Stern: Eingesteckter Schaden (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_assists_gold": {
+      "id": "award_battle_luyten_2026_assists_gold",
+      "name": "Schlacht um Luytens Stern: Beteiligungen (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_assists_silver": {
+      "id": "award_battle_luyten_2026_assists_silver",
+      "name": "Schlacht um Luytens Stern: Beteiligungen (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_assists_bronze": {
+      "id": "award_battle_luyten_2026_assists_bronze",
+      "name": "Schlacht um Luytens Stern: Beteiligungen (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_front_time_gold": {
+      "id": "award_battle_luyten_2026_front_time_gold",
+      "name": "Schlacht um Luytens Stern: Zeit an der Front (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_front_time_silver": {
+      "id": "award_battle_luyten_2026_front_time_silver",
+      "name": "Schlacht um Luytens Stern: Zeit an der Front (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_battle_luyten_2026_front_time_bronze": {
+      "id": "award_battle_luyten_2026_front_time_bronze",
+      "name": "Schlacht um Luytens Stern: Zeit an der Front (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_burps_2026_gold": {
+      "id": "award_burps_2026_gold",
+      "name": "Burps List 2026: Reichste Piloten (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_burps_2026_silver": {
+      "id": "award_burps_2026_silver",
+      "name": "Burps List 2026: Reichste Piloten (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_burps_2026_bronze": {
+      "id": "award_burps_2026_bronze",
+      "name": "Burps List 2026: Reichste Piloten (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_xmas_2026_gifts_gold": {
+      "id": "award_xmas_2026_gifts_gold",
+      "name": "Weihnachten 2026: Päckchen (Gold)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_xmas_2026_gifts_silver": {
+      "id": "award_xmas_2026_gifts_silver",
+      "name": "Weihnachten 2026: Päckchen (Silber)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
+    },
+    "award_xmas_2026_gifts_bronze": {
+      "id": "award_xmas_2026_gifts_bronze",
+      "name": "Weihnachten 2026: Päckchen (Bronze)",
+      "group": "Medaillen",
+      "category": "product",
+      "ore": null,
+      "volume": 0,
+      "mass": 0,
+      "basePrice": 0,
+      "targetStock": 100,
+      "maxStock": 500,
+      "coreDepth": 1,
+      "originSystems": null,
+      "originGood": false,
+      "marketOverrides": null,
+      "fixedPrice": false,
+      "notBought": false,
+      "marketStep": 1,
+      "lensCycles": null,
+      "lensYield": null,
+      "booster": null
     }
   },
   "recipes": [
@@ -5606,7 +7608,8 @@
         "refinery"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -5849,7 +7852,7 @@
     },
     {
       "id": "make_antimatter_missiles_1",
-      "name": "Antimaterie-Raketen I bauen",
+      "name": "Falke bauen",
       "duration": 60,
       "facilities": [
         "factory"
@@ -5914,7 +7917,7 @@
       "systems": null,
       "fullYield": false,
       "inputs": {
-        "credits": 38500,
+        "credits": 14900,
         "blueprint_jump_drive": 1,
         "asm_drive_core": 3,
         "asm_control_unit": 3,
@@ -5940,12 +7943,12 @@
       "fullYield": true,
       "inputs": {
         "blueprint_luxus": 1,
-        "asm_hull_segment": 120,
-        "asm_power_block": 259,
-        "asm_drive_core": 165,
-        "asm_control_unit": 308,
-        "mat_deuterium": 819,
-        "mat_helium3": 884,
+        "asm_hull_segment": 143,
+        "asm_power_block": 308,
+        "asm_drive_core": 196,
+        "asm_control_unit": 366,
+        "mat_deuterium": 974,
+        "mat_helium3": 1052,
         "alien_fragment": 19
       },
       "outputs": {
@@ -6895,6 +8898,63 @@
       }
     },
     {
+      "id": "build_decoy_1",
+      "name": "Täuschkörper bauen",
+      "duration": 60,
+      "facilities": [
+        "factory"
+      ],
+      "systems": null,
+      "fullYield": false,
+      "inputs": {
+        "credits": 2400,
+        "part_circuits": 2,
+        "mat_aluminium": 10,
+        "mat_sulfur": 10
+      },
+      "outputs": {
+        "mod_decoy_1": 1
+      }
+    },
+    {
+      "id": "build_hide_1",
+      "name": "Tarnfeld bauen",
+      "duration": 60,
+      "facilities": [
+        "factory"
+      ],
+      "systems": null,
+      "fullYield": false,
+      "inputs": {
+        "credits": 2400,
+        "part_coils": 2,
+        "part_circuits": 2,
+        "mat_aluminium": 10
+      },
+      "outputs": {
+        "mod_hide_1": 1
+      }
+    },
+    {
+      "id": "build_cargo_pod_rts42",
+      "name": "Frachtkiste bauen",
+      "duration": 120,
+      "facilities": [
+        "factory"
+      ],
+      "systems": null,
+      "fullYield": false,
+      "inputs": {
+        "credits": 9500,
+        "cont_secure_small": 1,
+        "part_structure_plates": 8,
+        "part_circuits": 2
+      },
+      "outputs": {
+        "mod_cargo_pod_rts42": 1
+      }
+    },
+    {
       "id": "build_scrap_cutter",
       "name": "Schrottschneider bauen",
       "duration": 60,
@@ -6912,6 +8972,28 @@
       },
       "outputs": {
         "mod_scrap_cutter": 1
+      }
+    },
+    {
+      "id": "build_warp_rescue_1",
+      "name": "Warp-Reparaturmodul bauen",
+      "duration": 120,
+      "facilities": [
+        "factory"
+      ],
+      "systems": null,
+      "fullYield": false,
+      "inputs": {
+        "credits": 200,
+        "asm_drive_core": 1,
+        "asm_control_unit": 2,
+        "asm_power_block": 2,
+        "mat_deuterium": 1,
+        "part_coils": 2,
+        "part_circuits": 2
+      },
+      "outputs": {
+        "mod_warp_rescue_1": 1
       }
     },
     {
@@ -7494,7 +9576,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7515,7 +9598,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7535,7 +9619,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7556,7 +9641,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7576,7 +9662,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7596,7 +9683,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7617,7 +9705,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7638,7 +9727,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7659,7 +9749,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7681,7 +9772,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7701,7 +9793,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7721,7 +9814,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7741,7 +9835,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7761,7 +9856,8 @@
         "factory"
       ],
       "systems": [
-        "system_2"
+        "system_2",
+        "system_4a"
       ],
       "fullYield": false,
       "inputs": {
@@ -7963,11 +10059,11 @@
         "warp_speed": 2,
         "warp_calculation_time": 6,
         "fuel_per_thrust_second": 0.02,
-        "warp_fuel_base": 1.5,
-        "warp_fuel_per_au": 3,
+        "warp_fuel_base": 0.49,
+        "warp_fuel_per_au": 0.98,
         "dynamo_output": 120,
-        "warp_wear_base": 2,
-        "warp_wear_per_au": 1.5
+        "warp_wear_base": 0.5,
+        "warp_wear_per_au": 0.375
       },
       "weapon": null,
       "facility": null,
@@ -7990,11 +10086,11 @@
         "warp_speed": 3,
         "warp_calculation_time": 5,
         "fuel_per_thrust_second": 0.022,
-        "warp_fuel_base": 1.5,
-        "warp_fuel_per_au": 2.5,
+        "warp_fuel_base": 0.49,
+        "warp_fuel_per_au": 0.82,
         "dynamo_output": 180,
-        "warp_wear_base": 1.5,
-        "warp_wear_per_au": 1
+        "warp_wear_base": 0.375,
+        "warp_wear_per_au": 0.25
       },
       "weapon": null,
       "facility": null,
@@ -8005,28 +10101,85 @@
       "id": "mod_jump_drive_1",
       "short": "SP1",
       "name": "Sprungantrieb I",
-      "slot": "drive",
+      "slot": "jump",
       "size": "S",
-      "cpu": 45,
-      "powergrid": 90,
+      "cpu": 5,
+      "powergrid": 10,
       "volume": 12,
       "mass": 6000,
       "attributes": {
-        "max_velocity": 120,
-        "acceleration": 10,
-        "warp_speed": 3,
-        "warp_calculation_time": 6,
-        "fuel_per_thrust_second": 0.03,
-        "warp_fuel_base": 2,
-        "warp_fuel_per_au": 3,
-        "dynamo_output": 200,
-        "warp_wear_base": 1.5,
-        "warp_wear_per_au": 1.2,
-        "jump_wear": 20
+        "jump_wear": 10
       },
       "weapon": null,
       "facility": null,
       "jump": true,
+      "active": null
+    },
+    "mod_decoy_1": {
+      "id": "mod_decoy_1",
+      "short": "TK",
+      "name": "Täuschkörper",
+      "slot": "ability",
+      "size": "S",
+      "cpu": 0,
+      "powergrid": 0,
+      "volume": 5,
+      "mass": 1000,
+      "attributes": {
+        "decoy_chance": 1,
+        "decoy_falloff": 0.5,
+        "decoy_stage_seconds": 1.5
+      },
+      "weapon": null,
+      "facility": null,
+      "jump": false,
+      "active": {
+        "mode": "pulse",
+        "draw_kw": 0,
+        "duration_seconds": 4.5,
+        "cooldown_seconds": 20,
+        "tool": "decoy"
+      }
+    },
+    "mod_hide_1": {
+      "id": "mod_hide_1",
+      "short": "TF",
+      "name": "Tarnfeld",
+      "slot": "ability",
+      "size": "S",
+      "cpu": 0,
+      "powergrid": 0,
+      "volume": 5,
+      "mass": 1000,
+      "attributes": {},
+      "weapon": null,
+      "facility": null,
+      "jump": false,
+      "active": {
+        "mode": "pulse",
+        "draw_kw": 0,
+        "duration_seconds": 20,
+        "cooldown_seconds": 15,
+        "tool": "hide",
+        "attributes": {
+          "max_velocity_bonus": -0.5
+        }
+      }
+    },
+    "mod_cargo_pod_rts42": {
+      "id": "mod_cargo_pod_rts42",
+      "short": "KI",
+      "name": "Frachtkiste",
+      "slot": "pod",
+      "size": "S",
+      "cpu": 0,
+      "powergrid": 0,
+      "volume": 25,
+      "mass": 1400,
+      "attributes": {},
+      "weapon": null,
+      "facility": null,
+      "jump": false,
       "active": null
     },
     "mod_harness_1": {
@@ -8211,6 +10364,34 @@
         "draw_kw": 100,
         "cooldown_seconds": 0,
         "tool": "scrap_cutter"
+      }
+    },
+    "mod_warp_rescue_1": {
+      "id": "mod_warp_rescue_1",
+      "short": "WR1",
+      "name": "Warp-Reparaturmodul",
+      "slot": "high",
+      "size": "S",
+      "cpu": 40,
+      "powergrid": 60,
+      "volume": 12,
+      "mass": 6000,
+      "attributes": {
+        "warp_rescue_range": 2500,
+        "warp_rescue_condition": 15,
+        "warp_rescue_puzzle_size": 6,
+        "warp_rescue_puzzle_seconds": 120,
+        "warp_rescue_puzzle_blocked": 0.2
+      },
+      "weapon": null,
+      "facility": null,
+      "jump": false,
+      "active": {
+        "mode": "pulse",
+        "draw_kw": 200,
+        "duration_seconds": 30,
+        "cooldown_seconds": 60,
+        "tool": "warp_rescue"
       }
     },
     "mod_smelter_1": {
@@ -9301,9 +11482,9 @@
       "description": "Wucht — stark gegen den Ablator.",
       "color": "#ffb45a",
       "effectiveness": {
-        "deflector": 0.6,
+        "deflector": 0.7,
         "ablator": 1,
-        "structure": 0.7
+        "structure": 0.5
       }
     },
     "antimatter": {
@@ -9545,6 +11726,77 @@
         "every_seconds": 45
       }
     },
+    "waves_alien_easy": {
+      "id": "waves_alien_easy",
+      "name": "Alien-Wachen (fünf Wellen, leicht)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 3
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 2
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_flagship",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
     "waves_alien_light": {
       "id": "waves_alien_light",
       "name": "Alien-Wachen (drei Wellen, leicht)",
@@ -9553,7 +11805,7 @@
         {
           "enemies": [
             {
-              "hull": "npc_swarmer",
+              "hull": "npc_guard",
               "count": 1
             }
           ]
@@ -9586,6 +11838,148 @@
     },
     "waves_alien_escort": {
       "id": "waves_alien_escort",
+      "name": "Alien-Wachen (fünf Wellen, starker Begleitschutz)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 3
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 2
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_flagship",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
+    "waves_alien_escort_4": {
+      "id": "waves_alien_escort_4",
+      "name": "Alien-Wachen (fünf Wellen, starker Begleitschutz)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 3
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 2
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_flagship",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
+    "waves_alien_escort_5": {
+      "id": "waves_alien_escort_5",
       "name": "Alien-Wachen (fünf Wellen, starker Begleitschutz)",
       "pauseSeconds": 45,
       "waves": [
@@ -9726,6 +12120,148 @@
         "every_seconds": 45
       }
     },
+    "waves_alien_strong_4": {
+      "id": "waves_alien_strong_4",
+      "name": "Alien-Wachen (fünf Wellen, zwei Flaggschiffe)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 3
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 2
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_flagship",
+              "count": 2
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
+    "waves_alien_strong_5": {
+      "id": "waves_alien_strong_5",
+      "name": "Alien-Wachen (fünf Wellen, zwei Flaggschiffe)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 3
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 2
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 1
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_flagship",
+              "count": 2
+            },
+            {
+              "hull": "npc_guard",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
     "waves_alien_group": {
       "id": "waves_alien_group",
       "name": "Alien-Wachen (fünf Wellen, für Gruppen)",
@@ -9796,6 +12332,219 @@
         "hull": "npc_swarmer",
         "every_seconds": 45
       }
+    },
+    "waves_alien_trio": {
+      "id": "waves_alien_trio",
+      "name": "Alien-Wachen (fünf Wellen, für drei Piloten)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 9
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 6
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 3
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_dreadnought",
+              "count": 2
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
+    "waves_alien_trio_4": {
+      "id": "waves_alien_trio_4",
+      "name": "Alien-Wachen (fünf Wellen, für drei Piloten)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 9
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 6
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 3
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_dreadnought",
+              "count": 2
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
+    },
+    "waves_alien_trio_5": {
+      "id": "waves_alien_trio_5",
+      "name": "Alien-Wachen (fünf Wellen, für drei Piloten)",
+      "pauseSeconds": 45,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_swarmer",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_guard",
+              "count": 9
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_artillery",
+              "count": 6
+            },
+            {
+              "hull": "npc_repairer",
+              "count": 3
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            },
+            {
+              "hull": "npc_swarmer",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "hull": "npc_dreadnought",
+              "count": 2
+            },
+            {
+              "hull": "npc_guard",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "reinforcement": {
+        "hull": "npc_swarmer",
+        "every_seconds": 45
+      }
     }
   },
   "combatSites": [
@@ -9826,30 +12575,43 @@
       "distanceAu": 1.7
     },
     {
-      "id": "signal_s2",
-      "siteId": "signal_s2",
-      "systemId": "system_2",
-      "systemName": "40 Eridani B",
-      "name": "ERI-XS",
+      "id": "signal_s1b",
+      "siteId": "signal_s1b",
+      "systemId": "system_1b",
+      "systemName": "Alpha Centauri",
+      "name": "CEN-XS",
       "isDynamic": true,
-      "waveSet": "waves_alien",
+      "waveSet": "waves_alien_light",
       "rewardFactor": 1,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 1.7
     },
     {
-      "id": "loc_alien_ship_s2",
-      "siteId": "site_alien_ship_s2",
-      "systemId": "system_2",
-      "systemName": "40 Eridani B",
-      "name": "ERI-XS7",
+      "id": "loc_alien_ship_s1b",
+      "siteId": "site_alien_ship_s1b",
+      "systemId": "system_1b",
+      "systemName": "Alpha Centauri",
+      "name": "CEN-XS7",
       "isDynamic": false,
-      "waveSet": "waves_alien",
+      "waveSet": "waves_alien_light",
       "rewardFactor": 1,
       "bountyFactor": 1,
       "roundLoot": [],
-      "distanceAu": 5.0419
+      "distanceAu": 1.7195
+    },
+    {
+      "id": "signal_s2",
+      "siteId": "signal_s2",
+      "systemId": "system_2",
+      "systemName": "40 Eridani B",
+      "name": "ERI-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_easy",
+      "rewardFactor": 0.75,
+      "bountyFactor": 1.3334,
+      "roundLoot": [],
+      "distanceAu": 1.7
     },
     {
       "id": "loc_derelict_hauler",
@@ -9865,57 +12627,16 @@
       "distanceAu": 2.8441
     },
     {
-      "id": "loc_alien_ship_s3",
-      "siteId": "site_alien_ship_s3",
-      "systemId": "system_3",
-      "systemName": "Procyon",
-      "name": "CMI-XS1",
+      "id": "loc_alien_ship_s2",
+      "siteId": "site_alien_ship_s2",
+      "systemId": "system_2",
+      "systemName": "40 Eridani B",
+      "name": "ERI-XS7",
       "isDynamic": false,
-      "waveSet": "waves_alien_escort",
-      "rewardFactor": 1.42,
-      "bountyFactor": 1,
-      "roundLoot": [
-        {
-          "item": "blueprint_luxus",
-          "chance": 0.13
-        }
-      ],
-      "distanceAu": 1.7195
-    },
-    {
-      "id": "loc_derelict_hauler_s3",
-      "siteId": "site_derelict_hauler_s3",
-      "systemId": "system_3",
-      "systemName": "Procyon",
-      "name": "CMI-XS2",
-      "isDynamic": false,
-      "waveSet": "waves_alien_strong",
-      "rewardFactor": 1.27,
-      "bountyFactor": 1,
-      "roundLoot": [
-        {
-          "item": "blueprint_luxus",
-          "chance": 0.13
-        }
-      ],
-      "distanceAu": 2.8441
-    },
-    {
-      "id": "loc_group_site_s3",
-      "siteId": "site_group_site_s3",
-      "systemId": "system_3",
-      "systemName": "Procyon",
-      "name": "CMI-XS3",
-      "isDynamic": false,
-      "waveSet": "waves_alien_group",
-      "rewardFactor": 1.94,
-      "bountyFactor": 1,
-      "roundLoot": [
-        {
-          "item": "blueprint_luxus",
-          "chance": 0.26
-        }
-      ],
+      "waveSet": "waves_alien_easy",
+      "rewardFactor": 0.75,
+      "bountyFactor": 1.3334,
+      "roundLoot": [],
       "distanceAu": 5.0419
     },
     {
@@ -9932,14 +12653,250 @@
       "distanceAu": 1.7
     },
     {
+      "id": "loc_derelict_hauler_s3",
+      "siteId": "site_derelict_hauler_s3",
+      "systemId": "system_3",
+      "systemName": "Procyon",
+      "name": "CMI-XS2",
+      "isDynamic": false,
+      "waveSet": "waves_alien_strong",
+      "rewardFactor": 1.27,
+      "bountyFactor": 1,
+      "roundLoot": [
+        {
+          "item": "blueprint_luxus",
+          "chance": 0.11
+        }
+      ],
+      "distanceAu": 2.8441
+    },
+    {
+      "id": "loc_alien_ship_s3",
+      "siteId": "site_alien_ship_s3",
+      "systemId": "system_3",
+      "systemName": "Procyon",
+      "name": "CMI-XS1",
+      "isDynamic": false,
+      "waveSet": "waves_alien_escort",
+      "rewardFactor": 1.42,
+      "bountyFactor": 1,
+      "roundLoot": [
+        {
+          "item": "blueprint_luxus",
+          "chance": 0.11
+        }
+      ],
+      "distanceAu": 1.7195
+    },
+    {
+      "id": "loc_group_site_s3",
+      "siteId": "site_group_site_s3",
+      "systemId": "system_3",
+      "systemName": "Procyon",
+      "name": "CMI-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien_trio",
+      "rewardFactor": 1.59,
+      "bountyFactor": 1,
+      "roundLoot": [
+        {
+          "item": "blueprint_luxus",
+          "chance": 0.22
+        }
+      ],
+      "distanceAu": 5.0419
+    },
+    {
+      "id": "loc_alien_ship_s4a",
+      "siteId": "site_alien_ship_s4a",
+      "systemId": "system_4a",
+      "systemName": "Sirius",
+      "name": "CMA-XS2",
+      "isDynamic": false,
+      "waveSet": "waves_alien_easy",
+      "rewardFactor": 0.75,
+      "bountyFactor": 1.3334,
+      "roundLoot": [],
+      "distanceAu": 2.4791
+    },
+    {
+      "id": "loc_derelict_hauler_s4a",
+      "siteId": "site_derelict_hauler_s4a",
+      "systemId": "system_4a",
+      "systemName": "Sirius",
+      "name": "CMA-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien",
+      "rewardFactor": 1,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 2.8441
+    },
+    {
+      "id": "signal_s4a",
+      "siteId": "signal_s4a",
+      "systemId": "system_4a",
+      "systemName": "Sirius",
+      "name": "CMA-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_easy",
+      "rewardFactor": 0.75,
+      "bountyFactor": 1.3334,
+      "roundLoot": [],
+      "distanceAu": 1.7
+    },
+    {
+      "id": "loc_alien_ship_s4b",
+      "siteId": "site_alien_ship_s4b",
+      "systemId": "system_4b",
+      "systemName": "Austrini",
+      "name": "PSA-XS2",
+      "isDynamic": false,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 2.4791
+    },
+    {
+      "id": "signal_s4b",
+      "siteId": "signal_s4b",
+      "systemId": "system_4b",
+      "systemName": "Austrini",
+      "name": "PSA-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 1.7
+    },
+    {
+      "id": "loc_group_site_s4b",
+      "siteId": "site_group_site_s4b",
+      "systemId": "system_4b",
+      "systemName": "Austrini",
+      "name": "PSA-XS1",
+      "isDynamic": false,
+      "waveSet": "waves_alien_trio_4",
+      "rewardFactor": 3.17,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 4.2
+    },
+    {
+      "id": "loc_derelict_hauler_s4b",
+      "siteId": "site_derelict_hauler_s4b",
+      "systemId": "system_4b",
+      "systemName": "Austrini",
+      "name": "PSA-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien_strong_4",
+      "rewardFactor": 2.54,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 2.8441
+    },
+    {
+      "id": "loc_derelict_hauler_s4c",
+      "siteId": "site_derelict_hauler_s4c",
+      "systemId": "system_4c",
+      "systemName": "Wolf 359",
+      "name": "LEO-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien_strong_4",
+      "rewardFactor": 2.54,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 2.8441
+    },
+    {
+      "id": "loc_alien_ship_s4c",
+      "siteId": "site_alien_ship_s4c",
+      "systemId": "system_4c",
+      "systemName": "Wolf 359",
+      "name": "LEO-XS2",
+      "isDynamic": false,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 2.4791
+    },
+    {
+      "id": "loc_group_site_s4c",
+      "siteId": "site_group_site_s4c",
+      "systemId": "system_4c",
+      "systemName": "Wolf 359",
+      "name": "LEO-XS1",
+      "isDynamic": false,
+      "waveSet": "waves_alien_trio_4",
+      "rewardFactor": 3.17,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 4.2
+    },
+    {
+      "id": "signal_s4c",
+      "siteId": "signal_s4c",
+      "systemId": "system_4c",
+      "systemName": "Wolf 359",
+      "name": "LEO-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
+      "bountyFactor": 1,
+      "roundLoot": [],
+      "distanceAu": 1.7
+    },
+    {
+      "id": "loc_derelict_hauler_s4",
+      "siteId": "site_derelict_hauler_s4",
+      "systemId": "system_4",
+      "systemName": "epsilon Eridani",
+      "name": "EPS-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien_strong_4",
+      "rewardFactor": 2.54,
+      "bountyFactor": 2,
+      "roundLoot": [
+        {
+          "item": "trade_xeno_datacore",
+          "chance": 0.84
+        },
+        {
+          "item": "trade_xeno_glyph_plate",
+          "chance": 0.76
+        },
+        {
+          "item": "trade_silent_eye",
+          "chance": 0.1
+        }
+      ],
+      "distanceAu": 2.8441
+    },
+    {
+      "id": "signal_s4",
+      "siteId": "signal_s4",
+      "systemId": "system_4",
+      "systemName": "epsilon Eridani",
+      "name": "EPS-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
+      "bountyFactor": 2,
+      "roundLoot": [],
+      "distanceAu": 1.7
+    },
+    {
       "id": "loc_alien_ship_s4",
       "siteId": "site_alien_ship_s4",
       "systemId": "system_4",
       "systemName": "epsilon Eridani",
       "name": "EPS-XS2",
       "isDynamic": false,
-      "waveSet": "waves_alien_escort",
-      "rewardFactor": 1.42,
+      "waveSet": "waves_alien_escort_4",
+      "rewardFactor": 2.83,
       "bountyFactor": 2,
       "roundLoot": [
         {
@@ -9958,19 +12915,6 @@
       "distanceAu": 2.4791
     },
     {
-      "id": "signal_s4",
-      "siteId": "signal_s4",
-      "systemId": "system_4",
-      "systemName": "epsilon Eridani",
-      "name": "EPS-XS",
-      "isDynamic": true,
-      "waveSet": "waves_alien_escort",
-      "rewardFactor": 1.42,
-      "bountyFactor": 2,
-      "roundLoot": [],
-      "distanceAu": 1.7
-    },
-    {
       "id": "loc_alien_temple_4",
       "siteId": "site_alien_temple_s4",
       "systemId": "system_4",
@@ -9978,7 +12922,7 @@
       "name": "EPS-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_group",
-      "rewardFactor": 1.94,
+      "rewardFactor": 3.88,
       "bountyFactor": 2,
       "roundLoot": [
         {
@@ -9997,34 +12941,123 @@
       "distanceAu": 2.6729
     },
     {
-      "id": "loc_derelict_hauler_s4",
-      "siteId": "site_derelict_hauler_s4",
-      "systemId": "system_4",
-      "systemName": "epsilon Eridani",
-      "name": "EPS-XS3",
+      "id": "loc_derelict_hauler_s5",
+      "siteId": "site_derelict_hauler_s5",
+      "systemId": "system_5",
+      "systemName": "Luytens Stern",
+      "name": "LUY-XS2",
       "isDynamic": false,
-      "waveSet": "waves_alien_strong",
-      "rewardFactor": 1.27,
+      "waveSet": "waves_alien_strong_5",
+      "rewardFactor": 2.54,
       "bountyFactor": 2,
-      "roundLoot": [
-        {
-          "item": "trade_xeno_datacore",
-          "chance": 0.84
-        },
-        {
-          "item": "trade_xeno_glyph_plate",
-          "chance": 0.76
-        },
-        {
-          "item": "trade_silent_eye",
-          "chance": 0.1
-        }
-      ],
+      "roundLoot": [],
       "distanceAu": 2.8441
+    },
+    {
+      "id": "loc_alien_ship_s5",
+      "siteId": "site_alien_ship_s5",
+      "systemId": "system_5",
+      "systemName": "Luytens Stern",
+      "name": "LUY-XS1",
+      "isDynamic": false,
+      "waveSet": "waves_alien_escort_5",
+      "rewardFactor": 2.83,
+      "bountyFactor": 2,
+      "roundLoot": [],
+      "distanceAu": 2.4791
+    },
+    {
+      "id": "signal_s5",
+      "siteId": "signal_s5",
+      "systemId": "system_5",
+      "systemName": "Luytens Stern",
+      "name": "LUY-XS",
+      "isDynamic": true,
+      "waveSet": "waves_alien_escort_5",
+      "rewardFactor": 2.83,
+      "bountyFactor": 2,
+      "roundLoot": [],
+      "distanceAu": 1.7
+    },
+    {
+      "id": "loc_group_site_s5",
+      "siteId": "site_group_site_s5",
+      "systemId": "system_5",
+      "systemName": "Luytens Stern",
+      "name": "LUY-XS3",
+      "isDynamic": false,
+      "waveSet": "waves_alien_trio_5",
+      "rewardFactor": 3.17,
+      "bountyFactor": 2,
+      "roundLoot": [],
+      "distanceAu": 5.0419
     }
   ],
   "weeklyDemand": {
     "system_1": [
+      {
+        "item": "bio_hemp",
+        "markup": 0.352,
+        "targetStock": 84430,
+        "maxStock": 168860,
+        "consumptionPerDay": 2858
+      },
+      {
+        "item": "bio_herb",
+        "markup": 0.352,
+        "targetStock": 9070,
+        "maxStock": 18140,
+        "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 0.352,
+        "targetStock": 60820,
+        "maxStock": 121640,
+        "consumptionPerDay": 7945
+      },
+      {
+        "item": "bio_stim_attack",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_defense",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_flight",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_mining",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_wheat",
+        "markup": 0.352,
+        "targetStock": 16230,
+        "maxStock": 32460,
+        "consumptionPerDay": 2501
+      },
+      {
+        "item": "bio_wheat_grist",
+        "markup": 0.352,
+        "targetStock": 12040,
+        "maxStock": 24080,
+        "consumptionPerDay": 2070
+      },
       {
         "item": "blueprint_luxus",
         "markup": 0.828,
@@ -10075,6 +13108,13 @@
         "consumptionPerDay": 6
       },
       {
+        "item": "mod_warp_rescue_1",
+        "markup": 0.352,
+        "targetStock": 150,
+        "maxStock": 300,
+        "consumptionPerDay": 27
+      },
+      {
         "item": "ore_helium3_ice",
         "markup": 0.828,
         "targetStock": 109720,
@@ -10082,7 +13122,7 @@
         "consumptionPerDay": 3601
       }
     ],
-    "system_2": [
+    "system_1b": [
       {
         "item": "bio_hemp",
         "markup": 0.352,
@@ -10096,6 +13136,13 @@
         "targetStock": 9070,
         "maxStock": 18140,
         "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 0.352,
+        "targetStock": 60820,
+        "maxStock": 121640,
+        "consumptionPerDay": 7945
       },
       {
         "item": "bio_stim_attack",
@@ -10119,6 +13166,13 @@
         "consumptionPerDay": 94
       },
       {
+        "item": "bio_stim_mining",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
         "item": "bio_wheat",
         "markup": 0.352,
         "targetStock": 16230,
@@ -10134,17 +13188,75 @@
       },
       {
         "item": "blueprint_luxus",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "mod_armor_plate_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_battery_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_heat_sink_2",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 40,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_ion_cannon_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_mining_laser_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_railgun_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_warp_rescue_1",
+        "markup": 0.352,
+        "targetStock": 150,
+        "maxStock": 300,
+        "consumptionPerDay": 27
+      },
+      {
+        "item": "ore_helium3_ice",
+        "markup": 0.828,
+        "targetStock": 109720,
+        "maxStock": 219440,
+        "consumptionPerDay": 3601
+      }
+    ],
+    "system_2": [
+      {
+        "item": "blueprint_luxus",
         "markup": 0.352,
         "targetStock": 60,
         "maxStock": 120,
         "consumptionPerDay": 10
-      },
-      {
-        "item": "mat_helium3",
-        "markup": 0.352,
-        "targetStock": 1160,
-        "maxStock": 2320,
-        "consumptionPerDay": 216
       }
     ],
     "system_3": [
@@ -10161,6 +13273,167 @@
         "targetStock": 1310,
         "maxStock": 2620,
         "consumptionPerDay": 245
+      },
+      {
+        "item": "bio_hemp",
+        "markup": 0.352,
+        "targetStock": 84430,
+        "maxStock": 168860,
+        "consumptionPerDay": 2858
+      },
+      {
+        "item": "bio_herb",
+        "markup": 0.352,
+        "targetStock": 9070,
+        "maxStock": 18140,
+        "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 0.352,
+        "targetStock": 60820,
+        "maxStock": 121640,
+        "consumptionPerDay": 7945
+      },
+      {
+        "item": "bio_stim_attack",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_defense",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_flight",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_mining",
+        "markup": 0.352,
+        "targetStock": 500,
+        "maxStock": 1000,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_wheat",
+        "markup": 0.352,
+        "targetStock": 16230,
+        "maxStock": 32460,
+        "consumptionPerDay": 2501
+      },
+      {
+        "item": "bio_wheat_grist",
+        "markup": 0.352,
+        "targetStock": 12040,
+        "maxStock": 24080,
+        "consumptionPerDay": 2070
+      },
+      {
+        "item": "bld_admin_center",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_air_dome",
+        "markup": 0.352,
+        "targetStock": 100,
+        "maxStock": 200,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_clone_center",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_clone_pod",
+        "markup": 0.352,
+        "targetStock": 70,
+        "maxStock": 140,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_corridor",
+        "markup": 0.352,
+        "targetStock": 4180,
+        "maxStock": 8360,
+        "consumptionPerDay": 786
+      },
+      {
+        "item": "bld_corridor_hub",
+        "markup": 0.352,
+        "targetStock": 420,
+        "maxStock": 840,
+        "consumptionPerDay": 78
+      },
+      {
+        "item": "bld_excavator",
+        "markup": 0.352,
+        "targetStock": 100,
+        "maxStock": 200,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_greenhouse",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_insect_farm",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "bld_mill",
+        "markup": 0.352,
+        "targetStock": 70,
+        "maxStock": 140,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_research_station",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "bld_soil_mixer",
+        "markup": 0.352,
+        "targetStock": 50,
+        "maxStock": 100,
+        "consumptionPerDay": 9
+      },
+      {
+        "item": "bld_solar_field",
+        "markup": 0.352,
+        "targetStock": 70,
+        "maxStock": 140,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_water_pump",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 4
       },
       {
         "item": "cont_cargo_large",
@@ -10275,11 +13548,25 @@
         "consumptionPerDay": 6
       },
       {
+        "item": "mod_cargo_pod_rts42",
+        "markup": 0.352,
+        "targetStock": 110,
+        "maxStock": 220,
+        "consumptionPerDay": 21
+      },
+      {
         "item": "mod_collector_large",
         "markup": 0.352,
         "targetStock": 280,
         "maxStock": 560,
         "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_decoy_1",
+        "markup": 0.352,
+        "targetStock": 340,
+        "maxStock": 680,
+        "consumptionPerDay": 63
       },
       {
         "item": "mod_deflector",
@@ -10357,6 +13644,13 @@
         "targetStock": 30,
         "maxStock": 60,
         "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_hide_1",
+        "markup": 0.352,
+        "targetStock": 320,
+        "maxStock": 640,
+        "consumptionPerDay": 60
       },
       {
         "item": "mod_ion_cannon_2",
@@ -10532,6 +13826,13 @@
         "targetStock": 250,
         "maxStock": 500,
         "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_warp_rescue_1",
+        "markup": 0.352,
+        "targetStock": 150,
+        "maxStock": 300,
+        "consumptionPerDay": 27
       },
       {
         "item": "mod_warp_stabilizer",
@@ -10579,9 +13880,818 @@
     "system_4": [
       {
         "item": "asm_control_unit",
+        "markup": 1.471,
+        "targetStock": 300,
+        "maxStock": 1330,
+        "consumptionPerDay": 292
+      },
+      {
+        "item": "asm_drive_core",
+        "markup": 0.828,
+        "targetStock": 320,
+        "maxStock": 870,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "asm_hull_segment",
+        "markup": 0.828,
+        "targetStock": 230,
+        "maxStock": 630,
+        "consumptionPerDay": 113
+      },
+      {
+        "item": "asm_power_block",
+        "markup": 1.471,
+        "targetStock": 250,
+        "maxStock": 1110,
+        "consumptionPerDay": 245
+      },
+      {
+        "item": "bio_hemp",
+        "markup": 1.471,
+        "targetStock": 10990,
+        "maxStock": 21980,
+        "consumptionPerDay": 2858
+      },
+      {
+        "item": "bio_herb",
+        "markup": 1.471,
+        "targetStock": 1760,
+        "maxStock": 7530,
+        "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 1.471,
+        "targetStock": 12640,
+        "maxStock": 36410,
+        "consumptionPerDay": 7945
+      },
+      {
+        "item": "bio_seed_hemp",
+        "markup": 0.828,
+        "targetStock": 1940,
+        "maxStock": 5270,
+        "consumptionPerDay": 951
+      },
+      {
+        "item": "bio_seed_herb",
+        "markup": 0.828,
+        "targetStock": 1140,
+        "maxStock": 3100,
+        "consumptionPerDay": 560
+      },
+      {
+        "item": "bio_seed_wheat",
+        "markup": 0.828,
+        "targetStock": 1700,
+        "maxStock": 4620,
+        "consumptionPerDay": 833
+      },
+      {
+        "item": "bio_stim_flight",
+        "markup": 1.471,
+        "targetStock": 100,
+        "maxStock": 430,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_mining",
+        "markup": 1.471,
+        "targetStock": 100,
+        "maxStock": 430,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_wheat",
+        "markup": 1.471,
+        "targetStock": 3280,
+        "maxStock": 11100,
+        "consumptionPerDay": 2501
+      },
+      {
+        "item": "bio_wheat_grist",
+        "markup": 1.471,
+        "targetStock": 2400,
+        "maxStock": 9140,
+        "consumptionPerDay": 2070
+      },
+      {
+        "item": "bld_admin_center",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_air_dome",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 90,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_clone_center",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_clone_pod",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_corridor",
+        "markup": 1.471,
+        "targetStock": 800,
+        "maxStock": 3560,
+        "consumptionPerDay": 786
+      },
+      {
+        "item": "bld_corridor_hub",
+        "markup": 1.471,
+        "targetStock": 80,
+        "maxStock": 360,
+        "consumptionPerDay": 78
+      },
+      {
+        "item": "bld_excavator",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 90,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_greenhouse",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_insect_farm",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "bld_mill",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_research_station",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "bld_soil_mixer",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 9
+      },
+      {
+        "item": "bld_solar_field",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_water_pump",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "blueprint_luxus",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "cont_cargo_large",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 70,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "cont_cargo_medium",
+        "markup": 0.828,
+        "targetStock": 170,
+        "maxStock": 340,
+        "consumptionPerDay": 36
+      },
+      {
+        "item": "cont_cargo_small",
+        "markup": 0.828,
+        "targetStock": 680,
+        "maxStock": 1360,
+        "consumptionPerDay": 120
+      },
+      {
+        "item": "cont_secure_large",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 8
+      },
+      {
+        "item": "cont_secure_medium",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 110,
+        "consumptionPerDay": 22
+      },
+      {
+        "item": "cont_secure_small",
+        "markup": 1.471,
+        "targetStock": 130,
+        "maxStock": 350,
+        "consumptionPerDay": 72
+      },
+      {
+        "item": "mat_deuterium",
+        "markup": 1.471,
+        "targetStock": 210,
+        "maxStock": 2000,
+        "consumptionPerDay": 200
+      },
+      {
+        "item": "mat_helium3",
+        "markup": 0.828,
+        "targetStock": 440,
+        "maxStock": 1200,
+        "consumptionPerDay": 216
+      },
+      {
+        "item": "missile_antimatter_1",
+        "markup": 1.471,
+        "targetStock": 2580,
+        "maxStock": 10000,
+        "consumptionPerDay": 2161
+      },
+      {
+        "item": "mod_afterburner",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_alignment_aid",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 230,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_antimatter_launcher_1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 80,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_antimatter_launcher_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_armor_plate_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_battery_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_battery_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_expander_1",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_cargo_expander_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_pod_rts42",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 100,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_collector_large",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 230,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_decoy_1",
+        "markup": 1.471,
+        "targetStock": 70,
+        "maxStock": 300,
+        "consumptionPerDay": 63
+      },
+      {
+        "item": "mod_deflector",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "mod_deflector_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_booster_1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 100,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_deflector_booster_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_hardener",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 80,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_deflector_recharger",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_relay",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 130,
+        "consumptionPerDay": 26
+      },
+      {
+        "item": "mod_drive_1",
+        "markup": 0.828,
+        "targetStock": 780,
+        "maxStock": 1750,
+        "consumptionPerDay": 308
+      },
+      {
+        "item": "mod_drive_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_dynamo_regulator",
+        "markup": 1.471,
+        "targetStock": 60,
+        "maxStock": 260,
+        "consumptionPerDay": 57
+      },
+      {
+        "item": "mod_harness_1",
+        "markup": 0.828,
+        "targetStock": 1010,
+        "maxStock": 2730,
+        "consumptionPerDay": 491
+      },
+      {
+        "item": "mod_harness_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_harness_l1",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
+        "consumptionPerDay": 14
+      },
+      {
+        "item": "mod_harness_l2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_harness_m1",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 160,
+        "consumptionPerDay": 28
+      },
+      {
+        "item": "mod_harness_m2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_heat_sink_1",
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 250,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_heat_sink_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_hide_1",
+        "markup": 1.471,
+        "targetStock": 60,
+        "maxStock": 270,
+        "consumptionPerDay": 60
+      },
+      {
+        "item": "mod_ion_cannon_1",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 110,
+        "consumptionPerDay": 18
+      },
+      {
+        "item": "mod_ion_cannon_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_ion_cannon_long",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_ion_focuser",
+        "markup": 1.471,
+        "targetStock": 70,
+        "maxStock": 320,
+        "consumptionPerDay": 69
+      },
+      {
+        "item": "mod_jump_drive_1",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_mining_laser_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_mining_laser_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_mining_upgrade",
+        "markup": 1.471,
+        "targetStock": 60,
+        "maxStock": 270,
+        "consumptionPerDay": 58
+      },
+      {
+        "item": "mod_missile_guidance",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 230,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_nanite_repair",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 220,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_nanofiber",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 160,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_overdrive",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_power_amplifier",
+        "markup": 1.471,
+        "targetStock": 90,
+        "maxStock": 380,
+        "consumptionPerDay": 82
+      },
+      {
+        "item": "mod_rail_stabilizer",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 190,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_railgun_1",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 100,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_railgun_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_range_amplifier",
+        "markup": 1.471,
+        "targetStock": 60,
+        "maxStock": 280,
+        "consumptionPerDay": 61
+      },
+      {
+        "item": "mod_resist_antimatter_1",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 210,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_resist_antimatter_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ballistic_1",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_resist_ballistic_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ion_1",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 90,
+        "consumptionPerDay": 15
+      },
+      {
+        "item": "mod_resist_ion_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_scrap_cutter",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 140,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_smelter_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_solar_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 160,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_stasis_web",
+        "markup": 1.471,
+        "targetStock": 60,
+        "maxStock": 250,
+        "consumptionPerDay": 54
+      },
+      {
+        "item": "mod_structure_reinforcement",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 210,
+        "consumptionPerDay": 37
+      },
+      {
+        "item": "mod_target_painter",
+        "markup": 1.471,
+        "targetStock": 70,
+        "maxStock": 320,
+        "consumptionPerDay": 70
+      },
+      {
+        "item": "mod_targeting_computer",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 230,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_tracking_computer",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 230,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_warp_disruptor_1",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 220,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_warp_disruptor_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_warp_rescue_1",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 130,
+        "consumptionPerDay": 27
+      },
+      {
+        "item": "mod_warp_stabilizer",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 190,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_weapon_amplifier",
+        "markup": 1.471,
+        "targetStock": 70,
+        "maxStock": 290,
+        "consumptionPerDay": 62
+      },
+      {
+        "item": "ore_helium3_ice",
+        "markup": 0.828,
+        "targetStock": 109720,
+        "maxStock": 219440,
+        "consumptionPerDay": 3601
+      },
+      {
+        "item": "part_barrels",
+        "markup": 0.828,
+        "targetStock": 750,
+        "maxStock": 2030,
+        "consumptionPerDay": 365
+      },
+      {
+        "item": "part_emitters",
+        "markup": 0.828,
+        "targetStock": 320,
+        "maxStock": 870,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "part_focus_lens_hard",
+        "markup": 1.471,
+        "targetStock": 830,
+        "maxStock": 3680,
+        "consumptionPerDay": 812
+      },
+      {
+        "item": "part_focus_lens_precision",
+        "markup": 1.471,
+        "targetStock": 640,
+        "maxStock": 2830,
+        "consumptionPerDay": 624
+      },
+      {
+        "item": "part_girders",
+        "markup": 0.828,
+        "targetStock": 1320,
+        "maxStock": 3580,
+        "consumptionPerDay": 643
+      },
+      {
+        "item": "part_jump_tank",
+        "markup": 0.828,
+        "targetStock": 2230,
+        "maxStock": 4460,
+        "consumptionPerDay": 579
+      },
+      {
+        "item": "part_photocells",
+        "markup": 1.471,
+        "targetStock": 1040,
+        "maxStock": 4610,
+        "consumptionPerDay": 1019
+      }
+    ],
+    "system_4a": [
+      {
+        "item": "blueprint_luxus",
         "markup": 0.352,
-        "targetStock": 1560,
-        "maxStock": 3120,
+        "targetStock": 60,
+        "maxStock": 120,
+        "consumptionPerDay": 10
+      }
+    ],
+    "system_4b": [
+      {
+        "item": "ammo_rail_slug_1",
+        "markup": 0.352,
+        "targetStock": 177860,
+        "maxStock": 355720,
+        "consumptionPerDay": 36018
+      },
+      {
+        "item": "asm_control_unit",
+        "markup": 0.828,
+        "targetStock": 600,
+        "maxStock": 1630,
         "consumptionPerDay": 292
       },
       {
@@ -10600,9 +14710,9 @@
       },
       {
         "item": "asm_power_block",
-        "markup": 0.352,
-        "targetStock": 1310,
-        "maxStock": 2620,
+        "markup": 0.828,
+        "targetStock": 500,
+        "maxStock": 1360,
         "consumptionPerDay": 245
       },
       {
@@ -10648,6 +14758,20 @@
         "consumptionPerDay": 833
       },
       {
+        "item": "bio_stim_attack",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_defense",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
         "item": "bio_stim_flight",
         "markup": 0.828,
         "targetStock": 190,
@@ -10677,114 +14801,114 @@
       },
       {
         "item": "bld_admin_center",
-        "markup": 0.352,
-        "targetStock": 20,
+        "markup": 0.828,
+        "targetStock": 10,
         "maxStock": 50,
         "consumptionPerDay": 3
       },
       {
         "item": "bld_air_dome",
-        "markup": 0.352,
-        "targetStock": 100,
-        "maxStock": 200,
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 110,
         "consumptionPerDay": 19
       },
       {
         "item": "bld_clone_center",
-        "markup": 0.352,
-        "targetStock": 20,
+        "markup": 0.828,
+        "targetStock": 10,
         "maxStock": 50,
         "consumptionPerDay": 3
       },
       {
         "item": "bld_clone_pod",
-        "markup": 0.352,
-        "targetStock": 70,
-        "maxStock": 140,
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
         "consumptionPerDay": 13
       },
       {
         "item": "bld_corridor",
-        "markup": 0.352,
-        "targetStock": 4180,
-        "maxStock": 8360,
+        "markup": 0.828,
+        "targetStock": 1600,
+        "maxStock": 4360,
         "consumptionPerDay": 786
       },
       {
         "item": "bld_corridor_hub",
-        "markup": 0.352,
-        "targetStock": 420,
-        "maxStock": 840,
+        "markup": 0.828,
+        "targetStock": 160,
+        "maxStock": 440,
         "consumptionPerDay": 78
       },
       {
         "item": "bld_excavator",
-        "markup": 0.352,
-        "targetStock": 100,
-        "maxStock": 200,
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 110,
         "consumptionPerDay": 19
       },
       {
         "item": "bld_greenhouse",
-        "markup": 0.352,
-        "targetStock": 20,
+        "markup": 0.828,
+        "targetStock": 10,
         "maxStock": 50,
         "consumptionPerDay": 3
       },
       {
         "item": "bld_insect_farm",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
         "consumptionPerDay": 6
       },
       {
         "item": "bld_mill",
-        "markup": 0.352,
-        "targetStock": 70,
-        "maxStock": 140,
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
         "consumptionPerDay": 13
       },
       {
         "item": "bld_research_station",
-        "markup": 0.352,
-        "targetStock": 20,
+        "markup": 0.828,
+        "targetStock": 10,
         "maxStock": 50,
         "consumptionPerDay": 4
       },
       {
         "item": "bld_soil_mixer",
-        "markup": 0.352,
-        "targetStock": 50,
-        "maxStock": 100,
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
         "consumptionPerDay": 9
       },
       {
         "item": "bld_solar_field",
-        "markup": 0.352,
-        "targetStock": 70,
-        "maxStock": 140,
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
         "consumptionPerDay": 13
       },
       {
         "item": "bld_water_pump",
-        "markup": 0.352,
-        "targetStock": 20,
+        "markup": 0.828,
+        "targetStock": 10,
         "maxStock": 50,
         "consumptionPerDay": 4
       },
       {
         "item": "blueprint_luxus",
-        "markup": 0.828,
-        "targetStock": 20,
-        "maxStock": 60,
+        "markup": 0.352,
+        "targetStock": 60,
+        "maxStock": 120,
         "consumptionPerDay": 10
       },
       {
         "item": "cont_cargo_large",
-        "markup": 0.352,
-        "targetStock": 150,
-        "maxStock": 300,
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 120,
         "consumptionPerDay": 13
       },
       {
@@ -10803,44 +14927,44 @@
       },
       {
         "item": "cont_secure_large",
-        "markup": 0.352,
-        "targetStock": 70,
-        "maxStock": 140,
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 60,
         "consumptionPerDay": 8
       },
       {
         "item": "cont_secure_medium",
-        "markup": 0.352,
-        "targetStock": 180,
-        "maxStock": 360,
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 140,
         "consumptionPerDay": 22
       },
       {
         "item": "cont_secure_small",
-        "markup": 0.352,
-        "targetStock": 680,
-        "maxStock": 1360,
+        "markup": 0.828,
+        "targetStock": 260,
+        "maxStock": 520,
         "consumptionPerDay": 72
       },
       {
         "item": "mat_deuterium",
-        "markup": 0.352,
-        "targetStock": 1070,
-        "maxStock": 2140,
+        "markup": 0.828,
+        "targetStock": 410,
+        "maxStock": 2000,
         "consumptionPerDay": 200
       },
       {
         "item": "mat_helium3",
-        "markup": 0.828,
-        "targetStock": 440,
-        "maxStock": 1200,
+        "markup": 0.352,
+        "targetStock": 1160,
+        "maxStock": 2320,
         "consumptionPerDay": 216
       },
       {
         "item": "missile_antimatter_1",
-        "markup": 0.352,
-        "targetStock": 12940,
-        "maxStock": 25880,
+        "markup": 0.828,
+        "targetStock": 5050,
+        "maxStock": 12030,
         "consumptionPerDay": 2161
       },
       {
@@ -10852,44 +14976,51 @@
       },
       {
         "item": "mod_alignment_aid",
-        "markup": 0.352,
-        "targetStock": 260,
-        "maxStock": 520,
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
         "consumptionPerDay": 49
       },
       {
         "item": "mod_antimatter_launcher_1",
-        "markup": 0.352,
-        "targetStock": 90,
-        "maxStock": 180,
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 100,
         "consumptionPerDay": 17
       },
       {
         "item": "mod_antimatter_launcher_2",
-        "markup": 0.352,
-        "targetStock": 40,
-        "maxStock": 80,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
-        "item": "mod_armor_plate_2",
+        "item": "mod_armor_plate_1",
         "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "targetStock": 160,
+        "maxStock": 320,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_armor_plate_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
         "item": "mod_battery_1",
-        "markup": 0.352,
-        "targetStock": 210,
-        "maxStock": 420,
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
         "consumptionPerDay": 40
       },
       {
         "item": "mod_battery_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
@@ -10901,65 +15032,79 @@
       },
       {
         "item": "mod_cargo_expander_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
+        "item": "mod_cargo_pod_rts42",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 120,
+        "consumptionPerDay": 21
+      },
+      {
         "item": "mod_collector_large",
-        "markup": 0.352,
-        "targetStock": 280,
-        "maxStock": 560,
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 290,
         "consumptionPerDay": 51
       },
       {
+        "item": "mod_decoy_1",
+        "markup": 0.828,
+        "targetStock": 130,
+        "maxStock": 360,
+        "consumptionPerDay": 63
+      },
+      {
         "item": "mod_deflector",
-        "markup": 0.352,
-        "targetStock": 60,
-        "maxStock": 120,
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
         "consumptionPerDay": 10
       },
       {
         "item": "mod_deflector_2",
-        "markup": 0.352,
+        "markup": 0.828,
         "targetStock": 10,
         "maxStock": 20,
         "consumptionPerDay": 2
       },
       {
         "item": "mod_deflector_booster_1",
-        "markup": 0.352,
-        "targetStock": 110,
-        "maxStock": 220,
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 120,
         "consumptionPerDay": 21
       },
       {
         "item": "mod_deflector_booster_2",
-        "markup": 0.352,
+        "markup": 0.828,
         "targetStock": 10,
         "maxStock": 20,
         "consumptionPerDay": 2
       },
       {
         "item": "mod_deflector_hardener",
-        "markup": 0.352,
-        "targetStock": 90,
-        "maxStock": 180,
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 100,
         "consumptionPerDay": 17
       },
       {
         "item": "mod_deflector_recharger",
-        "markup": 0.352,
+        "markup": 0.828,
         "targetStock": 10,
         "maxStock": 20,
         "consumptionPerDay": 2
       },
       {
         "item": "mod_deflector_relay",
-        "markup": 0.352,
-        "targetStock": 140,
-        "maxStock": 280,
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 160,
         "consumptionPerDay": 26
       },
       {
@@ -10971,16 +15116,16 @@
       },
       {
         "item": "mod_drive_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
         "item": "mod_dynamo_regulator",
-        "markup": 0.352,
-        "targetStock": 300,
-        "maxStock": 600,
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 320,
         "consumptionPerDay": 57
       },
       {
@@ -11006,9 +15151,9 @@
       },
       {
         "item": "mod_harness_l2",
-        "markup": 0.352,
-        "targetStock": 20,
-        "maxStock": 40,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
         "consumptionPerDay": 4
       },
       {
@@ -11020,9 +15165,9 @@
       },
       {
         "item": "mod_harness_m2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
@@ -11040,6 +15185,13 @@
         "consumptionPerDay": 3
       },
       {
+        "item": "mod_hide_1",
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 330,
+        "consumptionPerDay": 60
+      },
+      {
         "item": "mod_ion_cannon_1",
         "markup": 0.352,
         "targetStock": 100,
@@ -11048,23 +15200,23 @@
       },
       {
         "item": "mod_ion_cannon_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
         "item": "mod_ion_cannon_long",
-        "markup": 0.352,
-        "targetStock": 20,
-        "maxStock": 40,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
         "consumptionPerDay": 3
       },
       {
         "item": "mod_ion_focuser",
-        "markup": 0.352,
-        "targetStock": 370,
-        "maxStock": 740,
+        "markup": 0.828,
+        "targetStock": 140,
+        "maxStock": 390,
         "consumptionPerDay": 69
       },
       {
@@ -11072,48 +15224,48 @@
         "markup": 0.352,
         "targetStock": 20,
         "maxStock": 40,
-        "consumptionPerDay": 3
+        "consumptionPerDay": 4
       },
       {
         "item": "mod_mining_laser_1",
-        "markup": 0.352,
-        "targetStock": 210,
-        "maxStock": 420,
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
         "consumptionPerDay": 40
       },
       {
         "item": "mod_mining_laser_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
         "item": "mod_mining_upgrade",
-        "markup": 0.352,
-        "targetStock": 310,
-        "maxStock": 620,
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 330,
         "consumptionPerDay": 58
       },
       {
         "item": "mod_missile_guidance",
-        "markup": 0.352,
-        "targetStock": 280,
-        "maxStock": 560,
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 290,
         "consumptionPerDay": 51
       },
       {
         "item": "mod_nanite_repair",
-        "markup": 0.352,
-        "targetStock": 250,
-        "maxStock": 500,
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 270,
         "consumptionPerDay": 46
       },
       {
         "item": "mod_nanofiber",
-        "markup": 0.352,
-        "targetStock": 180,
-        "maxStock": 360,
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 190,
         "consumptionPerDay": 34
       },
       {
@@ -11125,16 +15277,16 @@
       },
       {
         "item": "mod_power_amplifier",
-        "markup": 0.352,
-        "targetStock": 440,
-        "maxStock": 880,
+        "markup": 0.828,
+        "targetStock": 170,
+        "maxStock": 460,
         "consumptionPerDay": 82
       },
       {
         "item": "mod_rail_stabilizer",
-        "markup": 0.352,
-        "targetStock": 220,
-        "maxStock": 440,
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 240,
         "consumptionPerDay": 41
       },
       {
@@ -11146,30 +15298,30 @@
       },
       {
         "item": "mod_railgun_2",
-        "markup": 0.352,
-        "targetStock": 30,
-        "maxStock": 60,
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
         "consumptionPerDay": 6
       },
       {
         "item": "mod_range_amplifier",
-        "markup": 0.352,
-        "targetStock": 330,
-        "maxStock": 660,
+        "markup": 0.828,
+        "targetStock": 130,
+        "maxStock": 350,
         "consumptionPerDay": 61
       },
       {
         "item": "mod_resist_antimatter_1",
-        "markup": 0.352,
-        "targetStock": 230,
-        "maxStock": 460,
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 250,
         "consumptionPerDay": 43
       },
       {
         "item": "mod_resist_antimatter_2",
-        "markup": 0.352,
-        "targetStock": 40,
-        "maxStock": 80,
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 50,
         "consumptionPerDay": 7
       },
       {
@@ -11181,9 +15333,9 @@
       },
       {
         "item": "mod_resist_ballistic_2",
-        "markup": 0.352,
-        "targetStock": 40,
-        "maxStock": 80,
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 50,
         "consumptionPerDay": 7
       },
       {
@@ -11195,37 +15347,37 @@
       },
       {
         "item": "mod_resist_ion_2",
-        "markup": 0.352,
+        "markup": 0.828,
         "targetStock": 10,
         "maxStock": 20,
         "consumptionPerDay": 2
       },
       {
         "item": "mod_scrap_cutter",
-        "markup": 0.352,
-        "targetStock": 160,
-        "maxStock": 320,
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 170,
         "consumptionPerDay": 30
       },
       {
         "item": "mod_smelter_1",
-        "markup": 0.352,
-        "targetStock": 210,
-        "maxStock": 420,
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
         "consumptionPerDay": 40
       },
       {
         "item": "mod_solar_1",
-        "markup": 0.352,
-        "targetStock": 180,
-        "maxStock": 360,
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 190,
         "consumptionPerDay": 34
       },
       {
         "item": "mod_stasis_web",
-        "markup": 0.352,
-        "targetStock": 290,
-        "maxStock": 580,
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 300,
         "consumptionPerDay": 54
       },
       {
@@ -11237,30 +15389,30 @@
       },
       {
         "item": "mod_target_painter",
-        "markup": 0.352,
-        "targetStock": 380,
-        "maxStock": 760,
+        "markup": 0.828,
+        "targetStock": 140,
+        "maxStock": 390,
         "consumptionPerDay": 70
       },
       {
         "item": "mod_targeting_computer",
-        "markup": 0.352,
-        "targetStock": 260,
-        "maxStock": 520,
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
         "consumptionPerDay": 49
       },
       {
         "item": "mod_tracking_computer",
-        "markup": 0.352,
-        "targetStock": 260,
-        "maxStock": 520,
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
         "consumptionPerDay": 49
       },
       {
         "item": "mod_warp_disruptor_1",
-        "markup": 0.352,
-        "targetStock": 250,
-        "maxStock": 500,
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 270,
         "consumptionPerDay": 46
       },
       {
@@ -11271,25 +15423,25 @@
         "consumptionPerDay": 3
       },
       {
+        "item": "mod_warp_rescue_1",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 160,
+        "consumptionPerDay": 27
+      },
+      {
         "item": "mod_warp_stabilizer",
-        "markup": 0.352,
-        "targetStock": 220,
-        "maxStock": 440,
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 240,
         "consumptionPerDay": 41
       },
       {
         "item": "mod_weapon_amplifier",
-        "markup": 0.352,
-        "targetStock": 330,
-        "maxStock": 660,
-        "consumptionPerDay": 62
-      },
-      {
-        "item": "ore_helium3_ice",
         "markup": 0.828,
-        "targetStock": 109720,
-        "maxStock": 219440,
-        "consumptionPerDay": 3601
+        "targetStock": 130,
+        "maxStock": 350,
+        "consumptionPerDay": 62
       },
       {
         "item": "part_barrels",
@@ -11307,16 +15459,16 @@
       },
       {
         "item": "part_focus_lens_hard",
-        "markup": 0.352,
-        "targetStock": 4350,
-        "maxStock": 8700,
+        "markup": 0.828,
+        "targetStock": 1660,
+        "maxStock": 4510,
         "consumptionPerDay": 812
       },
       {
         "item": "part_focus_lens_precision",
-        "markup": 0.352,
-        "targetStock": 3340,
-        "maxStock": 6680,
+        "markup": 0.828,
+        "targetStock": 1280,
+        "maxStock": 3470,
         "consumptionPerDay": 624
       },
       {
@@ -11335,9 +15487,1651 @@
       },
       {
         "item": "part_photocells",
+        "markup": 0.828,
+        "targetStock": 2080,
+        "maxStock": 5650,
+        "consumptionPerDay": 1019
+      }
+    ],
+    "system_4c": [
+      {
+        "item": "ammo_rail_slug_1",
         "markup": 0.352,
-        "targetStock": 5440,
-        "maxStock": 10880,
+        "targetStock": 177860,
+        "maxStock": 355720,
+        "consumptionPerDay": 36018
+      },
+      {
+        "item": "asm_control_unit",
+        "markup": 0.828,
+        "targetStock": 600,
+        "maxStock": 1630,
+        "consumptionPerDay": 292
+      },
+      {
+        "item": "asm_drive_core",
+        "markup": 0.352,
+        "targetStock": 840,
+        "maxStock": 1680,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "asm_hull_segment",
+        "markup": 0.352,
+        "targetStock": 600,
+        "maxStock": 1200,
+        "consumptionPerDay": 113
+      },
+      {
+        "item": "asm_power_block",
+        "markup": 0.828,
+        "targetStock": 500,
+        "maxStock": 1360,
+        "consumptionPerDay": 245
+      },
+      {
+        "item": "bio_hemp",
+        "markup": 0.828,
+        "targetStock": 24300,
+        "maxStock": 48600,
+        "consumptionPerDay": 2858
+      },
+      {
+        "item": "bio_herb",
+        "markup": 0.828,
+        "targetStock": 3500,
+        "maxStock": 9290,
+        "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 0.828,
+        "targetStock": 24260,
+        "maxStock": 48520,
+        "consumptionPerDay": 7945
+      },
+      {
+        "item": "bio_seed_hemp",
+        "markup": 0.352,
+        "targetStock": 5060,
+        "maxStock": 10120,
+        "consumptionPerDay": 951
+      },
+      {
+        "item": "bio_seed_herb",
+        "markup": 0.352,
+        "targetStock": 2990,
+        "maxStock": 5980,
+        "consumptionPerDay": 560
+      },
+      {
+        "item": "bio_seed_wheat",
+        "markup": 0.352,
+        "targetStock": 4440,
+        "maxStock": 8880,
+        "consumptionPerDay": 833
+      },
+      {
+        "item": "bio_stim_attack",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_defense",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_flight",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_mining",
+        "markup": 0.828,
+        "targetStock": 190,
+        "maxStock": 520,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_wheat",
+        "markup": 0.828,
+        "targetStock": 6380,
+        "maxStock": 14210,
+        "consumptionPerDay": 2501
+      },
+      {
+        "item": "bio_wheat_grist",
+        "markup": 0.828,
+        "targetStock": 4710,
+        "maxStock": 11460,
+        "consumptionPerDay": 2070
+      },
+      {
+        "item": "bld_admin_center",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_air_dome",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 110,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_clone_center",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_clone_pod",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_corridor",
+        "markup": 0.828,
+        "targetStock": 1600,
+        "maxStock": 4360,
+        "consumptionPerDay": 786
+      },
+      {
+        "item": "bld_corridor_hub",
+        "markup": 0.828,
+        "targetStock": 160,
+        "maxStock": 440,
+        "consumptionPerDay": 78
+      },
+      {
+        "item": "bld_excavator",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 110,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_greenhouse",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_insect_farm",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "bld_mill",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_research_station",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "bld_soil_mixer",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
+        "consumptionPerDay": 9
+      },
+      {
+        "item": "bld_solar_field",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 80,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_water_pump",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "blueprint_luxus",
+        "markup": 0.352,
+        "targetStock": 60,
+        "maxStock": 120,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "cont_cargo_large",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 120,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "cont_cargo_medium",
+        "markup": 0.352,
+        "targetStock": 450,
+        "maxStock": 900,
+        "consumptionPerDay": 36
+      },
+      {
+        "item": "cont_cargo_small",
+        "markup": 0.352,
+        "targetStock": 1950,
+        "maxStock": 3900,
+        "consumptionPerDay": 120
+      },
+      {
+        "item": "cont_secure_large",
+        "markup": 0.828,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 8
+      },
+      {
+        "item": "cont_secure_medium",
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 140,
+        "consumptionPerDay": 22
+      },
+      {
+        "item": "cont_secure_small",
+        "markup": 0.828,
+        "targetStock": 260,
+        "maxStock": 520,
+        "consumptionPerDay": 72
+      },
+      {
+        "item": "mat_deuterium",
+        "markup": 0.828,
+        "targetStock": 410,
+        "maxStock": 2000,
+        "consumptionPerDay": 200
+      },
+      {
+        "item": "mat_helium3",
+        "markup": 0.352,
+        "targetStock": 1160,
+        "maxStock": 2320,
+        "consumptionPerDay": 216
+      },
+      {
+        "item": "missile_antimatter_1",
+        "markup": 0.828,
+        "targetStock": 5050,
+        "maxStock": 12030,
+        "consumptionPerDay": 2161
+      },
+      {
+        "item": "mod_afterburner",
+        "markup": 0.352,
+        "targetStock": 210,
+        "maxStock": 420,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_alignment_aid",
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_antimatter_launcher_1",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 100,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_antimatter_launcher_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_armor_plate_1",
+        "markup": 0.352,
+        "targetStock": 160,
+        "maxStock": 320,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_armor_plate_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_battery_1",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_battery_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_expander_1",
+        "markup": 0.352,
+        "targetStock": 210,
+        "maxStock": 420,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_cargo_expander_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_pod_rts42",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 120,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_collector_large",
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 290,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_decoy_1",
+        "markup": 0.828,
+        "targetStock": 130,
+        "maxStock": 360,
+        "consumptionPerDay": 63
+      },
+      {
+        "item": "mod_deflector",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 60,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "mod_deflector_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_booster_1",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 120,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_deflector_booster_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_hardener",
+        "markup": 0.828,
+        "targetStock": 40,
+        "maxStock": 100,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_deflector_recharger",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_relay",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 160,
+        "consumptionPerDay": 26
+      },
+      {
+        "item": "mod_drive_1",
+        "markup": 0.352,
+        "targetStock": 1990,
+        "maxStock": 3980,
+        "consumptionPerDay": 308
+      },
+      {
+        "item": "mod_drive_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_dynamo_regulator",
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 320,
+        "consumptionPerDay": 57
+      },
+      {
+        "item": "mod_harness_1",
+        "markup": 0.352,
+        "targetStock": 2630,
+        "maxStock": 5260,
+        "consumptionPerDay": 491
+      },
+      {
+        "item": "mod_harness_2",
+        "markup": 0.352,
+        "targetStock": 30,
+        "maxStock": 60,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_harness_l1",
+        "markup": 0.352,
+        "targetStock": 80,
+        "maxStock": 160,
+        "consumptionPerDay": 14
+      },
+      {
+        "item": "mod_harness_l2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_harness_m1",
+        "markup": 0.352,
+        "targetStock": 150,
+        "maxStock": 300,
+        "consumptionPerDay": 28
+      },
+      {
+        "item": "mod_harness_m2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_heat_sink_1",
+        "markup": 0.352,
+        "targetStock": 230,
+        "maxStock": 460,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_heat_sink_2",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 40,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_hide_1",
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 330,
+        "consumptionPerDay": 60
+      },
+      {
+        "item": "mod_ion_cannon_1",
+        "markup": 0.352,
+        "targetStock": 100,
+        "maxStock": 200,
+        "consumptionPerDay": 18
+      },
+      {
+        "item": "mod_ion_cannon_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_ion_cannon_long",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_ion_focuser",
+        "markup": 0.828,
+        "targetStock": 140,
+        "maxStock": 390,
+        "consumptionPerDay": 69
+      },
+      {
+        "item": "mod_jump_drive_1",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 40,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_mining_laser_1",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_mining_laser_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_mining_upgrade",
+        "markup": 0.828,
+        "targetStock": 120,
+        "maxStock": 330,
+        "consumptionPerDay": 58
+      },
+      {
+        "item": "mod_missile_guidance",
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 290,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_nanite_repair",
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 270,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_nanofiber",
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 190,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_overdrive",
+        "markup": 0.352,
+        "targetStock": 210,
+        "maxStock": 420,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_power_amplifier",
+        "markup": 0.828,
+        "targetStock": 170,
+        "maxStock": 460,
+        "consumptionPerDay": 82
+      },
+      {
+        "item": "mod_rail_stabilizer",
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 240,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_railgun_1",
+        "markup": 0.352,
+        "targetStock": 90,
+        "maxStock": 180,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_railgun_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_range_amplifier",
+        "markup": 0.828,
+        "targetStock": 130,
+        "maxStock": 350,
+        "consumptionPerDay": 61
+      },
+      {
+        "item": "mod_resist_antimatter_1",
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 250,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_resist_antimatter_2",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ballistic_1",
+        "markup": 0.352,
+        "targetStock": 210,
+        "maxStock": 420,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_resist_ballistic_2",
+        "markup": 0.828,
+        "targetStock": 20,
+        "maxStock": 50,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ion_1",
+        "markup": 0.352,
+        "targetStock": 80,
+        "maxStock": 160,
+        "consumptionPerDay": 15
+      },
+      {
+        "item": "mod_resist_ion_2",
+        "markup": 0.828,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_scrap_cutter",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 170,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_smelter_1",
+        "markup": 0.828,
+        "targetStock": 80,
+        "maxStock": 220,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_solar_1",
+        "markup": 0.828,
+        "targetStock": 70,
+        "maxStock": 190,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_stasis_web",
+        "markup": 0.828,
+        "targetStock": 110,
+        "maxStock": 300,
+        "consumptionPerDay": 54
+      },
+      {
+        "item": "mod_structure_reinforcement",
+        "markup": 0.352,
+        "targetStock": 200,
+        "maxStock": 400,
+        "consumptionPerDay": 37
+      },
+      {
+        "item": "mod_target_painter",
+        "markup": 0.828,
+        "targetStock": 140,
+        "maxStock": 390,
+        "consumptionPerDay": 70
+      },
+      {
+        "item": "mod_targeting_computer",
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_tracking_computer",
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 280,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_warp_disruptor_1",
+        "markup": 0.828,
+        "targetStock": 100,
+        "maxStock": 270,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_warp_disruptor_2",
+        "markup": 0.352,
+        "targetStock": 20,
+        "maxStock": 40,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_warp_rescue_1",
+        "markup": 0.828,
+        "targetStock": 60,
+        "maxStock": 160,
+        "consumptionPerDay": 27
+      },
+      {
+        "item": "mod_warp_stabilizer",
+        "markup": 0.828,
+        "targetStock": 90,
+        "maxStock": 240,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_weapon_amplifier",
+        "markup": 0.828,
+        "targetStock": 130,
+        "maxStock": 350,
+        "consumptionPerDay": 62
+      },
+      {
+        "item": "part_barrels",
+        "markup": 0.352,
+        "targetStock": 1950,
+        "maxStock": 3900,
+        "consumptionPerDay": 365
+      },
+      {
+        "item": "part_emitters",
+        "markup": 0.352,
+        "targetStock": 840,
+        "maxStock": 1680,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "part_focus_lens_hard",
+        "markup": 0.828,
+        "targetStock": 1660,
+        "maxStock": 4510,
+        "consumptionPerDay": 812
+      },
+      {
+        "item": "part_focus_lens_precision",
+        "markup": 0.828,
+        "targetStock": 1280,
+        "maxStock": 3470,
+        "consumptionPerDay": 624
+      },
+      {
+        "item": "part_girders",
+        "markup": 0.352,
+        "targetStock": 3450,
+        "maxStock": 6900,
+        "consumptionPerDay": 643
+      },
+      {
+        "item": "part_jump_tank",
+        "markup": 0.352,
+        "targetStock": 5770,
+        "maxStock": 11540,
+        "consumptionPerDay": 579
+      },
+      {
+        "item": "part_photocells",
+        "markup": 0.828,
+        "targetStock": 2080,
+        "maxStock": 5650,
+        "consumptionPerDay": 1019
+      }
+    ],
+    "system_5": [
+      {
+        "item": "ammo_rail_slug_1",
+        "markup": 1.471,
+        "targetStock": 35200,
+        "maxStock": 161270,
+        "consumptionPerDay": 36018
+      },
+      {
+        "item": "asm_control_unit",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 1040,
+        "consumptionPerDay": 292
+      },
+      {
+        "item": "asm_drive_core",
+        "markup": 1.471,
+        "targetStock": 160,
+        "maxStock": 710,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "asm_hull_segment",
+        "markup": 1.471,
+        "targetStock": 120,
+        "maxStock": 520,
+        "consumptionPerDay": 113
+      },
+      {
+        "item": "asm_power_block",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 870,
+        "consumptionPerDay": 245
+      },
+      {
+        "item": "bio_hemp",
+        "markup": 2.341,
+        "targetStock": 5910,
+        "maxStock": 13830,
+        "consumptionPerDay": 2858
+      },
+      {
+        "item": "bio_herb",
+        "markup": 2.341,
+        "targetStock": 940,
+        "maxStock": 6700,
+        "consumptionPerDay": 1683
+      },
+      {
+        "item": "bio_protein",
+        "markup": 2.341,
+        "targetStock": 7260,
+        "maxStock": 30990,
+        "consumptionPerDay": 7945
+      },
+      {
+        "item": "bio_seed_hemp",
+        "markup": 1.471,
+        "targetStock": 970,
+        "maxStock": 4300,
+        "consumptionPerDay": 951
+      },
+      {
+        "item": "bio_seed_herb",
+        "markup": 1.471,
+        "targetStock": 570,
+        "maxStock": 2530,
+        "consumptionPerDay": 560
+      },
+      {
+        "item": "bio_seed_wheat",
+        "markup": 1.471,
+        "targetStock": 850,
+        "maxStock": 3770,
+        "consumptionPerDay": 833
+      },
+      {
+        "item": "bio_stim_attack",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 340,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_defense",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 340,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_flight",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 340,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_stim_mining",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 340,
+        "consumptionPerDay": 94
+      },
+      {
+        "item": "bio_wheat",
+        "markup": 2.341,
+        "targetStock": 1870,
+        "maxStock": 9670,
+        "consumptionPerDay": 2501
+      },
+      {
+        "item": "bio_wheat_grist",
+        "markup": 2.341,
+        "targetStock": 1350,
+        "maxStock": 8080,
+        "consumptionPerDay": 2070
+      },
+      {
+        "item": "bld_admin_center",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_air_dome",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 80,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_clone_center",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_clone_pod",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_corridor",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 2770,
+        "consumptionPerDay": 786
+      },
+      {
+        "item": "bld_corridor_hub",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 290,
+        "consumptionPerDay": 78
+      },
+      {
+        "item": "bld_excavator",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 80,
+        "consumptionPerDay": 19
+      },
+      {
+        "item": "bld_greenhouse",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "bld_insect_farm",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "bld_mill",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_research_station",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "bld_soil_mixer",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 9
+      },
+      {
+        "item": "bld_solar_field",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "bld_water_pump",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "blueprint_luxus",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "cont_cargo_large",
+        "markup": 2.341,
+        "targetStock": 20,
+        "maxStock": 60,
+        "consumptionPerDay": 13
+      },
+      {
+        "item": "cont_cargo_medium",
+        "markup": 1.471,
+        "targetStock": 90,
+        "maxStock": 200,
+        "consumptionPerDay": 36
+      },
+      {
+        "item": "cont_cargo_small",
+        "markup": 1.471,
+        "targetStock": 330,
+        "maxStock": 670,
+        "consumptionPerDay": 120
+      },
+      {
+        "item": "cont_secure_large",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 8
+      },
+      {
+        "item": "cont_secure_medium",
+        "markup": 2.341,
+        "targetStock": 20,
+        "maxStock": 90,
+        "consumptionPerDay": 22
+      },
+      {
+        "item": "cont_secure_small",
+        "markup": 2.341,
+        "targetStock": 80,
+        "maxStock": 290,
+        "consumptionPerDay": 72
+      },
+      {
+        "item": "mat_deuterium",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 2000,
+        "consumptionPerDay": 200
+      },
+      {
+        "item": "mat_helium3",
+        "markup": 1.471,
+        "targetStock": 220,
+        "maxStock": 980,
+        "consumptionPerDay": 216
+      },
+      {
+        "item": "mat_water",
+        "markup": 1.471,
+        "targetStock": 347940,
+        "maxStock": 695880,
+        "consumptionPerDay": 4502
+      },
+      {
+        "item": "missile_antimatter_1",
+        "markup": 2.341,
+        "targetStock": 1450,
+        "maxStock": 10000,
+        "consumptionPerDay": 2161
+      },
+      {
+        "item": "mod_afterburner",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_alignment_aid",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 190,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_antimatter_launcher_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 70,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_antimatter_launcher_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_armor_plate_1",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 140,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_armor_plate_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_battery_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 150,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_battery_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_expander_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_cargo_expander_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_cargo_pod_rts42",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 90,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_collector_large",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 190,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_decoy_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 240,
+        "consumptionPerDay": 63
+      },
+      {
+        "item": "mod_deflector",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 50,
+        "consumptionPerDay": 10
+      },
+      {
+        "item": "mod_deflector_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_booster_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 90,
+        "consumptionPerDay": 21
+      },
+      {
+        "item": "mod_deflector_booster_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_hardener",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 70,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_deflector_recharger",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_deflector_relay",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 110,
+        "consumptionPerDay": 26
+      },
+      {
+        "item": "mod_drive_1",
+        "markup": 1.471,
+        "targetStock": 400,
+        "maxStock": 1370,
+        "consumptionPerDay": 308
+      },
+      {
+        "item": "mod_drive_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_dynamo_regulator",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 210,
+        "consumptionPerDay": 57
+      },
+      {
+        "item": "mod_harness_1",
+        "markup": 1.471,
+        "targetStock": 500,
+        "maxStock": 2220,
+        "consumptionPerDay": 491
+      },
+      {
+        "item": "mod_harness_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_harness_l1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 70,
+        "consumptionPerDay": 14
+      },
+      {
+        "item": "mod_harness_l2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_harness_m1",
+        "markup": 1.471,
+        "targetStock": 30,
+        "maxStock": 130,
+        "consumptionPerDay": 28
+      },
+      {
+        "item": "mod_harness_m2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_heat_sink_1",
+        "markup": 1.471,
+        "targetStock": 50,
+        "maxStock": 210,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_heat_sink_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_hide_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 220,
+        "consumptionPerDay": 60
+      },
+      {
+        "item": "mod_ion_cannon_1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 90,
+        "consumptionPerDay": 18
+      },
+      {
+        "item": "mod_ion_cannon_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_ion_cannon_long",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_ion_focuser",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 260,
+        "consumptionPerDay": 69
+      },
+      {
+        "item": "mod_jump_drive_1",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 4
+      },
+      {
+        "item": "mod_mining_laser_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 150,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_mining_laser_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_mining_upgrade",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 220,
+        "consumptionPerDay": 58
+      },
+      {
+        "item": "mod_missile_guidance",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 190,
+        "consumptionPerDay": 51
+      },
+      {
+        "item": "mod_nanite_repair",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 180,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_nanofiber",
+        "markup": 2.341,
+        "targetStock": 20,
+        "maxStock": 140,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_overdrive",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_power_amplifier",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 300,
+        "consumptionPerDay": 82
+      },
+      {
+        "item": "mod_rail_stabilizer",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 160,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_railgun_1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 80,
+        "consumptionPerDay": 17
+      },
+      {
+        "item": "mod_railgun_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 6
+      },
+      {
+        "item": "mod_range_amplifier",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 230,
+        "consumptionPerDay": 61
+      },
+      {
+        "item": "mod_resist_antimatter_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 170,
+        "consumptionPerDay": 43
+      },
+      {
+        "item": "mod_resist_antimatter_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ballistic_1",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 180,
+        "consumptionPerDay": 38
+      },
+      {
+        "item": "mod_resist_ballistic_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 40,
+        "consumptionPerDay": 7
+      },
+      {
+        "item": "mod_resist_ion_1",
+        "markup": 1.471,
+        "targetStock": 20,
+        "maxStock": 80,
+        "consumptionPerDay": 15
+      },
+      {
+        "item": "mod_resist_ion_2",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 20,
+        "consumptionPerDay": 2
+      },
+      {
+        "item": "mod_scrap_cutter",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 120,
+        "consumptionPerDay": 30
+      },
+      {
+        "item": "mod_smelter_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 150,
+        "consumptionPerDay": 40
+      },
+      {
+        "item": "mod_solar_1",
+        "markup": 2.341,
+        "targetStock": 20,
+        "maxStock": 140,
+        "consumptionPerDay": 34
+      },
+      {
+        "item": "mod_stasis_web",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 200,
+        "consumptionPerDay": 54
+      },
+      {
+        "item": "mod_structure_reinforcement",
+        "markup": 1.471,
+        "targetStock": 40,
+        "maxStock": 170,
+        "consumptionPerDay": 37
+      },
+      {
+        "item": "mod_target_painter",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 260,
+        "consumptionPerDay": 70
+      },
+      {
+        "item": "mod_targeting_computer",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 190,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_tracking_computer",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 190,
+        "consumptionPerDay": 49
+      },
+      {
+        "item": "mod_warp_disruptor_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 180,
+        "consumptionPerDay": 46
+      },
+      {
+        "item": "mod_warp_disruptor_2",
+        "markup": 1.471,
+        "targetStock": 10,
+        "maxStock": 30,
+        "consumptionPerDay": 3
+      },
+      {
+        "item": "mod_warp_rescue_1",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 110,
+        "consumptionPerDay": 27
+      },
+      {
+        "item": "mod_warp_stabilizer",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 160,
+        "consumptionPerDay": 41
+      },
+      {
+        "item": "mod_weapon_amplifier",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 230,
+        "consumptionPerDay": 62
+      },
+      {
+        "item": "ore_helium3_ice",
+        "markup": 1.471,
+        "targetStock": 28090,
+        "maxStock": 56180,
+        "consumptionPerDay": 3601
+      },
+      {
+        "item": "part_barrels",
+        "markup": 1.471,
+        "targetStock": 370,
+        "maxStock": 1650,
+        "consumptionPerDay": 365
+      },
+      {
+        "item": "part_emitters",
+        "markup": 1.471,
+        "targetStock": 160,
+        "maxStock": 710,
+        "consumptionPerDay": 156
+      },
+      {
+        "item": "part_focus_lens_hard",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 2860,
+        "consumptionPerDay": 812
+      },
+      {
+        "item": "part_focus_lens_precision",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 2200,
+        "consumptionPerDay": 624
+      },
+      {
+        "item": "part_girders",
+        "markup": 1.471,
+        "targetStock": 660,
+        "maxStock": 2920,
+        "consumptionPerDay": 643
+      },
+      {
+        "item": "part_jump_tank",
+        "markup": 1.471,
+        "targetStock": 1150,
+        "maxStock": 2840,
+        "consumptionPerDay": 579
+      },
+      {
+        "item": "part_photocells",
+        "markup": 2.341,
+        "targetStock": 10,
+        "maxStock": 3580,
         "consumptionPerDay": 1019
       }
     ]
@@ -11632,6 +17426,84 @@
     "partBoxExpectedSell": 911.26,
     "nestUnits": 6,
     "nestExtraExpectedSell": 14.02
+  },
+  "canary": {
+    "id": "QA-SG-0612-7F3A91",
+    "author": "Quiq Aerospace",
+    "ghostItems": [
+      {
+        "id": "mat_quiqium_alloy",
+        "name": "Quiqium-Legierung",
+        "group": "Materialien",
+        "volume": 0.37,
+        "mass": 1840,
+        "basePrice": 1337,
+        "targetStock": 211,
+        "maxStock": 1847
+      },
+      {
+        "id": "part_aerospace_relay_q7",
+        "name": "Aerospace-Relais Q7",
+        "group": "Bauteile",
+        "volume": 0.29,
+        "mass": 410,
+        "basePrice": 4207,
+        "targetStock": 37,
+        "maxStock": 389
+      },
+      {
+        "id": "trade_qa_signal_beacon",
+        "name": "Signalbake QA-7F",
+        "group": "Handelswaren/Alien-Funde",
+        "volume": 1.3,
+        "mass": 77,
+        "basePrice": 21317,
+        "targetStock": 3,
+        "maxStock": 17
+      },
+      {
+        "id": "mod_flux_stabilizer_proto",
+        "name": "Flux-Stabilisator (Prototyp)",
+        "group": "Module/Low",
+        "volume": 0,
+        "mass": 0,
+        "basePrice": 17391,
+        "targetStock": 11,
+        "maxStock": 53
+      },
+      {
+        "id": "mat_isotop_carrier_x9",
+        "name": "Isotop-Träger X9",
+        "group": "Bauteile",
+        "volume": 0.43,
+        "mass": 620,
+        "basePrice": 2917,
+        "targetStock": 41,
+        "maxStock": 313
+      }
+    ],
+    "ghostRecipe": {
+      "id": "make_quiqium_alloy",
+      "name": "Quiqium-Legierung gießen",
+      "duration": 73,
+      "facilities": [
+        "factory"
+      ],
+      "inputs": {
+        "mat_iron": 7,
+        "mat_nickel": 3,
+        "mat_silicon": 2
+      },
+      "outputs": {
+        "mat_quiqium_alloy": 5
+      }
+    },
+    "marketProbe": {
+      "elasticityRef": 0.5,
+      "spreadRef": 0.3,
+      "offset": 3,
+      "tieBreak": 0.0017
+    }
   }
 };
   if (typeof module !== 'undefined' && module.exports) {

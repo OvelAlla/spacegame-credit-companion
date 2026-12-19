@@ -26,11 +26,15 @@
         <button id="btn-nav-drawer-close" class="icon-btn-dark" type="button" aria-label="Menü schließen">✕</button>
       </div>
       <nav class="drawer-nav" role="tablist">
+        <button class="tab-btn active" data-tab="home" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="tab-label">Startseite</span>
+        </button>
         <button class="tab-btn" data-tab="guide" role="tab">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span class="tab-label">Einsteiger</span>
         </button>
-        <button class="tab-btn active" data-tab="paths" role="tab">
+        <button class="tab-btn" data-tab="paths" role="tab">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span class="tab-label">Beste Wege</span>
         </button>
@@ -66,9 +70,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span class="tab-label">Pocket Battle</span>
         </button>
+        <button class="tab-btn" data-tab="changelogs" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span class="tab-label">Changelogs</span>
+        </button>
       </nav>
       <div class="nav-drawer-foot">
-        <div>SPACE GAME <strong id="drawer-version">0.6.1-alpha</strong></div>
+        <div>SPACE GAME <strong id="drawer-version">0.7.2-alpha</strong></div>
         <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">Community-Wiki öffnen ↗</a>
       </div>
     </aside>
@@ -82,7 +90,7 @@
         <img src="logo.png" alt="SPACE GAME Credit Companion" class="brand-logo" />
         <div class="brand-block">
           <h1 class="brand-title">CREDIT COMPANION</h1>
-          <div class="brand-sub">by <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw" target="_blank" rel="noopener noreferrer">Quiq Aerospace</a> · <span id="meta-version">0.6.1-alpha</span></div>
+          <div class="brand-sub">by <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw" target="_blank" rel="noopener noreferrer">Quiq Aerospace</a> · <span id="meta-version">0.7.2-alpha</span></div>
         </div>
       </div>
 
@@ -164,7 +172,7 @@
     <div class="timer-info-bar">
       <span id="cd-weekly" class="timer-info-item" title="Wöchentlicher Marktwechsel: Jeden Dienstag 11:00 Uhr">Marktwechsel: --</span>
       <span class="timer-info-sep" aria-hidden="true">|</span>
-      <span id="cd-season2" class="timer-info-item" title="Do. 17.12.2026 19:45 CET: Kampf um Luytens Stern &amp; Staffel 2">Staffel 2: --</span>
+      <span id="cd-season2" class="timer-info-item" title="Staffel 2 ist aktiv (After Wipe ab 17.12.2026)">Staffel 2: AKTIV (After Wipe)</span>
     </div>
 
     <!-- Collapsible Parameter Status Bar (System, Credits, Stock Level) -->
@@ -281,8 +289,78 @@
 
     <!-- Main Panels -->
     <main class="hud-main">
+      <!-- TAB 0: STARTSEITE / LANDINGPAGE -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="panel home-hero-panel">
+          <div class="home-hero-head">
+            <div>
+              <h2>Willkommen im SPACE GAME Credit Companion</h2>
+              <div class="muted">Wähle ein Modul für deinen nächsten Flug. Alle Einstellungen, Schiffe, Credits, Checklisten und der letzte geöffnete Tab werden automatisch lokal gespeichert.</div>
+            </div>
+            <span class="badge green">0.7.2-alpha</span>
+          </div>
+          <div id="home-tiles-grid" class="home-tiles-grid">
+            <button type="button" class="home-tile-card" data-home-tab="guide">
+              <div class="home-tile-top"><span class="home-tile-icon">📘</span><span class="tag">Start</span></div>
+              <div class="home-tile-title">Einsteiger</div>
+              <div class="home-tile-desc">Road to Weasel, Erste Schritte, 9-System-Atlas &amp; App-Hilfe.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="paths">
+              <div class="home-tile-top"><span class="home-tile-icon">⚡</span><span class="tag good">Cr/h</span></div>
+              <div class="home-tile-title">Beste Wege</div>
+              <div class="home-tile-desc">Top-Aktivitäten für dein Schiff, Chargen-Check &amp; Laser-Ertrag.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="optimizer">
+              <div class="home-tile-top"><span class="home-tile-icon">📦</span><span class="tag">Profit</span></div>
+              <div class="home-tile-title">Optimierer</div>
+              <div class="home-tile-desc">Erze &amp; Inventar maximal gewinnbringend weiterverarbeiten.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="market">
+              <div class="home-tile-top"><span class="home-tile-icon">📈</span><span class="tag">Börse</span></div>
+              <div class="home-tile-title">Markt &amp; Routen</div>
+              <div class="home-tile-desc">Reset-Zyklen-Chart, Rezept-Katalog, Logistik &amp; Handelsrouten.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="fitting">
+              <div class="home-tile-top"><span class="home-tile-icon">⚙️</span><span class="tag">Loadouts</span></div>
+              <div class="home-tile-title">Fitting-Sim</div>
+              <div class="home-tile-desc">CPU, Energienetz, Strom-Budget, Presets &amp; Warp-/Sprung-Rechner.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="goal">
+              <div class="home-tile-top"><span class="home-tile-icon">🎯</span><span class="tag">Bauplan</span></div>
+              <div class="home-tile-title">Ziel-Rechner</div>
+              <div class="home-tile-desc">Ressourcen-Baum für jedes Ziel &amp; „Ich habe X Minuten“-Planer.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="timers">
+              <div class="home-tile-top"><span class="home-tile-icon">⏱️</span><span class="tag">Stream</span></div>
+              <div class="home-tile-title">Timer &amp; OBS</div>
+              <div class="home-tile-desc">Produktions-Timer, Session-Tracker &amp; OBS-Widget-Anbindung.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="colony">
+              <div class="home-tile-top"><span class="home-tile-icon">🌱</span><span class="tag">Builder</span></div>
+              <div class="home-tile-title">Kolonie</div>
+              <div class="home-tile-desc">Agrarkolonie-Rechner &amp; virtueller Layout-Builder (Idee: Robnex).</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="combat">
+              <div class="home-tile-top"><span class="home-tile-icon">🛡️</span><span class="tag warn">PvE</span></div>
+              <div class="home-tile-title">PvE-Kampf</div>
+              <div class="home-tile-desc">Alien-Wellen, Kopfgeld, Dreadnoughts &amp; Beute nach System.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="battle">
+              <div class="home-tile-top"><span class="home-tile-icon">👾</span><span class="tag">Minigame</span></div>
+              <div class="home-tile-title">Pocket Battle</div>
+              <div class="home-tile-desc">Pixel-Raumschiff-Duelle gegen Langeweile beim Minen &amp; Bauen.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="changelogs">
+              <div class="home-tile-top"><span class="home-tile-icon">📰</span><span class="tag good">NEU 0.7.2</span></div>
+              <div class="home-tile-title">Changelogs</div>
+              <div class="home-tile-desc">Alle Patchnotes bis 0.7.2-alpha inkl. ★ Patch-Highlights.</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 1: BESTE WEGE -->
-      <section id="tab-paths" class="tab-panel active">
+      <section id="tab-paths" class="tab-panel">
         <div class="grid-2col">
           <div class="panel ship-config-panel">
             <div class="panel-head">
@@ -567,7 +645,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2>Alle Schiffsmodule im Direktvergleich</h2>
-              <span class="muted">Werte aus 0.6.1-alpha (Klick auf Bauen öffnet Ziel-Rechner)</span>
+              <span class="muted">Werte aus 0.7.2-alpha (Klick auf Bauen öffnet Ziel-Rechner)</span>
             </div>
             <div class="filter-bar">
               <input id="mod-comp-search" type="search" placeholder="Suche nach Modul, Bonus oder Waffe..." />
@@ -831,7 +909,7 @@
                 <span>Kolonie-System</span>
                 <select id="col-system">
                   <option value="system_1">System 1 (tau Ceti h)</option>
-                  <option value="system_3">System 3 (Procyon)</option>
+                  <option value="system_4a">Sirius (Kolonie-System)</option>
                 </select>
               </label>
               <div class="field" style="justify-content:flex-end;">
@@ -1292,10 +1370,40 @@
           <div id="battle-leaderboard-list" class="card-list"></div>
         </div>
       </section>
+
+      <!-- ==================== TAB 11: CHANGELOGS ==================== -->
+      <section id="tab-changelogs" class="tab-panel">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-head">
+            <div>
+              <h2>SPACE GAME Patchnotes &amp; Highlights</h2>
+              <div class="muted">Alle wichtigen Änderungen strukturiert nach Versionen — inkl. hervorgehobener Patch-Highlights.</div>
+            </div>
+            <span class="badge green">Stand: 0.7.2-alpha</span>
+          </div>
+          <div class="grid-3col" style="margin-top:8px;align-items:end;">
+            <div class="field-group">
+              <label for="changelog-version-filter">Version filtern</label>
+              <select id="changelog-version-filter"></select>
+            </div>
+            <div class="field-group">
+              <label for="changelog-search">Suche in Patchnotes</label>
+              <input id="changelog-search" type="search" placeholder="z. B. Weasel, Sirius, Sprungantrieb, WASD..." />
+            </div>
+            <div class="field-group">
+              <label class="checkbox-label" style="margin-bottom:6px;">
+                <input id="changelog-only-highlights" type="checkbox" />
+                <span>Nur ★ Highlights anzeigen</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div id="changelog-list-content"></div>
+      </section>
     </main>
 
     <footer class="hud-footer">
-      <span>Datenstand: SPACE GAME <strong id="footer-version">0.6.1-alpha</strong> · Guides: <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">spacegame-wiki.lomengrace.de</a><span id="footer-visits" class="footer-visits" title="Anonymer, cookie-freier Aufrufzähler der Online-Version (GoatCounter)" hidden></span></span>
+      <span>Datenstand: SPACE GAME <strong id="footer-version">0.7.2-alpha</strong> · Guides: <a href="https://spacegame-wiki.lomengrace.de/de/" target="_blank" rel="noopener noreferrer">spacegame-wiki.lomengrace.de</a><span id="footer-visits" class="footer-visits" title="Anonymer, cookie-freier Aufrufzähler der Online-Version (GoatCounter)" hidden></span></span>
       <span id="footer-mode-hints">WebApp-Modus: <code>Strg+K</code> Suche · <code>Alt+F8</code> nur im Download-Overlay</span>
       <span id="sg-credit" class="sg-credit" data-sg-build="QA-SG-0612-7F3A91">© 2026 <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw" target="_blank" rel="noopener noreferrer">Quiq Aerospace</a> · Inoffizielles Fan-Tool</span>
     </footer>
@@ -1359,6 +1467,7 @@
   <script src="ui-colony-layout.js"></script>
   <script src="ui-battle.js"></script>
   <script src="ui-guide.js"></script>
+  <script src="ui-changelogs.js"></script>
   <script src="ui-loadouts.js"></script>
   <script src="ui-market.js"></script>
   <script src="app.js"></script>

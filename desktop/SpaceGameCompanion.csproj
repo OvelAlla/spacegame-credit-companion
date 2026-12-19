@@ -13,13 +13,13 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
-    <Version>0.6.1.9</Version>
-    <AssemblyVersion>0.6.1.9</AssemblyVersion>
-    <FileVersion>0.6.1.9</FileVersion>
+    <Version>0.7.2.0</Version>
+    <AssemblyVersion>0.7.2.0</AssemblyVersion>
+    <FileVersion>0.7.2.0</FileVersion>
     <Product>SPACE GAME Credit Companion</Product>
     <Company>Quiq Aerospace</Company>
     <Authors>Quiq Aerospace</Authors>
-    <Description>Offline Windows-Overlay fuer SPACE GAME (0.6.1-alpha) - kein Eingriff in den Spielclient.</Description>
+    <Description>Offline Windows-Overlay fuer SPACE GAME (0.7.2-alpha) - kein Eingriff in den Spielclient.</Description>
     <Copyright>Copyright (c) 2026 Quiq Aerospace - Alle Rechte vorbehalten (Community Freeware)</Copyright>
   </PropertyGroup>
 
@@ -37,6 +37,7 @@
     <EmbeddedResource Include="..\companion\ui-colony-layout.js" LogicalName="web/ui-colony-layout.js" />
     <EmbeddedResource Include="..\companion\ui-battle.js" LogicalName="web/ui-battle.js" />
     <EmbeddedResource Include="..\companion\ui-guide.js" LogicalName="web/ui-guide.js" />
+    <EmbeddedResource Include="..\companion\ui-changelogs.js" LogicalName="web/ui-changelogs.js" />
     <EmbeddedResource Include="..\companion\ui-loadouts.js" LogicalName="web/ui-loadouts.js" />
     <EmbeddedResource Include="..\companion\ui-market.js" LogicalName="web/ui-market.js" />
     <EmbeddedResource Include="..\companion\app.js" LogicalName="web/app.js" />

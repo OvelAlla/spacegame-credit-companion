@@ -1197,12 +1197,10 @@
     const tick = () => {
       const now = new Date();
       const wMs = getNextWeeklyResetMs(now);
-      const s2Target = new Date('2026-12-17T19:45:00+01:00').getTime();
-      const s2Ms = s2Target - now.getTime();
       const wEl = document.getElementById('cd-weekly');
       const s2El = document.getElementById('cd-season2');
       if (wEl) wEl.textContent = 'Marktwechsel: ' + fmtCountdown(wMs);
-      if (s2El) s2El.textContent = s2Ms > 0 ? ('Staffel 2 / Event: ' + fmtCountdown(s2Ms)) : 'Staffel 2 / Event: LIVE!';
+      if (s2El) s2El.textContent = 'Staffel 2: AKTIV (After Wipe)';
 
       // Timers check
       const timers = ctx.state.timers || [];

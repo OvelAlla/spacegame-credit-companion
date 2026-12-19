@@ -1,5 +1,5 @@
 // Einsteigerhilfe, Modulvergleich, Warp-Rechner & Globale Suche (Strg+K)
-// Basierend auf Spieldaten (0.6.1-alpha) und Community-Wiki (spacegame-wiki.lomengrace.de)
+// Basierend auf Spieldaten (0.7.2-alpha) und Community-Wiki (spacegame-wiki.lomengrace.de)
 
 (function (root) {
   'use strict';
@@ -22,9 +22,9 @@
     { id: 's4', title: '4. Solarzelle I eingebaut', desc: 'Liefert konstant 120 kW (bei 1 AU) auch bei 0 Schub & Blackout. Benötigt 18 Photozellen, 30 Silizium, 12 Eisen.', action: 'goal_solar', actionLabel: 'Solarzelle I bauen →' },
     { id: 's5', title: '5. Frachtraumerweiterung I eingebaut', desc: '+33 % Frachtraum (160 m³ in Matsushima). Achtung: Zusammen mit Solarzelle I sind 37 / 38 CPU belegt!', action: 'goal_fe1', actionLabel: 'FE1 berechnen →' },
     { id: 's6', title: '6. Warp-Socket im Blick', desc: 'Jeder Warp verschleißt den Socket. Reparatur in der Werft tau Ceti kostet fest 130 Cr pro Prozent.', action: 'open_warp', actionLabel: 'Warp-Rechner →' },
-    { id: 's7', title: '7. 120.000 Cr zusammen (+ Polster)', desc: 'Weasel kostet 120.000 Cr in der Werft. Reserve für Ausrüstung (Kampf-Module ~142k) & Reparaturen einplanen!', checkCredits: 120000 },
-    { id: 's8', title: '8. Weasel in der Werft gekauft', desc: '250 m³ Basis-Frachtraum, 3/3/3 Slots, Kabelbaum M, 114 CPU / 175 Netz — ideal für Bergbau, Handel & Kampf.' },
-    { id: 's9', title: '9. Im Hangar auf die Weasel umgestiegen', desc: 'Aktiv im Hangar wechseln (Achtung 0.6.1: Weasel legt ohne eingebauten Antrieb nicht mehr ab!).', action: 'set_weasel', actionLabel: 'Weasel als Schiff setzen' }
+    { id: 's7', title: '7. 500.000 Cr zusammen (+ Polster)', desc: 'Weasel kostet seit 0.7.1-alpha 500.000 Cr in der Werft (Tipp: Davor lohnen sich Tyr 65k, Maulwurf 73,8k oder Argonaut 100k als Zwischenschritt!). Reserve für Module (~142k) einplanen.', checkCredits: 500000 },
+    { id: 's8', title: '8. Weasel in der Werft gekauft', desc: '250 m³ Basis-Frachtraum, 3/3/3 Slots, Kabelbaum M, 114 CPU / 185 Netz — erstes Schiff mit Sprungantrieb-Fähigkeit.' },
+    { id: 's9', title: '9. Im Hangar auf die Weasel umgestiegen', desc: 'Aktiv im Hangar wechseln (Achtung: Neue Schiffe legen ohne eingebauten Antrieb nicht ab!).', action: 'set_weasel', actionLabel: 'Weasel als Schiff setzen' }
   ];
 
   // ---------- 1. EINSTEIGER-GUIDE ----------
@@ -43,7 +43,7 @@
     const checks = state.weaselChecklist || {};
     const doneCount = WEASEL_STEPS.filter((s) => checks[s.id]).length;
     const pct = Math.round((doneCount / WEASEL_STEPS.length) * 100);
-    const remCr = Math.max(0, 120000 - (state.credits || 0));
+    const remCr = Math.max(0, 500000 - (state.credits || 0));
 
     const el = document.getElementById('guide-weasel-content');
     if (!el) return;
@@ -63,7 +63,7 @@
             ${WEASEL_STEPS.map((s) => {
               const done = Boolean(checks[s.id]);
               const crInfo = s.checkCredits
-                ? `<span class="tag ${remCr === 0 ? 'good' : 'warn'}">${remCr === 0 ? '120.000 Cr erreicht!' : `noch ${fmtCr(remCr)}`}</span>`
+                ? `<span class="tag ${remCr === 0 ? 'good' : 'warn'}">${remCr === 0 ? '500.000 Cr erreicht!' : `noch ${fmtCr(remCr)}`}</span>`
                 : '';
               const actBtn = s.action
                 ? `<button class="btn-mini accent-btn" data-weasel-act="${esc(s.action)}">${esc(s.actionLabel)}</button>`
@@ -86,7 +86,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2>Zielschiff Weasel &amp; Kampf-Ausbau</h2>
-            <span class="badge green">120.000 Cr · 250 m³</span>
+            <span class="badge green">500.000 Cr · 250 m³</span>
           </div>
           ${ctx.getShipImageSrc && ctx.getShipImageSrc('hull_allrounder') ? `
           <div class="ship-banner">
@@ -205,21 +205,45 @@
     const getImg = (id) => (ctx.getShipImageSrc ? ctx.getShipImageSrc(id) : '');
     const jumpCardData = [
       {
+        shipId: 'hull_rts56',
+        badge: 'S1 / Alpha Centauri · ohne Sprung',
+        badgeCls: '',
+        title: 'Sicrox Tyr — Leichter Jäger',
+        meta: '65.000 Cr · 80 m³ Fracht · 2× Raketenwerfer · Deflektor +25 % · 98 CPU / 135 PG',
+        desc: 'Günstiger Einstiegs-Jäger mit fest eingebautem Deflektor-Bonus und Täuschkörpern (kein Sprung-Slot).'
+      },
+      {
+        shipId: 'hull_sr6',
+        badge: 'S1 / Alpha Centauri · ohne Sprung',
+        badgeCls: 'good',
+        title: 'Vidar Cohort „Maulwurf“ — Bergbau',
+        meta: '73.800 Cr · 200 m³ Fracht · +15 % Bergbau-Ertrag · Kabelbaum M · 80 CPU / 120 PG',
+        desc: 'Starker Zwischenschritt vor der Weasel: Tarnfeld (V), M-Kabelbaum und 15 % Bonus auf Erze.'
+      },
+      {
+        shipId: 'hull_rts42',
+        badge: 'S1 / Alpha Centauri · ohne Sprung',
+        badgeCls: 'good',
+        title: 'HMV Argonaut — Frachter',
+        meta: '100.000 Cr · 2.010 m³ (10 + 2.000 m³ Kiste) · -50 % Warp-Sprit/-Verschleiß · 75 CPU / 100 PG',
+        desc: 'Riesige abkoppelbare Frachtkiste für Handel & Bergbau-Logistik im Startsystem.'
+      },
+      {
         shipId: 'hull_miner',
-        badge: 'S2: 40 Eridani B · 1 Sprung',
+        badge: 'S2 / Sirius · 1 Sprung',
         badgeCls: 'good',
         title: 'Armadillo — Bergbau-Spezialist',
-        meta: '350.000 Cr · 800 m³ Basis (bis 1.600 m³) · +25 % Bergbau-Ertrag · 3/3/2 (M) · 102 CPU / 162 PG',
-        desc: 'Beste erste Wahl nach der Weasel, wenn du über Mining schnell Millionen verdienen willst.',
+        meta: '1.475.300 Cr · 800 m³ Basis (bis 1.600 m³) · +25 % Bergbau-Ertrag · 3/3/2 (M) · 102 CPU / 172 PG',
+        desc: 'Beste Wahl nach der Weasel, wenn du über Mining schnell Millionen verdienen willst.',
         presetId: 'armadillo_miner',
         presetLabel: 'Preset: Triple-Laser II'
       },
       {
         shipId: 'hull_hauler',
-        badge: 'S2: 40 Eridani B · 1 Sprung',
+        badge: 'S2 / Sirius · 1 Sprung',
         badgeCls: 'good',
         title: 'GX3 — Schwerer Frachter',
-        meta: '350.000 Cr · 3.000 m³ Basis (bis 9.000 m³) · 0/3/4 (L) · 95 CPU / 150 PG',
+        meta: '1.475.300 Cr · 3.000 m³ Basis (bis 9.000 m³) · 0/3/4 (L) · 95 CPU / 160 PG',
         desc: 'Ideal für Inter-System-Handel & Kolonie-Versorgung. Achtung: 0 High-Slots — kein Mining & keine Waffen!',
         presetId: 'gx3_hauler',
         presetLabel: 'Preset: Max-Hauler'
@@ -229,7 +253,7 @@
         badge: 'S3: Procyon · 2 Sprünge',
         badgeCls: 'warn',
         title: 'Moskva — Dediziertes Kampfschiff',
-        meta: '350.000 Cr · 80 m³ Fracht · 4/3/3 (M) · 141 CPU / 228 PG · +80 % Dynamo',
+        meta: '1.475.300 Cr · 80 m³ Fracht · 4/3/3 (M) · 141 CPU / 238 PG · +80 % Dynamo',
         desc: '4 High-Slots & 100 % Deflektor-Faktor — Top-Schiff für PvE-Wellen, Kopfgeld & Bauplan-Loot.',
         presetId: 'moskva_pve',
         presetLabel: 'Preset: PvE Voll-Fit'
@@ -239,8 +263,8 @@
         badge: 'nur Werft S3: Procyon · Bau',
         badgeCls: '',
         title: 'Märzbach — Endgame-Luxusschiff',
-        meta: '~7.800.000 Cr Bauwert · 60 m³ Fracht · 2/3/3 (S) · 104 CPU / 156 PG',
-        desc: 'Nicht kaufbar! Wird in der Werft Procyon aus Bauplan Märzbach + 120 Rumpfsegmenten, 259 Energieblöcken, 165 Antriebskernen, 308 Steuereinheiten, 819 Deuterium, 884 Helium-3 & 19 Alien-Fragmenten gebaut.',
+        meta: '~9.300.000 Cr Bauwert · 60 m³ Fracht · 2/3/3 (S) · 104 CPU / 166 PG',
+        desc: 'Nicht kaufbar! Wird in der Werft Procyon aus dem Bauplan Märzbach + High-End-Komponenten gebaut (seit 0.7.0 teurer & seltener).',
         goalItemId: 'hull_luxus',
         goalLabel: 'Im Ziel-Rechner planen →'
       }
@@ -248,7 +272,7 @@
 
     el.innerHTML = `
       <div class="alert-banner">
-        <strong>Warum du aus tau Ceti raus musst:</strong> Im Startsystem <em>tau Ceti (S1)</em> verkauft die Werft nur <strong>Matsushima</strong> und <strong>Weasel</strong>. Alle nächsten Schiffe (<strong>Armadillo</strong>, <strong>GX3</strong>, <strong>Moskva</strong> &amp; der Bau der <strong>Märzbach</strong>) liegen in den Nachbarsystemen <strong>S2</strong> und <strong>S3</strong> — dafür brauchst du die <strong>Weasel</strong>, einen <strong>Sprungantrieb I</strong> und gefüllte <strong>Sprungtanks</strong> fürs Stargate!
+        <strong>Warum du aus tau Ceti / Alpha Centauri raus musst:</strong> In den Startsystemen gibt es nur Schiffe ohne Sprungantrieb (<strong>Matsushima</strong>, <strong>Tyr</strong>, <strong>Maulwurf</strong>, <strong>Argonaut</strong>) sowie die <strong>Weasel</strong> (500.000 Cr). Erst ab der <strong>Weasel</strong> kannst du den <strong>Sprungantrieb I</strong> einbauen und per Stargate zu den großen Systemen reisen!
       </div>
 
       <div class="grid-2col">
@@ -269,8 +293,8 @@
             <div class="stepper-item">
               <span class="stepper-badge">2</span>
               <div class="stepper-body">
-                <div class="stepper-title">Sprungantrieb I beschaffen (~200.000 Cr Kauf oder Bau)</div>
-                <div class="stepper-desc">Am schnellsten direkt am Stationsmarkt kaufen (Basispreis 173.913 Cr, bei 100 % Lager <strong>~200.000 Cr</strong>; in S1/S2/S3). Eigenbau in der Fabrik kostet 38.500 Cr Gebühr + <em>Bauplan Sprungantrieb</em>, 3× Antriebskern, 3× Steuereinheit, 1× Energieblock, 4× Fremdmetall, 6× Deuterium &amp; 3× Helium-3.</div>
+                <div class="stepper-title">Sprungantrieb I beschaffen (130.000 Cr Kauf oder 14.900 Cr Baugebühr)</div>
+                <div class="stepper-desc">Seit <strong>0.7.1-alpha</strong> kostet der Sprungantrieb I bei Kessler nur noch <strong>130.000 Cr</strong> (statt 200k; Nachschub ~25 Min.). Eigenbau in der Fabrik kostet <strong>14.900 Cr</strong> Gebühr + Komponenten und bleibt günstiger.</div>
               </div>
             </div>
             <div class="stepper-item">
@@ -284,32 +308,32 @@
               <span class="stepper-badge">4</span>
               <div class="stepper-body">
                 <div class="stepper-title">Sprung-Verschleiß &amp; Kredit-Polster beachten</div>
-                <div class="stepper-desc">Jeder Stargate-Sprung verursacht <strong>20 % Verschleiß</strong> am Sprungantrieb (plus normalen Warp-Verschleiß). Inkl. Tank &amp; Reparatur-Material (5× Schaltkreise + 10× Alu) kostet 1 Sprung ca. <strong>25.562 Cr</strong> — plane immer Reserve für den Rücksprung ein!</div>
+                <div class="stepper-desc">Jeder Stargate-Sprung verursacht seit 0.7.0 nur noch <strong>10 % Verschleiß</strong> am Sprungantrieb (statt 20 %; reicht von Start bis Luytens Stern &amp; zurück). Wegen doppeltem Reparaturmaterial pro % kostet 1 Sprung inkl. Tank insgesamt ca. <strong>25.562 Cr</strong>.</div>
               </div>
             </div>
             <div class="stepper-item">
               <span class="stepper-badge">5</span>
               <div class="stepper-body">
-                <div class="stepper-title">Schiffskauf im Zielsystem (Achtung 0.6.1!)</div>
-                <div class="stepper-desc">Nimm neben dem Rumpfpreis (<strong>350.000 Cr</strong>) direkt Credits für Module mit — ein neues Schiff legt seit 0.6.1 ohne eingebauten Antrieb nicht mehr ab! Deine Weasel bleibt sicher im Hangar; für interstellare Flüge kannst du den Sprungantrieb I einfach auf das neue Schiff umbauen.</div>
+                <div class="stepper-title">Schiffskauf im Zielsystem</div>
+                <div class="stepper-desc">Nimm neben dem Rumpfpreis (<strong>1.475.300 Cr</strong> für Armadillo / GX3 / Moskva) direkt Credits für Module mit — ein neues Schiff legt ohne eingebauten Antrieb nicht ab!</div>
               </div>
             </div>
           </div>
 
           <div class="step-block">
-            <h3>System-Verbindungen über das Stargate</h3>
+            <h3>System-Verbindungen über das Stargate (0.7.x Sternenkarte)</h3>
             <div class="info-list">
               <div class="info-item">
-                <div class="info-title">S1 tau Ceti ↔ S2 40 Eridani B</div>
-                <div class="info-desc"><strong>1 Sprung</strong> · Sicher (PvE) · Werft: <strong>Armadillo</strong> &amp; <strong>GX3</strong></div>
+                <div class="info-title">tau Ceti ↔ 40 Eridani B ↔ Sirius ↔ Alpha Centauri</div>
+                <div class="info-desc"><strong>Sicher (PvE)</strong> · Kolonie-Systeme: <strong>40 Eridani B</strong> &amp; <strong>Sirius</strong> (inkl. Fabrik &amp; Deuterium)</div>
               </div>
               <div class="info-item">
-                <div class="info-title">S1 tau Ceti → S2 → S3 Procyon</div>
-                <div class="info-desc"><strong>2 Sprünge</strong> (über S2) · Sicher (PvE) · Werft: <strong>Moskva</strong> · Bau: <strong>Märzbach</strong></div>
+                <div class="info-title">40 Eridani B / Sirius → Procyon → Austrini / Wolf 359</div>
+                <div class="info-desc"><strong>Sicher (PvE)</strong> · Procyon: Helium-3, Moskva &amp; Märzbach-Bau (Kolonie nach Sirius umgezogen!) · Austrini &amp; Wolf 359: 3er-Dreadnought-Gebiete</div>
               </div>
               <div class="info-item">
-                <div class="info-title">S1 tau Ceti → S2 → S4 epsilon Eridani</div>
-                <div class="info-desc"><strong>2 Sprünge</strong> (über S2) · <span class="neg"><strong>PvP-Zone!</strong> (2× Kopfgeld)</span> · High-End-Handel</div>
+                <div class="info-title">Austrini / Wolf 359 → epsilon Eridani → Luytens Stern</div>
+                <div class="info-desc"><span class="neg"><strong>PvP-Zonen!</strong></span> Beide äußeren Systeme sind PvP-Gebiete (2× Kopfgeld, Hacking-Stationen &amp; High-End-Loot)</div>
               </div>
             </div>
             <div class="btn-group" style="margin-top:10px;">
@@ -555,7 +579,7 @@
       { n: 4, title: 'Treibstoff', desc: 'Kohlenstoffgürtel → aus Kohlenstoff + Sauerstoff eigenen Sprit bauen; Schlacke per Rechtsklick abwerfen' },
       { n: 5, title: 'Solarzelle I', desc: 'Oberste Priorität: 18 Photozellen, 30 Silizium, 12 Eisen' },
       { n: 6, title: 'Fracht +33 %', desc: 'FE1 (13.500 Cr). <strong>CPU-Limit:</strong> Mit Solar I + FE1 sind <strong>37 / 38 CPU</strong> voll!' },
-      { n: 7, title: 'Upgrade', desc: 'Kein 2. Laser passt mehr → direkt auf die <strong>Weasel (120.000 Cr)</strong> sparen' }
+      { n: 7, title: 'Upgrade', desc: 'Zwischenschritt <strong>Tyr (65k) / Maulwurf (73,8k) / Argonaut (100k)</strong> oder direkt auf die <strong>Weasel (500.000 Cr)</strong> sparen' }
     ];
 
     el.innerHTML = `
@@ -689,8 +713,8 @@
           <p>Helfer zapft im Fenster <em>Energie &amp; Treibstoff</em> <code>1 kWh</code> ab (mind. 1/5 bleibt im eigenen Akku), übergibt via <em>Fracht geben</em> → Empfänger klickt <strong>⚡ LADEN</strong>.</p>
         </div>
         <div class="emergency-card">
-          <h3>HILFE &amp; BEKANNTE BUGS (0.6.1-alpha)</h3>
-          <p>Aktuell <strong>keine kritischen Bugs</strong> im Wiki gelistet. 0.6.1-Hinweise: Weasel/Moskva/Märzbach legen ohne Antrieb nicht ab; Gürtelfelder zeigen Abbaulimit; Kolonien füllen Protein nach.</p>
+          <h3>HILFE &amp; NEUE MECHANIKEN (0.7.2-alpha)</h3>
+          <p><strong>WASD-Kurssteuerung:</strong> <code>W/S/A/D</code> verschiebt die Kursmarke (<code>Alt</code> = 3× schneller). <strong>Warp-Notsignal:</strong> Bei 0 % Warp-Socket Notsignal in den Lokal-Chat senden; Helfer reparieren mit Warp-Reparaturmodul auf 15 %.</p>
         </div>
       </div>
 
