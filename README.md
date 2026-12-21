@@ -29,7 +29,11 @@
 
 ---
 
-## Highlights der aktuellen Version (`v0.7.2-alpha`)
+## Highlights der aktuellen Version (`v0.7.2-alpha.2`)
+
+* **Neues „Liquid Glass × Deep-Space HUD“ Design:** Transluzente Rauchglas-Panels mit weichen Ambient-Schatten, feinen Prisma-Lichtkanten und dezenten Hologramm-Eckwinkeln auf einem dunklen Obsidian-Gitter – inkl. ruhigem Glass-Header und fester 2-Spalten-Sidebar auf Desktop (`>= 960 px`).
+* **„Mission Control“-Startseite & `F9` Mini-HUD:** Schnelleinstieg über 3 Ziel-Karten (*Ich bin neu*, *Credits verdienen*, *Etwas bauen*), **„Zuletzt genutzt“-Leiste**, **5 klare Kategorien** sowie den neuen **`F9` Mini-HUD Kompaktmodus** direkt über dem Spiel.
+* **Chronologischer Ziel-Rechner *(Feedback: GamePadToaster)*:** Echte Schritt-für-Schritt-Reihenfolge (*Phase 1: Raffinerie → Phase 2: Fabrik → Labor/Werft*) mit klaren **WO**-Badges, **Benötigt**-Zutaten und Checkboxen – du musst nie wieder unerwartet zurück zur Raffinerie fliegen!
 
 * **Vollständiges `0.7.2-alpha` Phase-2-Update (Staffel 2):** Alle **9 Systeme** (*tau Ceti, Alpha Centauri, 40 Eridani B, Procyon, Sirius, Austrini, Wolf 359, epsilon Eridani, Luytens Stern*), alle **9 Spielerschiffe** inkl. *Sicrox Tyr* (`65k`), *Vidar Cohort „Maulwurf“* (`73,8k`) & *HMV Argonaut* (`100k` / `2.010 m³`), neue Schiffspreise (`Weasel 500k`, `Armadillo/GX3/Moskva 1.475.300 Cr`), Kolonie-Umzug nach **Sirius**, Sprungantrieb I (`130k` Kauf / `14,9k` Bau / `10 %` Verschleiß) sowie `1/3` Warp-Sprit & `1/4` Warp-Verschleiß.
 * **Neue Startseite (Landingpage mit Kacheln) & Auto-Fortsetzen:** Beim ersten Start landest du auf der übersichtlichen Kachel-Startseite für alle 11 Module. Danach merkt sich die App automatisch deinen zuletzt geöffneten Tab und alle Einstellungen (Schiff, System, Credits, Theme, Schriftgröße, Fitting, Kolonie & Checklisten).
@@ -47,11 +51,11 @@
 
 ## Vorschau
 
-| Beste Wege (Mechanic - Blau) | Markt-Börse &amp; Preis-Chart (Standard - Gelb) |
+| Startseite „Mission Control“ (Mechanic - Blau) | Einsteiger — Road to Weasel (Standard - Gelb) |
 | :---: | :---: |
-| [<img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Frachtraum- & Chargen-Check im Mechanic-Blau-Theme" width="100%" />](docs/screenshots/beste-wege.jpg) | [<img src="docs/screenshots/markt-boerse.jpg" alt="Markt & Routen — Interstellare Börse & Zyklus-Reset-Chart" width="100%" />](docs/screenshots/markt-boerse.jpg) |
-| **Zeit-Planer (Verse - Lila)** | **Einsteiger — Nach der Weasel (Medic - Rot)** |
-| [<img src="docs/screenshots/zeit-planer.jpg" alt="Ziel-Rechner — Zeit- & Produktionsplaner im Verse-Lila-Theme" width="100%" />](docs/screenshots/zeit-planer.jpg) | [<img src="docs/screenshots/einsteiger-nach-der-weasel.jpg" alt="Einsteiger — Nach der Weasel Guide im Medic-Rot-Theme" width="100%" />](docs/screenshots/einsteiger-nach-der-weasel.jpg) |
+| [<img src="docs/screenshots/startseite-mission-control.jpg" alt="Startseite — Mission Control im Liquid-Glass-Design (Mechanic - Blau)" width="100%" />](docs/screenshots/startseite-mission-control.jpg) | [<img src="docs/screenshots/einsteiger-road-to-weasel.jpg" alt="Einsteiger — Road to Weasel Checkliste im Standard-Gelb-Theme" width="100%" />](docs/screenshots/einsteiger-road-to-weasel.jpg) |
+| **Beste Wege (Verse - Lila)** | **Chronologischer Ziel-Rechner (Medic - Rot)** |
+| [<img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Frachtraum- & Chargen-Check im Verse-Lila-Theme" width="100%" />](docs/screenshots/beste-wege.jpg) | [<img src="docs/screenshots/ziel-rechner-chronologisch.jpg" alt="Ziel-Rechner — Chronologischer Bauplan im Medic-Rot-Theme" width="100%" />](docs/screenshots/ziel-rechner-chronologisch.jpg) |
 
 ---
 
