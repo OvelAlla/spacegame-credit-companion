@@ -309,7 +309,7 @@ assert.strictEqual(matCfg.hasSolar, true);
 
 const armCfg = Calc.extractShipConfigFromFitting(armPreset.shipId, armPreset.fitting);
 assert.strictEqual(armCfg.shipId, 'hull_miner');
-assert.strictEqual(armCfg.cargoCapacity, 1600, 'Armadillo + 2x FE2 cargo resolves to 1600 m3');
+assert.strictEqual(armCfg.cargoCapacity, 1200, 'Armadillo + 1x FE2 + Batterie II cargo resolves to 1200 m3');
 assert.strictEqual(armCfg.laserCount, 3);
 assert.strictEqual(armCfg.laserTier, 2);
 assert.strictEqual(armCfg.hasSmelter, true);
@@ -603,5 +603,28 @@ for (const tree of [jumpTree, luxTree]) {
     for (const outId of Object.keys(st.outputs || {})) producedSoFar.add(outId);
   });
 }
+
+// 30. Multibox / 3-Account Fleet Planner
+const mbPresets = Calc.getMultiboxPresets();
+assert.ok(Array.isArray(mbPresets) && mbPresets.length >= 4, 'Must provide multibox presets');
+const mbStart = mbPresets.find((p) => p.id === 'start_minmax');
+assert.ok(mbStart && mbStart.accounts.length === 3, 'start_minmax preset must have 3 accounts');
+const mbMiningRes = Calc.simulateMultiboxFleet({ mode: 'mining', systemId: 'system_1', oreId: 'ore_iron_nickel', distAu: 2.5, useRefinery: true, accounts: mbStart.accounts });
+assert.strictEqual(mbMiningRes.mode, 'mining');
+assert.strictEqual(mbMiningRes.activeCount, 3);
+assert.strictEqual(mbMiningRes.minerCount, 2);
+assert.strictEqual(mbMiningRes.haulerCount, 1);
+assert.ok(mbMiningRes.zeroDowntime === true, '2x Maulwurf + 1x Argonaut should achieve zero downtime');
+assert.ok(mbMiningRes.fleetCrPerHour > mbMiningRes.soloCrPerHour, 'Multibox fleet Cr/h must exceed solo Cr/h');
+assert.ok(mbMiningRes.efficiencyMultiplier > 1.5, 'Efficiency multiplier should be > 1.5x');
+
+const mbCombatPreset = mbPresets.find((p) => p.id === 'dreadnought_trio');
+assert.ok(mbCombatPreset && mbCombatPreset.mode === 'combat', 'Must have dreadnought_trio combat preset');
+const mbCombatRes = Calc.simulateMultiboxFleet({ mode: 'combat', systemId: 'system_5', accounts: mbCombatPreset.accounts });
+assert.strictEqual(mbCombatRes.mode, 'combat');
+assert.strictEqual(mbCombatRes.activeCount, 3);
+assert.ok(mbCombatRes.totalDps >= 900, '3x Moskva should have >= 900 total DPS');
+assert.strictEqual(mbCombatRes.dreadnoughtReady, true, '3x Moskva should be dreadnoughtReady');
+assert.ok(mbCombatRes.fleetClearMin < mbCombatRes.soloClearMin, 'Fleet clear time must be faster than solo');
 
 console.log('ALL TESTS PASSED!');

@@ -185,6 +185,48 @@
       renderGoalCalculator(ctx);
       switchTab('goal');
     });
+
+    const discordBtn = document.getElementById('btn-fit-discord-copy');
+    if (discordBtn) {
+      discordBtn.addEventListener('click', () => {
+        const res = Calc.evaluateFitting(state.fitShipId, state.fitting, {
+          systemId: state.systemId,
+          stockRatio: state.stockRatio,
+          auDistance: state.fitAu
+        });
+        const f = state.fitting || {};
+        const modName = (id) => (id && DATA.modules[id] ? DATA.modules[id].name : '—');
+        const listMods = (arr) => (Array.isArray(arr) && arr.length ? arr.map(modName).join(' · ') : '—');
+        const loadName = (document.getElementById('fit-loadout-name')?.value || '').trim();
+        const title = loadName ? `${res.shipName} — ${loadName}` : res.shipName;
+        const lines = [
+          `**🚀 ${title}** *(SPACE GAME Fitting)*`,
+          `• **Antrieb:** ${modName(f.drive)} | **Kabelbaum:** ${modName(f.harness)}`,
+          `• **High:** ${listMods(f.high)}`,
+          `• **Mid:** ${listMods(f.mid)}`,
+          `• **Low:** ${listMods(f.low)}`,
+          `• **CPU / PG:** ${res.cpuUsed}/${res.cpuMax} CPU · ${res.pgUsed}/${res.pgMax} PG`,
+          `• **Strom:** ${res.powerStableMoving ? '✅ Stabil' : '⚠️ Batterie-Puffer'} (${res.netPowerMovingKw >= 0 ? '+' : ''}${res.netPowerMovingKw} kW) · **Batterie:** ${res.batteryKwh} kWh`,
+          `• **Stats:** ${res.cargoCapacity.toLocaleString('de-DE')} m³ Fracht · ${res.totalDps} DPS · ${res.totalHp.toLocaleString('de-DE')} EHP`
+        ];
+        const md = lines.join('\n');
+        const doneFeedback = () => {
+          const orig = discordBtn.textContent;
+          discordBtn.textContent = '✓ Kopiert!';
+          setTimeout(() => { discordBtn.textContent = orig; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(doneFeedback).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = md;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); doneFeedback(); } catch {}
+          document.body.removeChild(ta);
+        }
+      });
+    }
   }
 
   let selectedFitSlot = { type: 'high', idx: 0 };
@@ -534,11 +576,13 @@
     const sl = ship ? (ship.slots || {}) : {};
     const hml = `${(sl.high || []).length}/${(sl.mid || []).length}/${(sl.low || []).length} (${sl.harness || 'S'})`;
     const imgSrc = (ctx.getShipImageSrc && ship) ? ctx.getShipImageSrc(ship.id) : '';
-    const pwrBadge = !res.harnessOk
-      ? '<span class="tag bad">Kabelbaum überlastet</span>'
-      : (res.powerStableMoving
-        ? '<span class="tag good">Strom stabil</span>'
-        : '<span class="tag warn">Batterie-Check</span>');
+    const pwrBadge = res.batteryKwh <= 0
+      ? '<span class="tag bad">Keine Batterie (Abdocken gesperrt!)</span>'
+      : (!res.harnessOk
+        ? '<span class="tag bad">Kabelbaum überlastet</span>'
+        : (res.powerStableMoving
+          ? '<span class="tag good">Strom stabil</span>'
+          : '<span class="tag warn">Batterie-Check</span>'));
 
     const cpuPct = Math.min(100, Math.round((res.cpuUsed / Math.max(1, res.cpuMax)) * 100));
     const pgPct = Math.min(100, Math.round((res.pgUsed / Math.max(1, res.pgMax)) * 100));
@@ -608,6 +652,16 @@
         <div class="step-line"><span>Ersparnis durch Eigenbau:</span><span class="${res.craftSavings >= 0 ? 'pos' : 'neg'}">${res.craftSavings >= 0 ? '+' : ''}${fmtCr(res.craftSavings)}</span></div>
       </div>
     `;
+
+    const toBuilderBtn = document.getElementById('btn-col-to-builder');
+    if (toBuilderBtn) {
+      toBuilderBtn.addEventListener('click', () => {
+        if (root.SpaceGameColonyLayoutUI && typeof root.SpaceGameColonyLayoutUI.importFromCalculator === 'function') {
+          root.SpaceGameColonyLayoutUI.importFromCalculator();
+        }
+        if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
+      });
+    }
   }
 
   // ---------- 2. BACKWARD CRAFTING TREE (ZIEL-RECHNER) ----------
@@ -1393,6 +1447,14 @@
           <div class="kpi-val">${fmtCr(sim.refinedHourly)} /h</div>
           <div class="muted">${fmtCr(sim.refinedHourly * 24)} / Tag</div>
         </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Gebäude-Kaufpreis</div>
+          <div class="kpi-val amber">${fmtCr(sim.totalBuildingBuyCost || 0)}</div>
+          <div class="muted">Marktpreis-Schätzung</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button id="btn-col-to-builder" type="button" class="btn-mini accent-btn">📐 In Layout-Builder übernehmen →</button>
       </div>
 
       <div class="step-block">
@@ -1414,6 +1476,16 @@
         `).join('')}
       </div>
     `;
+
+    const toBuilderBtn = document.getElementById('btn-col-to-builder');
+    if (toBuilderBtn) {
+      toBuilderBtn.addEventListener('click', () => {
+        if (root.SpaceGameColonyLayoutUI && typeof root.SpaceGameColonyLayoutUI.importFromCalculator === 'function') {
+          root.SpaceGameColonyLayoutUI.importFromCalculator();
+        }
+        if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
+      });
+    }
   }
 
   // ---------- 5. PVE COMBAT SITE GUIDE ----------
@@ -1513,6 +1585,16 @@
         </div>
       </div>
     `;
+
+    const toBuilderBtn = document.getElementById('btn-col-to-builder');
+    if (toBuilderBtn) {
+      toBuilderBtn.addEventListener('click', () => {
+        if (root.SpaceGameColonyLayoutUI && typeof root.SpaceGameColonyLayoutUI.importFromCalculator === 'function') {
+          root.SpaceGameColonyLayoutUI.importFromCalculator();
+        }
+        if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
+      });
+    }
   }
 
   // ---------- 6. PER-ITEM MARKET FLAGS ----------

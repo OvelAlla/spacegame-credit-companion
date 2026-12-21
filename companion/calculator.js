@@ -1174,40 +1174,40 @@
       {
         id: 'armadillo_miner',
         name: 'Armadillo: Triple-Laser II',
-        desc: '3× Bergbaulaser II + Kabelbaum L II + Sprungantrieb + 2× FE2 (1.600 m³)',
+        desc: '3× Bergbaulaser II + Kabelbaum L II + Sprungantrieb + FE2 + Batterie II (1.200 m³)',
         shipId: 'hull_miner',
         fitting: {
           drive: 'mod_jump_drive_1',
           harness: 'mod_harness_l2',
           high: ['mod_mining_laser_2', 'mod_mining_laser_2', 'mod_mining_laser_2'],
           mid: ['mod_smelter_1', 'mod_solar_1', 'mod_collector_large'],
-          low: ['mod_cargo_expander_2', 'mod_cargo_expander_2']
+          low: ['mod_cargo_expander_2', 'mod_battery_2']
         }
       },
       {
         id: 'moskva_pve',
         name: 'Moskva: PvE Voll-Fit',
-        desc: '4× Ionenkanone II + Deflektor II + Nachlader + Panzerplatte II',
+        desc: '4× Ionenkanone II + Deflektor II + Nachlader + Batterie II + Panzerplatte II',
         shipId: 'hull_combat',
         fitting: {
           drive: 'mod_jump_drive_1',
           harness: 'mod_harness_l2',
           high: ['mod_ion_cannon_2', 'mod_ion_cannon_2', 'mod_ion_cannon_2', 'mod_ion_cannon_2'],
           mid: ['mod_deflector_2', 'mod_deflector_booster_2', 'mod_deflector_recharger'],
-          low: ['mod_armor_plate_2', 'mod_resist_ion_2', 'mod_ion_focuser']
+          low: ['mod_battery_2', 'mod_armor_plate_2', 'mod_resist_ion_2']
         }
       },
       {
         id: 'gx3_hauler',
-        name: 'GX3: Max-Hauler (9.000 m³)',
-        desc: 'Sprungantrieb I + 4× FE2 + Deflektor I (Handelsriese)',
+        name: 'GX3: Max-Hauler (7.500 m³)',
+        desc: 'Sprungantrieb I + 3× FE2 + Batterie I + Deflektor I (Handelsriese)',
         shipId: 'hull_hauler',
         fitting: {
           drive: 'mod_jump_drive_1',
           harness: 'mod_harness_1',
           high: [],
           mid: ['mod_deflector', 'mod_deflector_hardener', 'mod_alignment_aid'],
-          low: ['mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_cargo_expander_2']
+          low: ['mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_cargo_expander_2', 'mod_battery_1']
         }
       }
     ].filter((p) => D.ships.some((s) => s.id === p.shipId));
@@ -1440,6 +1440,7 @@
       netPowerIdleKw: Number(netPowerIdleKw.toFixed(1)),
       powerStableMoving: netPowerMovingKw >= 0,
       powerStableSolarOnly: netPowerIdleKw >= 0,
+      hasBattery: batteryKwh > 0,
       batteryKwh,
       batteryMovingMin: batteryMovingMin === Infinity ? Infinity : Number(batteryMovingMin.toFixed(1)),
       batteryIdleMin: batteryIdleMin === Infinity ? Infinity : Number(batteryIdleMin.toFixed(1)),
@@ -1942,6 +1943,23 @@
     const sellUnit = (id) => simulateMarketSell(id, 1, systemId, stockRatio, null, D).avgUnitPrice;
     const buyUnit = (id) => simulateMarketBuy(id, 1, systemId, stockRatio, null, D).avgUnitPrice;
 
+    const totalBuildingBuyCost = Math.round(
+      admin * buyUnit('bld_admin_center') +
+      bluedome * buyUnit('bld_air_dome') +
+      clonecenter * buyUnit('bld_clone_center') +
+      clonepod * buyUnit('bld_clone_pod') +
+      (ghHemp + ghWheat + ghHerb) * buyUnit('bld_greenhouse') +
+      insects * buyUnit('bld_insect_farm') +
+      pump * buyUnit('bld_water_pump') +
+      (mixer + mixerSlag) * buyUnit('bld_soil_mixer') +
+      mill * buyUnit('bld_mill') +
+      excavator * buyUnit('bld_excavator') +
+      research * buyUnit('bld_research_station') +
+      solar * buyUnit('bld_solar_field') +
+      hub * buyUnit('bld_corridor_hub') +
+      corridor * buyUnit('bld_corridor')
+    );
+
     const rawHourly =
       rawHemp * sellUnit('bio_hemp') +
       rawGrist * sellUnit('bio_wheat_grist') +
@@ -1985,6 +2003,7 @@
       warnings,
       rawHourly: Math.round(rawHourly),
       refinedHourly: Math.round(refinedHourly),
+      totalBuildingBuyCost,
       monetization
     };
   }
@@ -4461,6 +4480,255 @@
     };
   }
 
+  // ---------- 16. Multibox / 3er-Flotten-Rechner ----------
+
+  function getMultiboxPresets() {
+    return [
+      {
+        id: 'start_minmax',
+        name: 'Startsystem-MinMax (2× Maulwurf + 1× Argonaut)',
+        desc: '2 Miner (+15 % Ertrag) bleiben dauerhaft im Gürtel, 1 Argonaut (2.010 m³, -50 % Warp) pendelt.',
+        mode: 'mining',
+        effortLabel: 'Entspannt (Container-Abholung)',
+        accounts: [
+          { enabled: true, role: 'miner', shipId: 'hull_sr6', laserCount: 2, laserTier: 1, cargoCapacity: 200 },
+          { enabled: true, role: 'miner', shipId: 'hull_sr6', laserCount: 2, laserTier: 1, cargoCapacity: 200 },
+          { enabled: true, role: 'hauler', shipId: 'hull_rts42', laserCount: 0, laserTier: 1, cargoCapacity: 2010 }
+        ]
+      },
+      {
+        id: 'highend_mining',
+        name: 'High-End Mining (2× Armadillo + 1× GX3)',
+        desc: '6× Bergbaulaser II (+25 % Ertrag) ohne Wartezeit + GX3 Max-Hauler.',
+        mode: 'mining',
+        effortLabel: 'Entspannt (Max-Ertrag)',
+        accounts: [
+          { enabled: true, role: 'miner', shipId: 'hull_miner', laserCount: 3, laserTier: 2, cargoCapacity: 1200 },
+          { enabled: true, role: 'miner', shipId: 'hull_miner', laserCount: 3, laserTier: 2, cargoCapacity: 1200 },
+          { enabled: true, role: 'hauler', shipId: 'hull_hauler', laserCount: 0, laserTier: 1, cargoCapacity: 7500 }
+        ]
+      },
+      {
+        id: 'duo_starter',
+        name: 'Duo-Einstieg (1× Weasel + 1× Argonaut)',
+        desc: '2-Account-Setup: 1 Weasel (2× Laser) farmt, 1 Argonaut bringt alles zur Station.',
+        mode: 'mining',
+        effortLabel: 'Sehr entspannt (2 Accounts)',
+        accounts: [
+          { enabled: true, role: 'miner', shipId: 'hull_allrounder', laserCount: 2, laserTier: 1, cargoCapacity: 330 },
+          { enabled: true, role: 'hauler', shipId: 'hull_rts42', laserCount: 0, laserTier: 1, cargoCapacity: 2010 },
+          { enabled: false, role: 'miner', shipId: 'hull_sr6', laserCount: 2, laserTier: 1, cargoCapacity: 200 }
+        ]
+      },
+      {
+        id: 'dreadnought_trio',
+        name: '3er-Dreadnought-Squad (3× Moskva)',
+        desc: 'Optimiert für die 3er-Gruppengebiete in Austrini, Wolf 359 & Luytens Stern.',
+        mode: 'combat',
+        effortLabel: 'Aktiv / Hardcore (3× Kampf)',
+        accounts: [
+          { enabled: true, role: 'combat', shipId: 'hull_combat', laserCount: 4, laserTier: 2, cargoCapacity: 80 },
+          { enabled: true, role: 'combat', shipId: 'hull_combat', laserCount: 4, laserTier: 2, cargoCapacity: 80 },
+          { enabled: true, role: 'combat', shipId: 'hull_combat', laserCount: 4, laserTier: 2, cargoCapacity: 80 }
+        ]
+      }
+    ];
+  }
+
+  function simulateMultiboxFleet(config, data) {
+    const D = getData(data);
+    const cfg = config || {};
+    const mode = cfg.mode === 'combat' ? 'combat' : 'mining';
+    const systemId = cfg.systemId || 'system_1';
+    const sys = D.systems[systemId] || D.systems.system_1;
+    const stockRatio = cfg.stockRatio != null ? cfg.stockRatio : 1.0;
+    const oreId = cfg.oreId || 'ore_iron_nickel';
+    const distAu = Math.max(0.5, Number(cfg.distAu || 2.5));
+    const useRefinery = cfg.useRefinery !== false;
+
+    const rawAccounts = Array.isArray(cfg.accounts) ? cfg.accounts.slice(0, 3) : getMultiboxPresets()[0].accounts;
+    const activeAccounts = rawAccounts
+      .map((a, idx) => ({ ...a, accountNo: idx + 1 }))
+      .filter((a) => a && a.enabled !== false);
+
+    if (mode === 'combat') {
+      const siteId = cfg.combatSiteId || (D.combatSites && D.combatSites[0] && D.combatSites[0].id);
+      const siteEval = siteId ? evaluateCombatSite(siteId, { stockRatio }, D) : null;
+      let totalDps = 0;
+      let totalEhp = 0;
+      const accountBreakdown = activeAccounts.map((a) => {
+        const ship = D.ships.find((s) => s.id === a.shipId) || D.ships[0];
+        const highSlots = (ship.slots && ship.slots.high ? ship.slots.high.length : 2);
+        const wpnMod = a.laserTier >= 2 ? D.modules.mod_ion_cannon_2 : D.modules.mod_ion_cannon_1;
+        const perWpnDps = (wpnMod && wpnMod.dps) ? wpnMod.dps : (a.laserTier >= 2 ? 142.3 : 95);
+        const guns = a.role === 'hauler' ? 0 : Math.min(highSlots, Math.max(1, Number(a.laserCount || highSlots)));
+        const dps = Math.round(guns * perWpnDps);
+        const defBase = ship.id === 'hull_combat' ? 9000 : (ship.id === 'hull_allrounder' || ship.id === 'hull_rts56' ? 6000 : 3000);
+        const ehp = Math.round((ship.structureCapacity || 1500) + (ship.ablatorCapacity || 1500) + defBase);
+        totalDps += dps;
+        totalEhp += ehp;
+        return {
+          accountNo: a.accountNo,
+          shipId: ship.id,
+          shipName: ship.name,
+          role: a.role || 'combat',
+          guns,
+          dps,
+          ehp
+        };
+      });
+
+      const baseSiteHp = siteEval ? Math.max(5000, siteEval.totalHp || 15000) : 25000;
+      const soloDps = accountBreakdown[0] ? Math.max(50, accountBreakdown[0].dps) : 285;
+      const soloClearMin = Number(((baseSiteHp / soloDps) / 60 + 2.5).toFixed(1));
+      const fleetClearMin = Number(((baseSiteHp / Math.max(50, totalDps)) / 60 + 1.8).toFixed(1));
+      const soloReward = siteEval ? (siteEval.totalReward || 45000) : 45000;
+      const soloCrPerHour = Math.round((soloReward / Math.max(1, soloClearMin)) * 60);
+      const fleetCrPerHour = Math.round((soloReward / Math.max(1, fleetClearMin)) * 60);
+      const speedGainPct = Math.round(((soloClearMin / Math.max(0.5, fleetClearMin)) - 1) * 100);
+
+      return {
+        mode: 'combat',
+        systemName: sys ? sys.name : systemId,
+        activeCount: activeAccounts.length,
+        accountBreakdown,
+        totalDps,
+        totalEhp,
+        siteName: siteEval ? `${siteEval.systemName} · ${siteEval.name}` : 'Kampfgebiet',
+        soloClearMin,
+        fleetClearMin,
+        soloCrPerHour,
+        fleetCrPerHour,
+        perAccountCrPerHour: activeAccounts.length > 0 ? Math.round(fleetCrPerHour / activeAccounts.length) : 0,
+        speedGainPct,
+        effortLabel: activeAccounts.length >= 3 ? 'Aktiv / Hardcore (3× Kampf)' : 'Aktiv (2× Kampf)',
+        dreadnoughtReady: totalDps >= 900 && totalEhp >= 30000
+      };
+    }
+
+    // Mining & Logistics Mode
+    const oreItem = D.items[oreId] || D.items.ore_iron_nickel;
+    const oreUnitVol = oreItem ? (oreItem.volume || 40) : 40;
+    const oreCompare = getOreRefiningComparison(systemId, stockRatio, D).find((o) => o.oreId === oreId);
+    const valuePerM3 = oreCompare
+      ? (useRefinery ? oreCompare.refineryPerM3 : oreCompare.rawPerM3)
+      : ((oreItem ? oreItem.basePrice : 100) * 0.85) / Math.max(1, oreUnitVol);
+
+    let minerTotalM3PerMin = 0;
+    let totalHaulerCargo = 0;
+    let bestHaulerRoundTripMin = 0;
+    let haulerWarpCostPerTrip = 0;
+    let minerCount = 0;
+    let haulerCount = 0;
+
+    const accountBreakdown = activeAccounts.map((a) => {
+      const ship = D.ships.find((s) => s.id === a.shipId) || D.ships[0];
+      const role = a.role || 'miner';
+      const highSlots = (ship.slots && ship.slots.high ? ship.slots.high.length : 0);
+      if (role === 'miner') {
+        minerCount++;
+        const lasers = Math.min(highSlots, Math.max(0, Number(a.laserCount || highSlots || 1)));
+        const tier = Number(a.laserTier || 1) >= 2 ? 2 : 1;
+        const m3PerCycle = tier === 2 ? 25 : 15; // per 30s cycle
+        const bonus = 1 + (ship.miningYieldBonus || 0);
+        const m3PerMin = Number(((lasers * m3PerCycle * 2) * bonus).toFixed(1));
+        minerTotalM3PerMin += m3PerMin;
+        return {
+          accountNo: a.accountNo,
+          role,
+          shipId: ship.id,
+          shipName: ship.name,
+          lasers,
+          tier,
+          m3PerMin,
+          cargo: Number(a.cargoCapacity || ship.cargoCapacity || 120)
+        };
+      }
+      if (role === 'hauler') {
+        haulerCount++;
+        const cargo = Math.max(10, Number(a.cargoCapacity || ship.cargoCapacity || 2000));
+        totalHaulerCargo += cargo;
+        const warp = calculateWarpAndJump({ shipId: ship.id, systemId, distAu, roundTrip: true, jumps: 0 }, D);
+        const d1 = warp.drives.find((d) => d.id === 'mod_drive_1') || warp.drives[0];
+        const warpFactor = ship.id === 'hull_rts42' ? 0.5 : 1.0; // Argonaut -50% warp fuel & wear
+        const tripCost = d1 ? Math.round((d1.repairCostCr + d1.fuelBuyCostCr) * warpFactor) : 450;
+        const warpSecOneWay = d1 ? d1.warpTimeOneWaySec : 12;
+        const roundTripMin = Number((((warpSecOneWay * 2) + 90) / 60).toFixed(2)); // +90s docking/transfer
+        bestHaulerRoundTripMin = Math.max(bestHaulerRoundTripMin, roundTripMin);
+        haulerWarpCostPerTrip += tripCost;
+        return {
+          accountNo: a.accountNo,
+          role,
+          shipId: ship.id,
+          shipName: ship.name,
+          cargo,
+          roundTripMin,
+          tripCost
+        };
+      }
+      return {
+        accountNo: a.accountNo,
+        role,
+        shipId: ship.id,
+        shipName: ship.name,
+        cargo: Number(a.cargoCapacity || ship.cargoCapacity || 80)
+      };
+    });
+
+    const haulerThroughputM3PerMin = (haulerCount > 0 && bestHaulerRoundTripMin > 0)
+      ? Number((totalHaulerCargo / bestHaulerRoundTripMin).toFixed(1))
+      : 0;
+    const effectiveM3PerMin = haulerCount > 0
+      ? Math.min(minerTotalM3PerMin, haulerThroughputM3PerMin)
+      : Number((minerTotalM3PerMin * 0.72).toFixed(1)); // without dedicated hauler, miners must warp (~28% downtime)
+
+    const zeroDowntime = haulerCount > 0 && haulerThroughputM3PerMin >= minerTotalM3PerMin;
+    const haulerUtilizationPct = (haulerCount > 0 && haulerThroughputM3PerMin > 0)
+      ? Math.round((minerTotalM3PerMin / haulerThroughputM3PerMin) * 100)
+      : 100;
+
+    const grossCrPerHour = Math.round(effectiveM3PerMin * 60 * valuePerM3);
+    const tripsPerHour = (haulerCount > 0 && totalHaulerCargo > 0)
+      ? ((effectiveM3PerMin * 60) / totalHaulerCargo)
+      : 0;
+    const warpCostPerHour = Math.round(tripsPerHour * haulerWarpCostPerTrip);
+    const fleetCrPerHour = Math.max(0, grossCrPerHour - warpCostPerHour);
+
+    // Solo baseline: 1st miner alone having to warp back and forth itself
+    const firstMiner = accountBreakdown.find((a) => a.role === 'miner') || accountBreakdown[0];
+    let soloCrPerHour = 45000;
+    if (firstMiner && firstMiner.m3PerMin > 0) {
+      const soloCycleMineMin = firstMiner.cargo / firstMiner.m3PerMin;
+      const soloTotalCycleMin = soloCycleMineMin + 1.8; // warp + dock + refine/sell
+      const soloEffM3PerMin = firstMiner.cargo / Math.max(1, soloTotalCycleMin);
+      soloCrPerHour = Math.max(1000, Math.round(soloEffM3PerMin * 60 * valuePerM3 - 1500));
+    }
+    const efficiencyMultiplier = Number((fleetCrPerHour / Math.max(1, soloCrPerHour)).toFixed(2));
+    const perAccountCrPerHour = activeAccounts.length > 0 ? Math.round(fleetCrPerHour / activeAccounts.length) : 0;
+
+    return {
+      mode: 'mining',
+      systemName: sys ? sys.name : systemId,
+      oreName: oreItem ? oreItem.name : oreId,
+      activeCount: activeAccounts.length,
+      minerCount,
+      haulerCount,
+      accountBreakdown,
+      minerTotalM3PerMin: Number(minerTotalM3PerMin.toFixed(1)),
+      totalHaulerCargo,
+      haulerThroughputM3PerMin,
+      effectiveM3PerMin: Number(effectiveM3PerMin.toFixed(1)),
+      zeroDowntime,
+      haulerUtilizationPct,
+      warpCostPerHour,
+      fleetCrPerHour,
+      perAccountCrPerHour,
+      soloCrPerHour,
+      efficiencyMultiplier,
+      effortLabel: haulerCount > 0 ? 'Entspannt (Zero-Downtime Mining)' : 'Aktiv (Alle Accounts pendeln)'
+    };
+  }
+
   const QA_SIGNATURE = Object.freeze({
     engine: 'SpaceGameCalc',
     author: 'Quiq Aerospace',
@@ -4518,7 +4786,9 @@
     calculateLogisticsPlan,
     planProductionForTimeWindow,
     parseHangarOcrLines,
-    compareReleaseTags
+    compareReleaseTags,
+    getMultiboxPresets,
+    simulateMultiboxFleet
   };
 
   if (typeof module !== 'undefined' && module.exports) {

@@ -13,6 +13,7 @@
 
   // Offizielle Maße von Shorty (umgerechnet in 7m-Zellen)
   const TOOLS = [
+    { key: 'select', itemId: null, label: 'Auswählen / Verschieben', short: 'MAUS', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, needsHub: false, color: '#38BDF8' },
     { key: 'hub', itemId: 'bld_corridor_hub', label: 'Gangknoten', short: 'KNO', cat: 'Gangnetz', kw: 0, w: 2, h: 2, needsO2: false, needsHub: true, color: '#94A3B8' },
     { key: 'corridor', itemId: 'bld_corridor', label: 'Gangstück', short: 'GANG', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, needsHub: true, color: '#64748B' },
     { key: 'erase', itemId: null, label: 'Entfernen', short: 'DEL', cat: 'Gangnetz', kw: 0, w: 1, h: 1, needsO2: false, needsHub: false, color: '#EF4444' },
@@ -68,12 +69,34 @@
     empty: []
   };
 
-  let activeTool = 'solar';
+  let activeTool = 'select';
   let rotated = false;
+  let movingItem = null;
+  let dragCorridorStart = null;
+  let dragCorridorMoved = false;
 
   function getActiveDims() {
+    if (activeTool === 'select' && movingItem) {
+      return rotated ? { w: movingItem.h, h: movingItem.w } : { w: movingItem.w, h: movingItem.h };
+    }
     const t = TOOL_MAP[activeTool] || TOOL_MAP.solar;
     return rotated ? { w: t.h, h: t.w } : { w: t.w, h: t.h };
+  }
+
+  function getStraightCorridorPath(x0, y0, x1, y1, maxCells) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const cells = [];
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      const step = dx >= 0 ? 1 : -1;
+      const count = Math.min(maxCells, Math.abs(dx) + 1);
+      for (let i = 0; i < count; i++) cells.push({ x: x0 + i * step, y: y0 });
+    } else {
+      const step = dy >= 0 ? 1 : -1;
+      const count = Math.min(maxCells, Math.abs(dy) + 1);
+      for (let i = 0; i < count; i++) cells.push({ x: x0, y: y0 + i * step });
+    }
+    return cells;
   }
 
   function inBuildRadius(x, y) {
@@ -163,6 +186,7 @@
     const connected = computeConnectedIds(occ);
     const domes = items.filter((it) => it.type === 'bluedome' && connected.has(it.id));
     const noOxygenIds = new Set();
+    const cornerErrorIds = new Set();
     const counts = {};
     let totalBuildings = 1;
     let netKw = 0;
@@ -177,13 +201,18 @@
       }
       netKw += tool.kw;
       if (tool.needsHub && !connected.has(it.id)) disconnectedCount += 1;
+      if (it.type === 'corridor') {
+        const hasH = occ.has(`${it.x - 1},${it.y}`) || occ.has(`${it.x + 1},${it.y}`);
+        const hasV = occ.has(`${it.x},${it.y - 1}`) || occ.has(`${it.x},${it.y + 1}`);
+        if (hasH && hasV) cornerErrorIds.add(it.id);
+      }
       if (tool.needsO2) {
         const hasO2 = domes.some((d) => rectTouchesOxygenCircle(it, d));
         if (!hasO2) noOxygenIds.add(it.id);
       }
     }
 
-    return { occ, connected, domes, noOxygenIds, counts, totalBuildings, netKw, disconnectedCount };
+    return { occ, connected, domes, noOxygenIds, cornerErrorIds, counts, totalBuildings, netKw, disconnectedCount };
   }
 
   function applyCellClick(ctx, gx, gy) {
@@ -192,6 +221,36 @@
     state.colonyLayout = items;
     const occ = buildOccupancyMap(items);
     const hit = occ.get(`${gx},${gy}`);
+
+    if (activeTool === 'select') {
+      if (!movingItem) {
+        if (hit && hit.id !== '__core__') {
+          movingItem = { ...hit };
+          rotated = false;
+          state.colonyLayout = items.filter((it) => it.id !== hit.id);
+          updateRotateLabel();
+          renderColonyLayout(ctx);
+        }
+        return;
+      }
+      const dims = getActiveDims();
+      if (!canPlaceFootprint(occ, gx, gy, dims.w, dims.h)) return;
+      items.push({
+        id: movingItem.id,
+        s7: 1,
+        type: movingItem.type,
+        x: gx,
+        y: gy,
+        w: dims.w,
+        h: dims.h
+      });
+      movingItem = null;
+      rotated = false;
+      updateRotateLabel();
+      saveState();
+      renderColonyLayout(ctx);
+      return;
+    }
 
     if (hit && hit.id === '__core__') return;
 
@@ -308,7 +367,7 @@
         const isAct = t.key === activeTool;
         const w = (isAct && rotated) ? t.h : t.w;
         const h = (isAct && rotated) ? t.w : t.h;
-        const sizeTxt = t.key === 'erase' ? '' : `${w}×${h}`;
+        const sizeTxt = (t.key === 'erase' || t.key === 'select') ? '' : `${w}×${h}`;
         const kwTxt = t.kw > 0 ? `+${t.kw}kW` : (t.kw < 0 ? `${t.kw}kW` : '');
         return `
           <button type="button" class="col-tool-btn${isAct ? ' active' : ''}" data-col-tool="${esc(t.key)}" title="${esc(t.label)} (${sizeTxt}${kwTxt ? `, ${kwTxt}` : ''})">
@@ -323,6 +382,13 @@
 
     palEl.querySelectorAll('[data-col-tool]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (movingItem) {
+          const items = normalizeItems(ctx.state.colonyLayout);
+          items.push(movingItem);
+          ctx.state.colonyLayout = items;
+          movingItem = null;
+          renderColonyLayout(ctx);
+        }
         activeTool = btn.dataset.colTool;
         rotated = false;
         updateRotateLabel();
@@ -411,6 +477,9 @@
       if (stats.disconnectedCount > 0) {
         msgs.push(`${stats.disconnectedCount} Element(e) nicht mit dem Kolonie-Hub verbunden (rot umrandet)`);
       }
+      if (stats.cornerErrorIds.size > 0) {
+        msgs.push(`${stats.cornerErrorIds.size} Gangstück(e) bilden eine 90°-Ecke ohne Gangknoten (rot — dort muss ein Gangknoten dazwischen!)`);
+      }
       if (stats.noOxygenIds.size > 0) {
         msgs.push(`${stats.noOxygenIds.size} Arbeitsgebäude ohne Sauerstoff (müssen den blauen Luftkuppel-Kreis berühren!)`);
       }
@@ -473,7 +542,7 @@
     // Corridors & hubs first
     for (const it of items) {
       if (!isConnectorType(it.type)) continue;
-      const isConn = stats.connected.has(it.id);
+      const isConn = stats.connected.has(it.id) && !stats.cornerErrorIds.has(it.id);
       const rx = it.x * cellPx;
       const ry = it.y * cellPx;
       const rw = it.w * cellPx;
@@ -491,7 +560,7 @@
       if (isConnectorType(it.type)) continue;
       const tool = TOOL_MAP[it.type];
       if (!tool) continue;
-      const isConn = stats.connected.has(it.id);
+      const isConn = stats.connected.has(it.id) && !stats.cornerErrorIds.has(it.id);
       const missingO2 = stats.noOxygenIds.has(it.id);
       svg += drawBuildingArtwork(it, tool, it.x * cellPx, it.y * cellPx, it.w * cellPx, it.h * cellPx, isConn, missingO2, esc);
     }
@@ -518,9 +587,35 @@
         return { gx, gy };
       };
 
+      svgEl.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0) return;
+        if (activeTool === 'corridor') {
+          dragCorridorStart = toGridCoords(ev);
+          dragCorridorMoved = false;
+        }
+      });
+
       svgEl.addEventListener('mousemove', (ev) => {
         if (!ghostLayer) return;
         const { gx, gy } = toGridCoords(ev);
+        if (activeTool === 'corridor' && dragCorridorStart) {
+          if (gx !== dragCorridorStart.gx || gy !== dragCorridorStart.gy) dragCorridorMoved = true;
+          const path = getStraightCorridorPath(dragCorridorStart.gx, dragCorridorStart.gy, gx, gy, 10);
+          ghostLayer.innerHTML = path.map((p) => {
+            const ok = canPlaceFootprint(stats.occ, p.x, p.y, 1, 1);
+            return `<rect x="${p.x * cellPx}" y="${p.y * cellPx}" width="${cellPx}" height="${cellPx}" rx="2" fill="${ok ? 'rgba(34,197,94,0.34)' : 'rgba(239,68,68,0.34)'}" stroke="${ok ? '#22C55E' : '#EF4444'}" stroke-width="1.3" />`;
+          }).join('') + `<text x="${gx * cellPx + cellPx + 4}" y="${gy * cellPx + 10}" fill="#F8FAFC" font-size="10" font-weight="700">${path.length}/10 Gang</text>`;
+          return;
+        }
+        if (activeTool === 'select' && !movingItem) {
+          const hit = stats.occ.get(`${gx},${gy}`);
+          if (hit && hit.id !== '__core__') {
+            ghostLayer.innerHTML = `<rect x="${hit.x * cellPx}" y="${hit.y * cellPx}" width="${hit.w * cellPx}" height="${hit.h * cellPx}" rx="3" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 2" />`;
+          } else {
+            ghostLayer.innerHTML = '';
+          }
+          return;
+        }
         if (activeTool === 'erase') {
           ghostLayer.innerHTML = `<rect x="${gx * cellPx}" y="${gy * cellPx}" width="${cellPx}" height="${cellPx}" rx="2" fill="rgba(239,68,68,0.35)" stroke="#EF4444" stroke-width="1.5" />`;
           return;
@@ -532,7 +627,8 @@
         const rw = dims.w * cellPx;
         const rh = dims.h * cellPx;
         let gHtml = `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="${ok ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)'}" stroke="${ok ? '#22C55E' : '#EF4444'}" stroke-width="1.5" />`;
-        if (activeTool === 'bluedome') {
+        const effType = (activeTool === 'select' && movingItem) ? movingItem.type : activeTool;
+        if (effType === 'bluedome') {
           const dcx = (gx + dims.w / 2) * cellPx;
           const dcy = (gy + dims.h / 2) * cellPx;
           gHtml += `<circle cx="${dcx}" cy="${dcy}" r="${o2RadiusPx}" fill="rgba(56,189,248,0.08)" stroke="#38BDF8" stroke-width="1.3" stroke-dasharray="4 3" />`;
@@ -540,11 +636,51 @@
         ghostLayer.innerHTML = gHtml;
       });
 
+      svgEl.addEventListener('mouseup', (ev) => {
+        if (activeTool === 'corridor' && dragCorridorStart) {
+          const end = toGridCoords(ev);
+          const path = getStraightCorridorPath(dragCorridorStart.gx, dragCorridorStart.gy, end.gx, end.gy, 10);
+          const wasDrag = dragCorridorMoved || path.length > 1;
+          dragCorridorStart = null;
+          if (wasDrag) {
+            const items = normalizeItems(state.colonyLayout);
+            const occ = buildOccupancyMap(items);
+            let added = 0;
+            for (const p of path) {
+              if (canPlaceFootprint(occ, p.x, p.y, 1, 1)) {
+                const newItem = {
+                  id: `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+                  s7: 1,
+                  type: 'corridor',
+                  x: p.x,
+                  y: p.y,
+                  w: 1,
+                  h: 1
+                };
+                items.push(newItem);
+                occ.set(`${p.x},${p.y}`, newItem);
+                added++;
+              }
+            }
+            if (added > 0) {
+              state.colonyLayout = items;
+              saveState();
+              renderColonyLayout(ctx);
+            }
+          }
+        }
+      });
+
       svgEl.addEventListener('mouseleave', () => {
+        dragCorridorStart = null;
         if (ghostLayer) ghostLayer.innerHTML = '';
       });
 
       svgEl.addEventListener('click', (ev) => {
+        if (dragCorridorMoved) {
+          dragCorridorMoved = false;
+          return;
+        }
         const { gx, gy } = toGridCoords(ev);
         applyCellClick(ctx, gx, gy);
       });
@@ -591,6 +727,80 @@
         renderColonyLayout(ctx);
       });
     });
+
+    const importFromCalculator = () => {
+      const counts = state.colonyCounts || {};
+      const items = [];
+      const addItem = (type, x, y, w, h) => {
+        const it = { id: `imp_${items.length + 1}`, s7: 1, type, x, y, w, h };
+        items.push(it);
+        return it;
+      };
+      const occ = buildOccupancyMap(items);
+      const tryPlace = (type, x, y, rot) => {
+        const t = TOOL_MAP[type];
+        if (!t) return false;
+        const w = rot ? t.h : t.w;
+        const h = rot ? t.w : t.h;
+        if (!canPlaceFootprint(occ, x, y, w, h)) return false;
+        const it = addItem(type, x, y, w, h);
+        for (let yy = y; yy < y + h; yy++) {
+          for (let xx = x; xx < x + w; xx++) occ.set(`${xx},${yy}`, it);
+        }
+        return true;
+      };
+
+      const solarCnt = Math.max(0, Number(counts.solar || 0));
+      let sx = 12;
+      let sy = 10;
+      for (let i = 0; i < solarCnt; i++) {
+        while (sy < 26 && !tryPlace('solar', sx, sy, false)) {
+          sx += 8;
+          if (sx > 52) { sx = 12; sy += 6; }
+        }
+      }
+
+      const queue = [];
+      const order = [
+        'bluedome', 'clonecenter', 'clonepod', 'pump', 'mixer', 'mixer_slag',
+        'insects', 'mill', 'admin', 'excavator', 'research',
+        'greenhouse_herb', 'greenhouse_wheat', 'greenhouse_hemp'
+      ];
+      for (const k of order) {
+        const mappedType = k === 'mixer_slag' ? 'mixer' : k;
+        const q = Math.max(0, Number(counts[k] || 0));
+        for (let i = 0; i < q; i++) queue.push(mappedType);
+      }
+
+      tryPlace('corridor', 35, 32, false);
+      tryPlace('corridor', 35, 38, false);
+      tryPlace('corridor', 32, 35, false);
+      tryPlace('corridor', 38, 35, false);
+
+      for (const type of queue) {
+        let placed = false;
+        for (let r = 1; r <= 28 && !placed; r++) {
+          for (let dy = -r; dy <= r && !placed; dy++) {
+            for (let dx = -r; dx <= r && !placed; dx++) {
+              if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+              const px = CENTER + dx;
+              const py = CENTER + dy;
+              if (tryPlace(type, px, py, false) || tryPlace(type, px, py, true)) {
+                placed = true;
+              }
+            }
+          }
+        }
+      }
+
+      state.colonyLayout = items;
+      saveState();
+      renderColonyLayout(ctx);
+    };
+
+    const btnFromCalc = document.getElementById('btn-col-layout-from-calc');
+    if (btnFromCalc) btnFromCalc.addEventListener('click', importFromCalculator);
+    root.SpaceGameColonyLayoutUI.importFromCalculator = importFromCalculator;
 
     const btnSync = document.getElementById('btn-col-layout-sync');
     if (btnSync) {

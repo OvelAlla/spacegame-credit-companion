@@ -40,6 +40,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span class="tab-label">Optimierer</span>
         </button>
+        <button class="tab-btn" data-tab="multibox" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="8" height="8" rx="1"/><rect x="14" y="3" width="8" height="8" rx="1"/><rect x="8" y="13" width="8" height="8" rx="1"/></svg>
+          <span class="tab-label">Multibox-Flotte</span>
+        </button>
 
         <div class="drawer-group-label">Bauen &amp; Kolonie</div>
         <button class="tab-btn" data-tab="goal" role="tab">
@@ -371,6 +375,11 @@
               <div class="home-tile-top"><span class="home-tile-icon">📦</span><span class="tag">Fracht</span></div>
               <div class="home-tile-title">Inventar-Optimierer</div>
               <div class="home-tile-desc">Macht aus deinen Erzen und Items den maximal möglichen Verkaufswert.</div>
+            </button>
+            <button type="button" class="home-tile-card" data-home-tab="multibox" data-home-label="Multibox-Flotte">
+              <div class="home-tile-top"><span class="home-tile-icon">🛸</span><span class="tag good">MinMax</span></div>
+              <div class="home-tile-title">Multibox-Flotte</div>
+              <div class="home-tile-desc">Plane bis zu 3 Accounts gleichzeitig: Mining-Hauler-Sync &amp; 3er-Kampf-Squads.</div>
             </button>
           </div>
         </div>
@@ -730,6 +739,7 @@
                 </div>
                 <div class="btn-group">
                   <button id="btn-fit-save-loadout" class="btn-primary" type="button">Speichern</button>
+                  <button id="btn-fit-discord-copy" class="btn-mini accent-btn" type="button" title="Aktuelles Fitting als Discord-Markdown kopieren">📋 Discord-Export</button>
                   <button id="btn-fit-export-loadouts" class="btn-mini" type="button">Export JSON</button>
                   <button id="btn-fit-import-loadouts" class="btn-mini" type="button">Import JSON</button>
                   <input id="fit-import-file" type="file" accept=".json" style="display:none;" />
@@ -1085,6 +1095,7 @@
                 <div class="muted" style="margin-bottom:6px;">1. Werkzeug wählen · 2. Auf Raster klicken (verlegt Gänge in gerader Linie automatisch; Knoten auf Gang setzen oder wieder überbauen)</div>
                 <div id="col-layout-palette" class="col-layout-palette"></div>
                 <div class="btn-row" style="margin-top:10px;">
+                  <button id="btn-col-layout-from-calc" type="button" class="btn-mini accent-btn">📐 Aus Kolonie-Rechner laden</button>
                   <button id="btn-col-layout-sync" type="button" class="btn-primary">✓ In Kolonie-Rechner übernehmen</button>
                   <button id="btn-col-layout-goal" type="button" class="btn-mini accent-btn">📦 Bauplan im Ziel-Rechner öffnen →</button>
                 </div>
@@ -1511,6 +1522,11 @@
         </div>
         <div id="changelog-list-content"></div>
       </section>
+
+      <!-- ==================== TAB 12: MULTIBOX-FLOTTE ==================== -->
+      <section id="tab-multibox" class="tab-panel">
+        <div id="multibox-content"></div>
+      </section>
     </main>
 
     <footer class="hud-footer">
@@ -1581,6 +1597,7 @@
   <script src="ui-changelogs.js"></script>
   <script src="ui-loadouts.js"></script>
   <script src="ui-market.js"></script>
+  <script src="ui-multibox.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
