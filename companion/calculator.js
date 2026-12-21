@@ -1663,21 +1663,116 @@
       }))
       .sort((a, b) => b.sellVal - a.sellVal);
 
+    // Build producer map and topological depth so steps execute chronologically
+    // (never forcing an unexpected return trip to the refinery for later sub-products).
+    const producerByItem = {};
+    for (const [k, s] of Object.entries(stepMap)) {
+      const outs = getRecipeOutputs(s.recipe, 1, s.facId, D).outputs;
+      for (const oId of Object.keys(outs)) {
+        if (!producerByItem[oId]) producerByItem[oId] = k;
+      }
+    }
+
+    const depthMemo = {};
+    const getStepDepth = (key, seen) => {
+      if (depthMemo[key] != null) return depthMemo[key];
+      const s = stepMap[key];
+      if (!s) return 1;
+      const nextSeen = new Set(seen || []);
+      nextSeen.add(key);
+      let maxInDepth = 0;
+      for (const inId of Object.keys(s.recipe.inputs || {})) {
+        if (inId === 'credits') continue;
+        const pKey = producerByItem[inId];
+        if (pKey && pKey !== key && !nextSeen.has(pKey)) {
+          maxInDepth = Math.max(maxInDepth, getStepDepth(pKey, nextSeen));
+        }
+      }
+      depthMemo[key] = maxInDepth + 1;
+      return depthMemo[key];
+    };
+
+    const FAC_RANK = { refinery: 1, ship_smelter: 1, factory: 2, lab: 3, shipyard: 4 };
+    const allStepKeys = Object.keys(stepMap);
+    const depsOf = {};
+    const revDepsOf = {};
+    for (const k of allStepKeys) {
+      depsOf[k] = new Set();
+      revDepsOf[k] = new Set();
+    }
+    for (const k of allStepKeys) {
+      const s = stepMap[k];
+      for (const inId of Object.keys(s.recipe.inputs || {})) {
+        if (inId === 'credits') continue;
+        const pKey = producerByItem[inId];
+        if (pKey && pKey !== k) {
+          depsOf[k].add(pKey);
+          revDepsOf[pKey].add(k);
+        }
+      }
+    }
+
+    // Kahn's topological sort prioritizing earliest facility rank (refinery first, then factory, lab, shipyard)
+    // and lowest dependency depth, so all refinery work is done before moving to the factory.
+    const ready = allStepKeys.filter((k) => depsOf[k].size === 0);
+    const topoKeys = [];
+    const pickCompare = (a, b) => {
+      const fa = FAC_RANK[stepMap[a].facId] || 9;
+      const fb = FAC_RANK[stepMap[b].facId] || 9;
+      if (fa !== fb) return fa - fb;
+      const da = getStepDepth(a);
+      const db = getStepDepth(b);
+      if (da !== db) return da - db;
+      return String(stepMap[a].recipe.name || a).localeCompare(String(stepMap[b].recipe.name || b), 'de');
+    };
+    while (ready.length > 0) {
+      ready.sort(pickCompare);
+      const cur = ready.shift();
+      topoKeys.push(cur);
+      for (const nxt of revDepsOf[cur]) {
+        depsOf[nxt].delete(cur);
+        if (depsOf[nxt].size === 0) ready.push(nxt);
+      }
+    }
+    for (const k of allStepKeys) {
+      if (!topoKeys.includes(k)) topoKeys.push(k);
+    }
+
+    const FAC_SHORT = {
+      refinery: 'Raffinerie',
+      ship_smelter: 'Bordschmelze',
+      factory: 'Fabrik',
+      lab: 'Labor (Kolonie-Lift)',
+      shipyard: 'Werft'
+    };
+
     const stepsByFacility = { refinery: [], ship_smelter: [], factory: [], lab: [], shipyard: [] };
-    for (const s of Object.values(stepMap)) {
+    const chronologicalSteps = [];
+    topoKeys.forEach((k, idx) => {
+      const s = stepMap[k];
       const outputs = getRecipeOutputs(s.recipe, s.batches, s.facId, D).outputs;
+      const inputs = {};
+      for (const [inId, inQty] of Object.entries(s.recipe.inputs || {})) {
+        if (inId === 'credits') continue;
+        inputs[inId] = Number((inQty * s.batches).toFixed(2));
+      }
       const item = {
+        stepNo: idx + 1,
         recipeId: s.recipe.id,
         name: s.recipe.name,
         facilityId: s.facId,
         facilityName: s.facName,
+        facilityLabel: FAC_SHORT[s.facId] || s.facName,
+        topoLevel: getStepDepth(k),
         batches: s.batches,
         durationPerBatch: s.durationPerBatch,
+        inputs,
         outputs
       };
       if (!stepsByFacility[s.facId]) stepsByFacility[s.facId] = [];
       stepsByFacility[s.facId].push(item);
-    }
+      chronologicalSteps.push(item);
+    });
 
     let singleDurationSec = 0;
     let parallelDurationSec = 0;
@@ -1701,6 +1796,7 @@
       otherRaw,
       surplusList,
       stepsByFacility,
+      chronologicalSteps,
       totalCreditFees: Math.round(totalCreditFees),
       totalRefineryFees: Math.round(totalRefineryFees),
       totalRawBuyCost: Math.round(totalRawBuyCost),

@@ -8,7 +8,7 @@
   const Loadouts = window.SpaceGameLoadoutsUI;
   const MarketUI = window.SpaceGameMarketUI;
   const STORAGE_KEY = 'sg_companion_v1';
-  const APP_RELEASE_TAG = 'v0.7.2-alpha';
+  const APP_RELEASE_TAG = 'v0.7.2-alpha.2';
   const UPDATE_CACHE_KEY = 'sg_companion_update_cache_v1';
   const GITHUB_RELEASES_API = 'https://api.github.com/repos/OvelAlla/spacegame-credit-companion/releases/latest';
   const GITHUB_RELEASES_PAGE = 'https://github.com/OvelAlla/spacegame-credit-companion/releases/latest';
@@ -142,7 +142,9 @@
     optSearchCat: 'all',
     optSearchSort: 'name',
     optOnlyCraftable: false,
-    optHideZeroVol: false
+    optHideZeroVol: false,
+    recentActions: [],
+    miniHudMode: false
   };
 
   function loadState() {
@@ -526,7 +528,40 @@
       sysEl.textContent = sys ? `S${idx + 1}: ${sys.name}` : state.systemId;
     }
     if (crEl) crEl.textContent = fmtCr(state.credits);
-    if (stEl) stEl.textContent = `Lager: ${Math.round((state.stockRatio != null ? state.stockRatio : 1) * 100)} %`;
+    if (stEl) {
+      const pct = Math.round((state.stockRatio != null ? state.stockRatio : 1) * 100);
+      const isMod = pct !== 100 || Number(state.cargoReserve || 5) !== 5;
+      stEl.innerHTML = `Lager: ${pct} %${isMod ? '<span class="param-modified-dot" title="Lager oder Reserve angepasst"></span>' : ''}`;
+    }
+    updateMiniHudStrip();
+  }
+
+  function updateMiniHudStrip() {
+    const metaEl = document.getElementById('mini-hud-meta');
+    const bestEl = document.getElementById('mini-hud-best');
+    if (!metaEl || !bestEl) return;
+    const sys = DATA.systems[state.systemId];
+    const ship = DATA.ships.find((s) => s.id === state.shipId);
+    metaEl.textContent = `${sys ? sys.name : state.systemId} · ${ship ? ship.name : state.shipId} · ${fmtCr(state.credits)}`;
+    try {
+      const ranked = Calc.rankActivities({
+        systemId: state.systemId,
+        shipId: state.shipId,
+        cargoCapacity: state.cargoCapacity,
+        cargoReserve: state.cargoReserve,
+        stockRatio: state.stockRatio,
+        laserCount: state.laserCount,
+        laserTier: state.laserTier,
+        lensType: state.lensType,
+        hasSmelter: state.hasSmelter,
+        hasScrapCutter: state.hasScrapCutter,
+        hasSolar: state.hasSolar
+      });
+      if (ranked && ranked.length > 0) {
+        const top = ranked[0];
+        bestEl.textContent = `#1 ${top.name} — ${fmtCr(top.crPerHour)}/h`;
+      }
+    } catch {}
   }
 
   function switchTab(tabName) {
@@ -1018,6 +1053,38 @@
     toggleBtn.addEventListener('click', () => {
       document.body.classList.toggle('overlay-mode');
       syncLabel();
+    });
+
+    const miniHudBtn = document.getElementById('btn-mini-hud');
+    const miniHudExit = document.getElementById('btn-mini-hud-exit');
+    const applyMiniHud = (on) => {
+      state.miniHudMode = Boolean(on);
+      document.body.classList.toggle('mini-hud', state.miniHudMode);
+      if (miniHudBtn) {
+        miniHudBtn.classList.toggle('active', state.miniHudMode);
+        miniHudBtn.setAttribute('aria-pressed', state.miniHudMode ? 'true' : 'false');
+      }
+      if (state.miniHudMode) updateMiniHudStrip();
+    };
+    applyMiniHud(Boolean(state.miniHudMode));
+    if (miniHudBtn) {
+      miniHudBtn.addEventListener('click', () => {
+        applyMiniHud(!state.miniHudMode);
+        saveState();
+      });
+    }
+    if (miniHudExit) {
+      miniHudExit.addEventListener('click', () => {
+        applyMiniHud(false);
+        saveState();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F9' && !e.altKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        applyMiniHud(!state.miniHudMode);
+        saveState();
+      }
     });
 
     const pinBtn = document.getElementById('btn-pin-topmost');
@@ -2063,12 +2130,55 @@
       });
     }
 
+    function navigateHomeTile(tab, subtab, label) {
+      if (tab === 'market' && subtab) switchMarketSubtab(subtab);
+      else if (tab === 'fitting' && subtab) switchFittingSubtab(subtab);
+      else if (tab === 'goal' && subtab) switchGoalSubtab(subtab);
+      else if (tab === 'colony' && subtab) switchColonySubtab(subtab);
+      else if (tab === 'guide' && subtab) switchGuideSubtab(subtab);
+      switchTab(tab);
+
+      const entryLabel = (label || tab || '').trim();
+      if (entryLabel && tab !== 'home') {
+        const list = Array.isArray(state.recentActions) ? state.recentActions : [];
+        const filtered = list.filter((r) => !(r.tab === tab && (r.subtab || '') === (subtab || '')));
+        filtered.unshift({ tab, subtab: subtab || '', label: entryLabel });
+        state.recentActions = filtered.slice(0, 4);
+        saveState();
+        renderHomeRecentActions();
+      }
+    }
+
+    function renderHomeRecentActions() {
+      const wrap = document.getElementById('home-recent-wrap');
+      const listEl = document.getElementById('home-recent-list');
+      if (!wrap || !listEl) return;
+      const items = Array.isArray(state.recentActions) ? state.recentActions : [];
+      if (items.length === 0) {
+        wrap.hidden = true;
+        return;
+      }
+      wrap.hidden = false;
+      listEl.innerHTML = items.map((r, idx) =>
+        `<button type="button" class="btn-mini" data-recent-idx="${idx}">${esc(r.label)} →</button>`
+      ).join('');
+      listEl.querySelectorAll('[data-recent-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.recentIdx)];
+          if (item) navigateHomeTile(item.tab, item.subtab, item.label);
+        });
+      });
+    }
+
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     document.querySelectorAll('[data-home-tab]').forEach((tile) => {
-      tile.addEventListener('click', () => switchTab(tile.dataset.homeTab));
+      tile.addEventListener('click', () => {
+        navigateHomeTile(tile.dataset.homeTab, tile.dataset.homeSubtab || '', tile.dataset.homeLabel || '');
+      });
     });
+    renderHomeRecentActions();
     switchTab(state.activeTab || 'home');
 
     document.querySelectorAll('[data-subtab]').forEach((btn) => {

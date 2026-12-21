@@ -585,4 +585,23 @@ assert.strictEqual(bpBuy.totalCost, 57500, 'Buy mode must use market buy price (
 assert.strictEqual(bpSell.totalCost, 42500, 'Sell mode must use market sell price (42500 Cr at 100% stock) for blueprint');
 assert.ok(evBuy.netGain < evSell.netGain, 'Buy-mode net gain must be lower than sell-mode net gain');
 
+// 29. Chronological topological ordering in Goal Calculator (no refinery step after dependent factory step)
+for (const tree of [jumpTree, luxTree]) {
+  assert.ok(Array.isArray(tree.chronologicalSteps) && tree.chronologicalSteps.length > 0, 'Must provide chronologicalSteps');
+  const producedSoFar = new Set();
+  const producedAnywhere = new Set();
+  for (const st of tree.chronologicalSteps) {
+    for (const outId of Object.keys(st.outputs || {})) producedAnywhere.add(outId);
+  }
+  tree.chronologicalSteps.forEach((st, i) => {
+    assert.strictEqual(st.stepNo, i + 1, 'stepNo must be sequential 1..N');
+    for (const inId of Object.keys(st.inputs || {})) {
+      if (producedAnywhere.has(inId)) {
+        assert.ok(producedSoFar.has(inId), `Input ${inId} for step #${st.stepNo} (${st.name}) must be produced in an earlier step`);
+      }
+    }
+    for (const outId of Object.keys(st.outputs || {})) producedSoFar.add(outId);
+  });
+}
+
 console.log('ALL TESTS PASSED!');

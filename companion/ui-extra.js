@@ -840,27 +840,52 @@
       ? tree.otherRaw.map(makeCheckRow).join('')
       : '';
 
-    const facOrder = [
-      ['refinery', '1. Raffinerie'],
-      ['ship_smelter', '1. Schmelze an Bord'],
-      ['factory', '2. Fabrik Amboss'],
-      ['lab', '2b. Labor (Weltraumlift)'],
-      ['shipyard', '3. Werft-Fertigung']
-    ];
-    const stepsHtml = facOrder.map(([facId, title]) => {
-      const list = tree.stepsByFacility[facId] || [];
-      if (list.length === 0) return '';
-      return `
+    const chrono = Array.isArray(tree.chronologicalSteps) ? tree.chronologicalSteps : [];
+    const phases = [];
+    for (const st of chrono) {
+      const last = phases[phases.length - 1];
+      if (!last || last.facilityId !== st.facilityId) {
+        phases.push({ facilityId: st.facilityId, facilityLabel: st.facilityLabel || st.facilityName, steps: [st] });
+      } else {
+        last.steps.push(st);
+      }
+    }
+
+    const FAC_WHERE_HINT = {
+      refinery: 'Station: Raffinerie (alle Erze/Zwischenprodukte auf einmal)',
+      ship_smelter: 'Im Schiff: Bordschmelze',
+      factory: 'Station: Fabrik (erst Grundteile, dann Endprodukt)',
+      lab: 'Kolonie-Lift: Labor (40 Eridani B / Sirius)',
+      shipyard: 'Station: Werft-Fertigung'
+    };
+
+    const stepsHtml = phases.length > 0
+      ? phases.map((ph, pIdx) => `
         <div class="step-block">
-          <h3>${esc(title)}</h3>
-          ${list.map((s) => `
-            <div class="step-line">
-              <span><strong>${s.batches}×</strong> ${esc(s.name)}</span>
-              <span class="muted">${Object.entries(s.outputs).map(([id, q]) => `${q} ${esc(DATA.items[id]?.name || id)}`).join(', ')}</span>
-            </div>
-          `).join('')}
-        </div>`;
-    }).join('');
+          <h3>Phase ${pIdx + 1}: ${esc(ph.facilityLabel)} <span class="muted" style="font-weight:400;font-size:0.85em;">— ${esc(FAC_WHERE_HINT[ph.facilityId] || '')}</span></h3>
+          ${ph.steps.map((s) => {
+            const stepKey = 'step_' + s.recipeId + '_' + s.facilityId;
+            const done = Boolean(checks[stepKey]);
+            const inText = Object.entries(s.inputs || {}).map(([id, q]) => `${q.toLocaleString('de-DE')} ${esc(DATA.items[id]?.name || id)}`).join(', ');
+            const outText = Object.entries(s.outputs || {}).map(([id, q]) => `${q.toLocaleString('de-DE')} ${esc(DATA.items[id]?.name || id)}`).join(', ');
+            return `
+              <div class="check-line ${done ? 'done' : ''}" style="align-items:flex-start;">
+                <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
+                  <input type="checkbox" data-goal-chk="${esc(stepKey)}" ${done ? 'checked' : ''} style="margin-top:3px;" />
+                  <div>
+                    <div class="chk-text">
+                      <span class="tag" style="margin-right:4px;">#${s.stepNo}</span>
+                      <strong>${s.batches}×</strong> ${esc(s.name)}
+                      <span class="tag" style="margin-left:4px;">${esc(s.facilityLabel)}</span>
+                    </div>
+                    ${inText ? `<div class="muted" style="font-size:0.86em;margin-top:2px;">Benötigt: ${inText}</div>` : ''}
+                  </div>
+                </label>
+                <span class="muted" style="white-space:nowrap;">→ ${outText}</span>
+              </div>`;
+          }).join('')}
+        </div>`).join('')
+      : '';
 
     const surplusHtml = tree.surplusList.length > 0
       ? `<div class="step-block">
