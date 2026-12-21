@@ -3,8 +3,8 @@
 (function (root) {
   const DATA = {
   "meta": {
-    "gameVersion": "0.7.2-alpha",
-    "generatedAt": "2026-12-19T08:15:29.041Z",
+    "gameVersion": "0.7.3-alpha",
+    "generatedAt": "2026-12-21T18:55:16.027Z",
     "source": "SpaceGameClient.dll (read-only static catalog)",
     "catalogSchemaHash": "7f3a91c4-061a-4e2b-9d17-c0ffee06127f"
   },
@@ -940,7 +940,6 @@
       "slots": {
         "high": [
           "S",
-          "S",
           "S"
         ],
         "mid": [
@@ -1460,7 +1459,7 @@
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 7440,
+          "target_stock": 6070,
           "start_stock": 300,
           "consumed_only": true,
           "consumption_per_day": 5357,
@@ -1503,7 +1502,7 @@
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 3680,
+          "target_stock": 3000,
           "start_stock": 100,
           "consumed_only": true,
           "consumption_per_day": 1500,
@@ -1691,7 +1690,7 @@
       "marketOverrides": {
         "system_3": {
           "markup": 0.352,
-          "target_stock": 5770,
+          "target_stock": 4710,
           "start_stock": 200,
           "consumed_only": true,
           "consumption_per_day": 714,
@@ -5488,7 +5487,7 @@
       "volume": 0.3,
       "mass": 10,
       "basePrice": 5000,
-      "targetStock": 80,
+      "targetStock": 70,
       "maxStock": 100,
       "coreDepth": 1,
       "originSystems": [
@@ -5558,7 +5557,7 @@
       "volume": 0.3,
       "mass": 15,
       "basePrice": 25000,
-      "targetStock": 20,
+      "targetStock": 10,
       "maxStock": 20,
       "coreDepth": 1,
       "originSystems": [
@@ -12647,7 +12646,7 @@
       "name": "CMI-XS",
       "isDynamic": true,
       "waveSet": "waves_alien_escort",
-      "rewardFactor": 1.42,
+      "rewardFactor": 1.06,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 1.7
@@ -12660,8 +12659,8 @@
       "name": "CMI-XS2",
       "isDynamic": false,
       "waveSet": "waves_alien_strong",
-      "rewardFactor": 1.27,
-      "bountyFactor": 1,
+      "rewardFactor": 0.95,
+      "bountyFactor": 1.0527,
       "roundLoot": [
         {
           "item": "blueprint_luxus",
@@ -12678,7 +12677,7 @@
       "name": "CMI-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_escort",
-      "rewardFactor": 1.42,
+      "rewardFactor": 1.06,
       "bountyFactor": 1,
       "roundLoot": [
         {
@@ -12696,7 +12695,7 @@
       "name": "CMI-XS3",
       "isDynamic": false,
       "waveSet": "waves_alien_trio",
-      "rewardFactor": 1.59,
+      "rewardFactor": 1.19,
       "bountyFactor": 1,
       "roundLoot": [
         {
@@ -12753,7 +12752,7 @@
       "name": "PSA-XS2",
       "isDynamic": false,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 2.4791
@@ -12766,7 +12765,7 @@
       "name": "PSA-XS",
       "isDynamic": true,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 1.7
@@ -12779,7 +12778,7 @@
       "name": "PSA-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_trio_4",
-      "rewardFactor": 3.17,
+      "rewardFactor": 1.78,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 4.2
@@ -12792,7 +12791,7 @@
       "name": "PSA-XS3",
       "isDynamic": false,
       "waveSet": "waves_alien_strong_4",
-      "rewardFactor": 2.54,
+      "rewardFactor": 1.43,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 2.8441
@@ -12805,7 +12804,7 @@
       "name": "LEO-XS3",
       "isDynamic": false,
       "waveSet": "waves_alien_strong_4",
-      "rewardFactor": 2.54,
+      "rewardFactor": 1.43,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 2.8441
@@ -12818,7 +12817,7 @@
       "name": "LEO-XS2",
       "isDynamic": false,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 2.4791
@@ -12831,7 +12830,7 @@
       "name": "LEO-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_trio_4",
-      "rewardFactor": 3.17,
+      "rewardFactor": 1.78,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 4.2
@@ -12844,7 +12843,7 @@
       "name": "LEO-XS",
       "isDynamic": true,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 1,
       "roundLoot": [],
       "distanceAu": 1.7
@@ -12857,7 +12856,7 @@
       "name": "EPS-XS3",
       "isDynamic": false,
       "waveSet": "waves_alien_strong_4",
-      "rewardFactor": 2.54,
+      "rewardFactor": 1.43,
       "bountyFactor": 2,
       "roundLoot": [
         {
@@ -12883,7 +12882,7 @@
       "name": "EPS-XS",
       "isDynamic": true,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 2,
       "roundLoot": [],
       "distanceAu": 1.7
@@ -12896,7 +12895,7 @@
       "name": "EPS-XS2",
       "isDynamic": false,
       "waveSet": "waves_alien_escort_4",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 2,
       "roundLoot": [
         {
@@ -12922,7 +12921,7 @@
       "name": "EPS-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_group",
-      "rewardFactor": 3.88,
+      "rewardFactor": 2.18,
       "bountyFactor": 2,
       "roundLoot": [
         {
@@ -12948,7 +12947,7 @@
       "name": "LUY-XS2",
       "isDynamic": false,
       "waveSet": "waves_alien_strong_5",
-      "rewardFactor": 2.54,
+      "rewardFactor": 1.43,
       "bountyFactor": 2,
       "roundLoot": [],
       "distanceAu": 2.8441
@@ -12961,7 +12960,7 @@
       "name": "LUY-XS1",
       "isDynamic": false,
       "waveSet": "waves_alien_escort_5",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 2,
       "roundLoot": [],
       "distanceAu": 2.4791
@@ -12974,7 +12973,7 @@
       "name": "LUY-XS",
       "isDynamic": true,
       "waveSet": "waves_alien_escort_5",
-      "rewardFactor": 2.83,
+      "rewardFactor": 1.59,
       "bountyFactor": 2,
       "roundLoot": [],
       "distanceAu": 1.7
@@ -12987,7 +12986,7 @@
       "name": "LUY-XS3",
       "isDynamic": false,
       "waveSet": "waves_alien_trio_5",
-      "rewardFactor": 3.17,
+      "rewardFactor": 1.78,
       "bountyFactor": 2,
       "roundLoot": [],
       "distanceAu": 5.0419

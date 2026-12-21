@@ -1,5 +1,5 @@
 // Einsteigerhilfe, Modulvergleich, Warp-Rechner & Globale Suche (Strg+K)
-// Basierend auf Spieldaten (0.7.2-alpha) und Community-Wiki (spacegame-wiki.lomengrace.de)
+// Basierend auf Spieldaten (0.7.3-alpha) und Community-Wiki (spacegame-wiki.lomengrace.de)
 
 (function (root) {
   'use strict';
@@ -23,7 +23,7 @@
     { id: 's5', title: '5. Frachtraumerweiterung I eingebaut', desc: '+33 % Frachtraum (160 m³ in Matsushima). Achtung: Zusammen mit Solarzelle I sind 37 / 38 CPU belegt!', action: 'goal_fe1', actionLabel: 'FE1 berechnen →' },
     { id: 's6', title: '6. Warp-Socket im Blick', desc: 'Jeder Warp verschleißt den Socket. Reparatur in der Werft tau Ceti kostet fest 130 Cr pro Prozent.', action: 'open_warp', actionLabel: 'Warp-Rechner →' },
     { id: 's7', title: '7. 500.000 Cr zusammen (+ Polster)', desc: 'Weasel kostet seit 0.7.1-alpha 500.000 Cr in der Werft (Tipp: Davor lohnen sich Tyr 65k, Maulwurf 73,8k oder Argonaut 100k als Zwischenschritt!). Reserve für Module (~142k) einplanen.', checkCredits: 500000 },
-    { id: 's8', title: '8. Weasel in der Werft gekauft', desc: '250 m³ Basis-Frachtraum, 3/3/3 Slots, Kabelbaum M, 114 CPU / 185 Netz — erstes Schiff mit Sprungantrieb-Fähigkeit.' },
+    { id: 's8', title: '8. Weasel in der Werft gekauft', desc: '250 m³ Basis-Frachtraum, 2/3/3 Slots (seit 0.7.3-alpha), Kabelbaum M, 114 CPU / 185 Netz — erstes Schiff mit Sprungantrieb-Fähigkeit.' },
     { id: 's9', title: '9. Im Hangar auf die Weasel umgestiegen', desc: 'Aktiv im Hangar wechseln (Achtung: Neue Schiffe legen ohne eingebauten Antrieb nicht ab!).', action: 'set_weasel', actionLabel: 'Weasel als Schiff setzen' }
   ];
 
@@ -713,7 +713,7 @@
           <p>Helfer zapft im Fenster <em>Energie &amp; Treibstoff</em> <code>1 kWh</code> ab (mind. 1/5 bleibt im eigenen Akku), übergibt via <em>Fracht geben</em> → Empfänger klickt <strong>⚡ LADEN</strong>.</p>
         </div>
         <div class="emergency-card">
-          <h3>HILFE &amp; NEUE MECHANIKEN (0.7.2-alpha)</h3>
+          <h3>HILFE &amp; NEUE MECHANIKEN (0.7.3-alpha)</h3>
           <p><strong>WASD-Kurssteuerung:</strong> <code>W/S/A/D</code> verschiebt die Kursmarke (<code>Alt</code> = 3× schneller). <strong>Warp-Notsignal:</strong> Bei 0 % Warp-Socket Notsignal in den Lokal-Chat senden; Helfer reparieren mit Warp-Reparaturmodul auf 15 %.</p>
         </div>
       </div>

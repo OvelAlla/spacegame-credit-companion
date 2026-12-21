@@ -242,11 +242,14 @@ assert.ok(Math.abs(fitM.idleDrawWithLossKw - 8.6) < 0.2, 'Matsushima idle draw w
 const weaselStarterPreset = presets.find((p) => p.id === 'weasel_combat_starter');
 assert.ok(weaselStarterPreset, 'Must expose weasel_combat_starter Wiki preset');
 const fitWStarter = Calc.evaluateFitting(weaselStarterPreset.shipId, weaselStarterPreset.fitting, { auDistance: 1.5 });
-assert.strictEqual(fitWStarter.cpuUsed, 72, 'Wiki Weasel combat fit uses exactly 72 CPU');
-assert.strictEqual(fitWStarter.pgUsed, 154, 'Wiki Weasel combat fit uses exactly 154 PG');
+assert.strictEqual(fitWStarter.cpuUsed, 57, '0.7.3-alpha Weasel 2-gun combat fit uses exactly 57 CPU');
+assert.strictEqual(fitWStarter.pgUsed, 119, '0.7.3-alpha Weasel 2-gun combat fit uses exactly 119 PG');
 assert.strictEqual(fitWStarter.fitsCpu, true);
 assert.strictEqual(fitWStarter.fitsPg, true);
 assert.strictEqual(fitWStarter.harnessOk, true);
+const weaselHull = DATA.ships.find((s) => s.id === 'hull_allrounder');
+assert.strictEqual(weaselHull.slots.high.length, 2, '0.7.3-alpha Weasel must have 2 high slots');
+assert.strictEqual(DATA.meta.gameVersion, '0.7.3-alpha', 'game-data.js must reflect 0.7.3-alpha');
 
 // 16. Crafting tree 1 vs 3 lines duration, rawOres sourceSystems & multi-target
 const solarTree = Calc.calculateCraftingTree('mod_solar_1', { qty: 1, cargoCapacity: 160 });

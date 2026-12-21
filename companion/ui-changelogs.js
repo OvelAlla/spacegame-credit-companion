@@ -4,10 +4,68 @@
 
   const CHANGELOG_RELEASES = [
     {
+      version: '0.7.3-alpha',
+      date: '20.12.2026',
+      title: 'Orden-Verleihung, Weasel-Nerf (2 High-Slots), Kampfbeute & Belt-Respawn',
+      isLatest: true,
+      highlights: [
+        {
+          badge: 'Neues Feature',
+          badgeCls: 'good',
+          title: 'Orden-Verleihung & Sammelordner im Profil',
+          text: 'Verdiente Medaillen und Mission Patches lassen beim Andocken das Profilbild oben links pulsieren und werden feierlich verliehen. Im Profil öffnet ein Klick den Sammelordner (Medaillen & Patches getrennt, inkl. Maus-Zoom).'
+        },
+        {
+          badge: 'Weasel-Nerf',
+          badgeCls: 'warn',
+          title: 'Weasel hat jetzt 2 statt 3 High-Slots',
+          text: 'Damit die Weasel die Tyr nicht ohne Weiteres besiegt, wurde der dritte High-Slot entfernt. Überzählige Module wandern in freie Slots, ins Stationsinventar oder in den Frachtraum.'
+        },
+        {
+          badge: 'Mining-Buff',
+          badgeCls: 'good',
+          title: 'tau Ceti & Alpha Centauri: 2 Eisen-Gürtel + 1 Min. Respawn',
+          text: 'In beiden Startsystemen gibt es nun zwei Eisen-Nickel-Gürtel statt einem. Abgeerntete Gürtel spawnen nach 1 Minute statt ~1 Stunde neu.'
+        },
+        {
+          badge: 'Kampf & Beute',
+          badgeCls: 'warn',
+          title: 'Kampflohn ab Procyon & Kampfbeute-Preise normalisiert',
+          text: 'Alien-Gebiete zahlen in Procyon ~25 % und ab Austrini bis Luytens Stern ~44 % weniger (PvP-Prämie bleibt doppelt). Kampfbeute fällt zurück auf Normalpreis (z. B. Alien-Bruchstück ~5.000 statt 15.000 Cr).'
+        }
+      ],
+      categories: [
+        {
+          name: 'Schiffe, Mining & Logistik',
+          items: [
+            'Weasel: 2 statt 3 High-Slots. Ein zuvor im 3. Slot verbautes Modul rückt nach oder landet im Stationsinventar bzw. Frachtraum.',
+            'Eisen-Nickel in tau Ceti und Alpha Centauri: Jetzt 2 Gürtel statt 1; abgeerntete Gürtel spawnen nach 1 Minute neu (bisher ~1 Stunde).',
+            'Frachtkiste der Argonaut: Pilotenliste und Name bleiben beim Aufnehmen und Abstellen erhalten; beim Ausbauen in der Station werden beide gelöscht.'
+          ]
+        },
+        {
+          name: 'Kampf, Wirtschaft & Ranglisten',
+          items: [
+            'Kampflohn ab Procyon: Procyon zahlt ~25 % weniger, Austrini, Wolf 359, epsilon Eridani und Luytens Stern ~44 % weniger. Rumpfreparatur, Spielautomat (Höchsteinsatz & Topf) und Hacken-Frachtdaten sinken dort mit.',
+            'epsilon Eridani: Händler führen weniger Stille Augen und Xeno-Datenkerne im Lager.',
+            'Kampfbeute: Normalpreise wiederhergestellt (z. B. Alien-Bruchstück ~5.000 statt 15.000 Cr); Ankauf wird entsprechend günstiger.',
+            'Burps List: Konten von Mitwirkenden am Spiel können aus allen Listen herausgenommen werden.'
+          ]
+        },
+        {
+          name: 'Profil & Auszeichnungen',
+          items: [
+            'Verleihung: Pulsierendes Profilbild beim Andocken bei neuen Medaillen/Mission Patches (inkl. älterer Auszeichnungen beim ersten Mal).',
+            'Sammelordner: Medaillen (u. a. Battle of Luyten 2026, Burps 2026, Xmas 2026) & Mission Patches (Alpha Pioneer) getrennt durchblätterbar.'
+          ]
+        }
+      ]
+    },
+    {
       version: '0.7.2-alpha',
       date: '18.12.2026',
       title: 'Balance-Patch: Prämien, Luytens Stern, Dreadnought & Nachschub',
-      isLatest: true,
+      isLatest: false,
       highlights: [
         {
           badge: 'Prämien +33 %',

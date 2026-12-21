@@ -1068,7 +1068,7 @@
       { id: 'hull_sr6', name: 'Vidar Cohort „Maulwurf“ (Bergbau, 200 m³)', cost: 73800, desc: '+15 % Ertrag, Kabelbaum M, Tarnfeld (V)' },
       { id: 'hull_rts42', name: 'HMV Argonaut (Frachter, 2.010 m³)', cost: 100000, desc: '2.000 m³ Kiste, halber Warp-Sprit & -Verschleiß' },
       { id: 'mod_jump_drive_1', name: 'Sprungantrieb I (Kessler 130k / Bau 14,9k)', cost: 130000, desc: 'Öffnet Stargates in alle 9 Systeme (ab Weasel)' },
-      { id: 'hull_allrounder', name: 'Weasel (Allrounder, 250 m³)', cost: 500000, desc: '3 High-Slots, Kabelbaum M, Sprungantrieb-fähig' },
+      { id: 'hull_allrounder', name: 'Weasel (Allrounder, 250 m³)', cost: 500000, desc: '2 High-Slots, Kabelbaum M, Sprungantrieb-fähig' },
       { id: 'hull_miner', name: 'Armadillo (Bergbau, 800 m³)', cost: 1475300, desc: '+25 % Ertrag, 3 Laser-Slots' },
       { id: 'hull_hauler', name: 'GX3 (Hauler, 3.000 m³)', cost: 1475300, desc: 'Riesiger Handels- & Erz-Frachter' },
       { id: 'hull_combat', name: 'Moskva (Kampfschiff)', cost: 1475300, desc: '4 Waffen, starker Dynamo & Deflektor' },
@@ -1140,7 +1140,7 @@
         fitting: {
           drive: 'mod_drive_1',
           harness: 'mod_harness_m1',
-          high: ['mod_mining_laser_1', 'mod_mining_laser_1', null],
+          high: ['mod_mining_laser_1', 'mod_mining_laser_1'],
           mid: ['mod_smelter_1', 'mod_solar_1', 'mod_collector_large'],
           low: ['mod_battery_1', 'mod_cargo_expander_1', 'mod_cargo_expander_1']
         }
@@ -1148,12 +1148,12 @@
       {
         id: 'weasel_combat_starter',
         name: 'Weasel: Einsteiger-Kampf (Wiki)',
-        desc: '3× Ionenkanone I + Deflektor I + Antrieb I + Batterie I (72/114 CPU, 154/175 PG, ~142k Module)',
+        desc: '2× Ionenkanone I + Deflektor I + Antrieb I + Batterie I (57/114 CPU, 119/185 PG)',
         shipId: 'hull_allrounder',
         fitting: {
           drive: 'mod_drive_1',
           harness: 'mod_harness_m1',
-          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1', 'mod_ion_cannon_1'],
+          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1'],
           mid: ['mod_deflector', null, null],
           low: ['mod_battery_1', null, null]
         }
@@ -1161,12 +1161,12 @@
       {
         id: 'weasel_combat',
         name: 'Weasel: PvE Kampf-Fit',
-        desc: '3× Ionenkanone I + Deflektor I + Booster + Panzerplatte + Sprungantrieb',
+        desc: '2× Ionenkanone I + Deflektor I + Booster + Panzerplatte + Sprungantrieb',
         shipId: 'hull_allrounder',
         fitting: {
           drive: 'mod_jump_drive_1',
           harness: 'mod_harness_m2',
-          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1', 'mod_ion_cannon_1'],
+          high: ['mod_ion_cannon_1', 'mod_ion_cannon_1'],
           mid: ['mod_deflector', 'mod_deflector_booster_1', 'mod_deflector_hardener'],
           low: ['mod_battery_2', 'mod_armor_plate_1', 'mod_ion_focuser']
         }
