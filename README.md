@@ -56,6 +56,8 @@
 | [<img src="docs/screenshots/startseite-mission-control.jpg" alt="Startseite — Mission Control im Liquid-Glass-Design (Mechanic - Blau)" width="100%" />](docs/screenshots/startseite-mission-control.jpg) | [<img src="docs/screenshots/einsteiger-road-to-weasel.jpg" alt="Einsteiger — Road to Weasel Checkliste im Standard-Gelb-Theme" width="100%" />](docs/screenshots/einsteiger-road-to-weasel.jpg) |
 | **Beste Wege (Verse - Lila)** | **Chronologischer Ziel-Rechner (Medic - Rot)** |
 | [<img src="docs/screenshots/beste-wege.jpg" alt="Beste Wege — Frachtraum- & Chargen-Check im Verse-Lila-Theme" width="100%" />](docs/screenshots/beste-wege.jpg) | [<img src="docs/screenshots/ziel-rechner-chronologisch.jpg" alt="Ziel-Rechner — Chronologischer Bauplan im Medic-Rot-Theme" width="100%" />](docs/screenshots/ziel-rechner-chronologisch.jpg) |
+| **Markt-Börse &amp; Reset-Analyse** | **Virtueller Kolonie-Layout-Builder** |
+| [<img src="docs/screenshots/markt-boerse.jpg" alt="Markt & Routen — Interstellare Börse & Zyklus-Reset-Chart" width="100%" />](docs/screenshots/markt-boerse.jpg) | [<img src="docs/screenshots/kolonie-layout-builder.jpg" alt="Kolonie — Virtueller Kolonie-Layout-Builder" width="100%" />](docs/screenshots/kolonie-layout-builder.jpg) |
 
 ---
 
