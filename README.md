@@ -7,45 +7,43 @@
   <p>
     <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest"><img src="https://img.shields.io/github/v/release/OvelAlla/spacegame-credit-companion?include_prereleases&label=Release&color=F5B700&style=flat-square&labelColor=18181B" alt="Aktuelles Release" /></a>
     <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases"><img src="https://img.shields.io/github/downloads/OvelAlla/spacegame-credit-companion/total?label=Downloads&color=22C55E&style=flat-square&labelColor=18181B" alt="GitHub Downloads" /></a>
-    <img src="https://img.shields.io/badge/SPACE_GAME-0.7.2--alpha-F5B700?style=flat-square&labelColor=18181B" alt="SPACE GAME 0.7.2-alpha" />
+    <img src="https://img.shields.io/badge/SPACE_GAME-0.7.3--alpha-F5B700?style=flat-square&labelColor=18181B" alt="SPACE GAME 0.7.3-alpha" />
     <img src="https://img.shields.io/badge/100%25_Offline--Kern-Kein_Server-22C55E?style=flat-square&labelColor=18181B" alt="100% Offline-Kern" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-Freeware_(No--Clone)-A1A1AA?style=flat-square&labelColor=18181B" alt="Community Freeware (No-Clone)" /></a>
     <a href="https://www.youtube.com/channel/UCB1Janux_VswjSvht5AzxTw"><img src="https://img.shields.io/badge/YouTube-Quiq_Aerospace-F5B700?style=flat-square&logo=youtube&logoColor=FF0000&labelColor=18181B" alt="YouTube Quiq Aerospace" /></a>
   </p>
   <p>
-    100 % eigenständiges Windows-Overlay (<code>.exe</code>), OBS-Widget &amp; optionale Online-WebApp für <strong>SPACE GAME</strong>.<br />
+    100 % eigenständiges Windows-Overlay (<code>.exe</code>), Linux-Desktop-App (<code>.AppImage</code> / <code>.deb</code>), OBS-Widget &amp; optionale Online-WebApp für <strong>SPACE GAME</strong>.<br />
     Kein Eingriff in den Spielclient – alle Spieldaten, Loadouts &amp; Einstellungen bleiben lokal auf deinem PC.
   </p>
   <p>
     <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">
       <img src="https://img.shields.io/badge/WINDOWS--OVERLAY_(.EXE)_LADEN-%E2%86%92-F5B700?style=for-the-badge&labelColor=18181B" alt="Windows-Overlay (.exe) laden" />
     </a>
+    <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">
+      <img src="https://img.shields.io/badge/LINUX_(.APPIMAGE_%2F_.DEB)_TEST-%E2%86%92-38BDF8?style=for-the-badge&labelColor=18181B" alt="Linux AppImage/deb laden" />
+    </a>
     <a href="https://ovelalla.github.io/spacegame-credit-companion/">
       <img src="https://img.shields.io/badge/ONLINE--WEBAPP_(OPTIONAL)-%E2%86%92-27272A?style=for-the-badge&labelColor=18181B" alt="Online-WebApp starten" />
     </a><br />
-    <sub>Overlay-Download: <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">GitHub Releases (SpaceGameCompanion.exe)</a> · Browser-Version: <a href="https://ovelalla.github.io/spacegame-credit-companion/">ovelalla.github.io/spacegame-credit-companion</a></sub>
+    <sub>Downloads: <a href="https://github.com/OvelAlla/spacegame-credit-companion/releases/latest">GitHub Releases (.exe / .AppImage / .deb)</a> · Browser-Version: <a href="https://ovelalla.github.io/spacegame-credit-companion/">ovelalla.github.io/spacegame-credit-companion</a></sub>
   </p>
 </div>
 
 ---
 
-## Highlights der aktuellen Version (`v0.7.2-alpha.2`)
+## Highlights der aktuellen Version (`v0.8.0`)
 
-* **Neues „Liquid Glass × Deep-Space HUD“ Design:** Transluzente Rauchglas-Panels mit weichen Ambient-Schatten, feinen Prisma-Lichtkanten und dezenten Hologramm-Eckwinkeln auf einem dunklen Obsidian-Gitter – inkl. ruhigem Glass-Header und fester 2-Spalten-Sidebar auf Desktop (`>= 960 px`).
-* **„Mission Control“-Startseite & `F9` Mini-HUD:** Schnelleinstieg über 3 Ziel-Karten (*Ich bin neu*, *Credits verdienen*, *Etwas bauen*), **„Zuletzt genutzt“-Leiste**, **5 klare Kategorien** sowie den neuen **`F9` Mini-HUD Kompaktmodus** direkt über dem Spiel.
-* **Chronologischer Ziel-Rechner *(Feedback: GamePadToaster)*:** Echte Schritt-für-Schritt-Reihenfolge (*Phase 1: Raffinerie → Phase 2: Fabrik → Labor/Werft*) mit klaren **WO**-Badges, **Benötigt**-Zutaten und Checkboxen – du musst nie wieder unerwartet zurück zur Raffinerie fliegen!
-
-* **Vollständiges `0.7.2-alpha` Phase-2-Update (Staffel 2):** Alle **9 Systeme** (*tau Ceti, Alpha Centauri, 40 Eridani B, Procyon, Sirius, Austrini, Wolf 359, epsilon Eridani, Luytens Stern*), alle **9 Spielerschiffe** inkl. *Sicrox Tyr* (`65k`), *Vidar Cohort „Maulwurf“* (`73,8k`) & *HMV Argonaut* (`100k` / `2.010 m³`), neue Schiffspreise (`Weasel 500k`, `Armadillo/GX3/Moskva 1.475.300 Cr`), Kolonie-Umzug nach **Sirius**, Sprungantrieb I (`130k` Kauf / `14,9k` Bau / `10 %` Verschleiß) sowie `1/3` Warp-Sprit & `1/4` Warp-Verschleiß.
-* **Neue Startseite (Landingpage mit Kacheln) & Auto-Fortsetzen:** Beim ersten Start landest du auf der übersichtlichen Kachel-Startseite für alle 11 Module. Danach merkt sich die App automatisch deinen zuletzt geöffneten Tab und alle Einstellungen (Schiff, System, Credits, Theme, Schriftgröße, Fitting, Kolonie & Checklisten).
-* **Neuer Tab „Changelogs“:** Alle offiziellen Patchnotes bis **`0.7.2-alpha`** logisch nach Bereichen sortiert – mit hervorgehobenen **★ Patch-Highlights**, Versions-Filter, Volltextsuche und Highlight-Modus.
-* **Virtueller Kolonie-Layout-Builder *(Idee: Robnex)*:** Plane deine Agrarkolonie visuell auf dem `23×23` **Mars-Blueprint** mit echten Gebäude-Größen, Drehen per `R`, **Live-Hover-Vorschau („Ghost Preview“)**, **Luftkuppel-Sauerstoffkreis (`O₂`-Check)**, 35-Gebäude-Limit, Strom-Bilanz, **Live-Bauzeit (`1L` / `3L`)** sowie 1-Klick-Übernahme in Kolonie- & Ziel-Rechner.
-* **App-Theme Farbauswahl (`🎨`):** Wechsle oben rechts im Header jederzeit zwischen **Standard - Gelb**, **Verse - Lila**, **Mechanic - Blau** und **Medic - Rot**.
-* **Pocket Battle Minigame (16-Bit Pixel-Schiffe & Lokale Top List):** Überbrücke Mining- oder Produktionszeiten direkt in der App! Kämpfe im klassischen Pokémon-Kampf-Layout mit eigens erstellten Pixel-Art-Schiffen (`Matsushima`, `Weasel`, `Armadillo`, `Moskva`, `Märzbach`, `GX3`) gegen fair skalierte Gegner, sammle Win-Streaks mit Run-Upgrades und verewige dich in der lokalen **Hall of Fame** – erreichbar über den eigenen Tab oder direkt über den Schnellstart-Button bei den Timern.
-* **Zeit-Planer („Ich habe X Minuten Zeit“):** Neuer Subtab im *Ziel-Rechner*, der anhand deines Zeitbudgets (`5–480 Min.`), Schiffs/Lasers, Hangar-Bestands und Beschaffungsmodus (*Selbst abbauen*, *Nur aus Hangar*, *Zukaufen*) die profitabelsten Produktionswege inkl. exakter Chargen, Fehl-Materialien und Zukaufkosten berechnet.
-* **Umschaltbares Fitting-Kachel-Layout *(Idee von Robnex)*:** Im *Fitting-Sim* kannst du jetzt direkt zwischen der klassischen Dropdown-Ansicht und einem kompakten Kachel-Layout (ohne Scrollen/Dropdowns) umschalten.
-* **Experimenteller Hangar-Import per Screenshot *(nur `SpaceGameCompanion.exe`)*:** Lies deinen Frachtraum/Hangar 100 % offline über die Windows-OCR-Engine aus der Zwischenablage (`Win + Shift + S`) oder per Bilddatei ein – inklusive Pflicht-Vorschau, Unsicherheits-Markierung und manueller Korrektur vor der Übernahme.
-* **Interstellare Markt-Börse & Preis-Chart (100 % offline SVG):** Interaktives Börsendiagramm mit umschaltbarem *Zyklus- & Reset-Verlauf* vs. *Lagerstand-Kurve (0–300 %)*, **Stack-Verkaufs-Optimizer**, **Markt-Reset-Radar (`▲ Mehr wert` / `▼ Preisdruck`)** und **System-Bestpreis-Vergleich**.
-* **Integrierter Update-Check & gehärtetes Windows-Overlay:** Automatischer Release-Check gegen GitHub, Pin-Button (*Immer im Vordergrund*), `Strg + Alt + F8 / F9 / F10`-Fallback, Single-Instance-Schutz und stufenloser Live-Deckkraft-Slider (`40 % – 100 %`).
+* **Großes Kolonie-Rechner-Upgrade *(Robnex-Edition + Ingame-Tests)*:**
+  * **Exakte Spielregeln:** Gänge &amp; Gangknoten zählen **nicht** mehr ins 35er-Gebäudelimit; Protein-Verbrauch rechnet exakt nach `min(Bedarf, Produktion)`; Warnung bei **&gt; 5 Klonkammern je Klonzentrum** (kein künstliches Luftkuppel-Limit).
+  * **Besetzung je Gebäude-Instanz:** Stelle Arbeitsklone pro Gebäude einzeln ein (z. B. `5/6`) oder verteile sie per **„Vorschlag setzen“** optimal.
+  * **Speichern, Vergleichen &amp; Warenkorb:** Speichere Setups, vergleiche **Basis → Ziel**, plane mit **„Nur Upgrade“**, hake `fertig / gesamt`, **T1-Rohstoffe** und **T2/T3-Zwischenprodukte** ab (inkl. getrennter Fabrik- vs. Raffinerie-Kosten) und exportiere per **JSON** oder **Discord-Markdown**.
+  * **`Alt` / `Shift` Hover-Infoboxen:** Halte `Alt` oder `Shift` gedrückt und fahre über Gebäude, Erzeugnisse oder Bauteile für Rezepte, *„Verwendet für“*, Raten &amp; **Herstellkosten vs. Direktkauf**.
+* **NEU: Multibox-Flotten-Rechner (1–3 Accounts · MinMax-Planer):** Plane deine 2er- oder 3er-Flotte für **Mining &amp; Logistik** (inkl. Zero-Downtime-Check, Argonaut `-50 %` Warp-Bonus &amp; Solo-Vergleich) oder **3er-Kampf-Squads** (Gesamt-DPS/EHP &amp; Dreadnought-Ready-Check) — inkl. 4 Schnell-Presets &amp; MinMax-Guide.
+* **NEU: Linux Desktop-Version (Tauri v2 · `.AppImage` &amp; `.deb` — Tester gesucht!):** Eigener Wrapper im Ordner `linux-tauri/` mit automatischem GitHub-Actions-Build. Linux- und Steam-Deck-Tester sind herzlich willkommen!
+* **`0.7.3-alpha` Daten-Sync &amp; Changelogs:** Weasel auf **2 High-Slots** angepasst, Kampflohn ab Procyon (`-25 %` / `-44 %`) &amp; normalisierte Kampfbeute-Preise übernommen sowie vollständige **`0.7.3-alpha`**-Patchnotes (Orden-Verleihung, Sammelordner, 2 Eisen-Gürtel in tau Ceti/Alpha Centauri) im Changelogs-Tab ergänzt.
+* **Discord-Markdown-Export &amp; Fitting-Fixes *(Robnex / DeSorcer)*:** Fitting-Sim exportiert Builds direkt als Discord-Markdown; Schiffs-Presets enthalten passende Batterien inkl. Abdock-Warnung.
+* **„Liquid Glass × Deep-Space HUD“, Startseite &amp; `F9` Mini-HUD:** Transluzente Rauchglas-Panels, feste 2-Spalten-Desktop-Sidebar, Kachel-Startseite mit Auto-Fortsetzen, **`F9` Mini-HUD**, 4 App-Themes (`🎨`) und chronologischer **Ziel-Rechner** (*Phase 1: Raffinerie → Phase 2: Fabrik*).
 
 ---
 
@@ -81,11 +79,17 @@
 | **Update-Button (oben rechts)** | Manuelle Prüfung gegen GitHub Releases + Anzeige verfügbarer Updates *(grün = aktuell, rot pulsierend = Update verfügbar)* |
 | **`Strg + K`** | Globale Schnellsuche (Items, Schiffe, Module, Systeme, Guides) |
 
-### 2. Direkt im Browser (optional — ohne Download)
+### 2. Linux Desktop-App (`.AppImage` / `.deb` — Testbuild)
+* Lade das `.AppImage` oder `.deb` direkt unter [**GitHub Releases**](https://github.com/OvelAlla/spacegame-credit-companion/releases/latest) herunter (gebaut über Tauri v2 / `WebKitGTK` aus `linux-tauri/`).
+* **`.AppImage` starten:** Datei ausführbar machen (`chmod +x *.AppImage`) und per Doppelklick oder Terminal starten.
+* **`.deb` (Ubuntu / Debian):** `sudo apt install ./spacegame-companion_*.deb`
+* **Tester gesucht:** Feedback zu Ubuntu, Arch, Fedora oder Steam Deck (SteamOS) gerne im SPACE GAME Discord teilen!
+
+### 3. Direkt im Browser (optional — ohne Download)
 Öffne **[https://ovelalla.github.io/spacegame-credit-companion/](https://ovelalla.github.io/spacegame-credit-companion/)** auf dem Zweitmonitor, Laptop oder Handy. Alle deine Eingaben, Loadouts und Timer werden lokal in deinem Browser gespeichert (inkl. Update-Hinweis in der Titelzeile).  
 *(Hinweis: Systemweite Hotkeys wie `Alt + F8 / F9 / F10` und das Schweben über dem Spiel funktionieren technisch nur in `SpaceGameCompanion.exe`.)*
 
-### 3. OBS-Widget für Streamer
+### 4. OBS-Widget für Streamer
 * Direkt online als **Browser-Quelle** in OBS einbinden:
   `https://ovelalla.github.io/spacegame-credit-companion/companion/obs-widget.html` *(oder lokal via `Start-OBS-Widget.bat`)*.
 * Optional direkt per URL-Parameter steuerbar:
@@ -95,7 +99,7 @@
 
 ## Module & Features
 
-0. **Startseite (Landingpage)** – Kachel-Übersicht über alle 11 Module für den ersten App-Start; danach setzt die App automatisch deinen letzten geöffneten Tab und alle Einstellungen fort.
+0. **Startseite (Landingpage)** – Kachel-Übersicht über alle 12 Module für den ersten App-Start; danach setzt die App automatisch deinen letzten geöffneten Tab und alle Einstellungen fort.
 1. **Einsteiger** – Interaktive *Road to Weasel*-Checkliste (`500.000 Cr` + Zwischenschritte *Tyr / Maulwurf / Argonaut*), *Nach der Weasel* (Sprungantrieb I, Stargate, Sprungtanks & alle 9 Systeme), *App-Hilfe & Overlay*, *Erste Schritte & Steuerung* (inkl. WASD), *Energie & Notfälle* sowie *Systeme & Schiffe*-Atlas.
 2. **Beste Wege** – Aktivitäten-Ranking (`Cr/h`) inkl. Warp-Verschleiß, Sprit, Linsen, exakter 30s-Abbau-Zyklen und Frachtraum-Restplatz-Check – plus **direkter Fabrik- & Verkaufsplan** in `#1 Empfehlung für dein Setup`, dynamische High-Slots (bis 4× Laser, z. B. auf der Moskva) und Meilenstein-Roadmap.
 3. **Optimierer** – Inventar-, Erz-, Raffinerie- und Frachtraum-Optimierer mit 1-Klick-Beispiel-Presets, automatischem Lagerabgleich mit dem Rezepte-Rechner sowie **experimentellem Hangar-Screenshot-Import (Windows-OCR mit Vorschau, exklusiv in `SpaceGameCompanion.exe`)**.
@@ -103,10 +107,11 @@
 5. **Fitting-Sim** – Schiffs-Ausstattung für alle **9 Spielerschiffe** mit **umschaltbarem Layout (Klassik-Dropdowns oder Kachel-Ansicht by Robnex)**, Idle-/Peak-Energiebilanz (CPU, Powergrid, Kabelbaum/Akku/Solar) und lokalen Loadouts inkl. JSON-Export/-Import – plus **Modulvergleich** (alle 68+ Module) und **Warp- & Sprung-Rechner** (`10 %` Sprung-Verschleiß, `1/3` Warp-Sprit).
 6. **Ziel-Rechner** – Zwei Unterbereiche: **Bauplan & Ressourcen** (rekursive Ressourcen- & Zeitplanung bis zum Roherz als Multi-Ziel-Warenkorb mit Farming-Checkliste) und **Zeit-Planer (X Min.)** (optimale Produktion für dein verfügbares Zeitfenster).
 7. **Timer & OBS** – Direkter Route-Timer im Header verknüpft mit gespeicherten Loadouts und Leistungsstatistiken, Status-Anzeige (**Staffel 2: AKTIV (After Wipe)** & wöchentlicher Marktwechsel Di 11:00), Produktions-Timer, Session-Log, OBS-Ziele sowie Schnellstart-Button ins **Pocket Battle**-Minigame.
-8. **Kolonie** – **Kolonie-Rechner** (für *tau Ceti*, *40 Eridani B* & *Sirius* bis 35 Gebäude, Arbeitskräfte, Versorgung, Presets *Booster / Whisky / Hanf* und Genussmittel-Boost) sowie **Virtueller Kolonie-Layout-Builder (Idee von Robnex)** mit 2D-Gangnetz, automatischer Gangstück-/Gangknoten-Verknüpfung, 35-Gebäude- & Strom-Check, JSON-Export/-Import und 1-Klick-Übernahme in Kolonie- & Ziel-Rechner.
-9. **PvE-Kampf** – Kampfgebiete (inkl. Dreadnought-Gebiete in *Austrini* & *Wolf 359* sowie *Luytens Stern*), Gegnerwellen-, Schadensarten-Matrix-, DPS- und Tank-/Überlebens-Rechner.
-10. **Pocket Battle (Minigame)** – Retro-Pixel-Schiffskampf im Pokémon-Stil mit 6 Pixel-Art-Schiffen, fairem Gegner-Matchmaking, Win-Streak-System, Run-Upgrades und lokaler Hall of Fame (Top 10).
-11. **Changelogs** – Alle offiziellen Patchnotes bis **`0.7.2-alpha`** logisch sortiert nach Kategorien, mit hervorgehobenen **★ Patch-Highlights**, Versions-Filter und Suchfunktion.
+8. **Kolonie** – **Kolonie-Rechner (Robnex-Edition)** (für *tau Ceti*, *40 Eridani B* & *Sirius* bis 35 Gebäude *ohne Gänge*, Protein-Fix, max. 5 Klonkammern/Zentrum, Einzel-Besetzung, Speichern & Vergleichen, Erweiterungs-Warenkorb mit Abhaken, `Alt`/`Shift`-Hover-Infoboxen, JSON/Discord-Export) sowie **Virtueller Kolonie-Layout-Builder** mit 2D-Gangnetz, automatischer Gangstück-/Gangknoten-Verknüpfung (max. 10 geradeaus, 90°-Check) und 1-Klick-Übernahme.
+9. **Multibox-Flotte (MinMax-Planer)** – Plane bis zu 3 Accounts gleichzeitig für **Mining & Logistik** (Zero-Downtime-Check, Argonaut `-50 %` Warp-Bonus, Solo-Vergleich) oder **3er-Kampf-Squads** (DPS/EHP & Dreadnought-Ready-Check) inkl. 4 Schnell-Presets & MinMax-Guide.
+10. **PvE-Kampf** – Kampfgebiete (inkl. Dreadnought-Gebiete in *Austrini* & *Wolf 359* sowie *Luytens Stern*), Gegnerwellen-, Schadensarten-Matrix-, DPS- und Tank-/Überlebens-Rechner.
+11. **Pocket Battle (Minigame)** – Retro-Pixel-Schiffskampf im Pokémon-Stil mit 6 Pixel-Art-Schiffen, fairem Gegner-Matchmaking, Win-Streak-System, Run-Upgrades und lokaler Hall of Fame (Top 10).
+12. **Changelogs** – Alle offiziellen Patchnotes bis **`0.7.3-alpha`** logisch sortiert nach Kategorien, mit hervorgehobenen **★ Patch-Highlights**, Versions-Filter und Suchfunktion.
 
 ---
 
@@ -117,7 +122,7 @@
 * **Datenschutz:** Alle Spieldaten, Loadouts und Timer bleiben zu 100 % lokal auf deinem Gerät. Für den optionalen Update-Check fragt die App anonym und lesend lediglich das neueste öffentliche GitHub-Release (`api.github.com`) ab – ohne Nutzerdaten oder Cookies; ohne Internet funktioniert die gesamte App uneingeschränkt offline. Die Online-WebApp auf GitHub Pages nutzt zusätzlich einen anonymen, **cookie-freien** Aufrufzähler ([GoatCounter](https://www.goatcounter.com)).
 * **SPACE GAME** sowie die verwendeten Schiffs-Icons stammen von **Monkey Cab Studio**.
 * Großer Dank an das deutschsprachige [**SPACE GAME Community-Wiki**](https://spacegame-wiki.lomengrace.de/de/) für Einsteiger-Guides, Mechanik-Erklärungen und Referenzdaten.
-* **Community-Ideengeber:** Vielen Dank an **Robnex** (Kachel-Layout-Ansicht im Fitting-Simulator sowie Virtueller Kolonie-Layout-Builder) sowie an alle Spieler aus dem SPACE GAME Discord für Feedback und Vorschläge.
+* **Community-Ideengeber:** Vielen Dank an **Robnex** (Kachel-Layout-Ansicht & Discord-Export im Fitting-Sim, Virtueller Kolonie-Layout-Builder, Kolonie-Rechner-Erweiterung & Ingame-Messungen, `Alt`/`Shift`-Hover-Infoboxen), **DeSorcer** (Fitting-Batterie-Check) und **GamePadToaster** (Chronologischer Ziel-Rechner) sowie an alle Spieler aus dem SPACE GAME Discord für Feedback und Vorschläge.
 
 Lizenziert als kostenlose **Community-Freeware** (Alle Rechte am App-Code vorbehalten – kein Klonen / Re-Hosting) – Details siehe [LICENSE](LICENSE).
 
