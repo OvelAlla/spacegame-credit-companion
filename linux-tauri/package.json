@@ -1,0 +1,13 @@
+{
+  "name": "spacegame-credit-companion-linux",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Linux Tauri v2 Desktop Wrapper fuer den SPACE GAME Credit Companion",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

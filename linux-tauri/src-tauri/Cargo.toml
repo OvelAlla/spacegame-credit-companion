@@ -1,0 +1,18 @@
+[package]
+name = "spacegame-companion"
+version = "0.8.0"
+description = "Offline Linux Desktop-App & Overlay fuer SPACE GAME (0.7.3-alpha) - kein Eingriff in den Spielclient."
+authors = ["Quiq Aerospace"]
+edition = "2021"
+
+[lib]
+name = "spacegame_companion_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

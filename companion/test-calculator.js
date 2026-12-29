@@ -630,4 +630,26 @@ assert.ok(mbCombatRes.totalDps >= 900, '3x Moskva should have >= 900 total DPS')
 assert.strictEqual(mbCombatRes.dreadnoughtReady, true, '3x Moskva should be dreadnoughtReady');
 assert.ok(mbCombatRes.fleetClearMin < mbCombatRes.soloClearMin, 'Fleet clear time must be faster than solo');
 
+// 31. Robnex Colony Upgrades: 35 limit without corridors, max 5 pods/center, protein fix, occupancy, build plan
+const robFull = { admin: 1, bluedome: 2, clonecenter: 3, clonepod: 11, solar: 4, greenhouse_herb: 5, greenhouse_hemp: 2, insects: 2, pump: 3, mixer: 1, excavator: 1, hub: 5, corridor: 18 };
+const simFull = Calc.simulateColony(robFull, { systemId: 'system_1' });
+assert.strictEqual(simFull.totalBuildings, 35, 'Corridors and hubs must not count toward 35 building limit');
+assert.strictEqual(simFull.corridorCount, 23);
+
+const simTooManyPods = Calc.simulateColony({ admin: 1, bluedome: 1, clonecenter: 1, clonepod: 6, solar: 2 }, { systemId: 'system_1' });
+assert.ok(simTooManyPods.warnings.some((w) => w.includes('max. 5 je Zentrum')), 'Must warn when clonepod > clonecenter * 5');
+
+// Protein fix: when clone production > need, protein consumption must follow min(need, production)
+const simLowNeed = Calc.simulateColony({ admin: 1, bluedome: 1, clonecenter: 2, clonepod: 10, solar: 2, pump: 1 }, { systemId: 'system_1' });
+assert.ok(simLowNeed.clonesProducedPerHr > simLowNeed.clonesNeededPerHr, 'Setup has surplus clone production');
+assert.ok(Math.abs(simLowNeed.balances.bio_protein - (-simLowNeed.clonesNeededPerHr)) < 0.2, 'Protein consumption must equal min(need, prod)');
+
+const occSug = Calc.suggestColonyOccupancy({ admin: 1, bluedome: 1, clonecenter: 1, clonepod: 1, solar: 2, greenhouse_herb: 2 }, {});
+assert.ok(occSug.activeWorkSlots <= occSug.maxClonesCap, 'Suggested occupancy must fit within worker capacity');
+
+const robMini = { admin: 1, bluedome: 1, clonecenter: 1, clonepod: 5, solar: 2, greenhouse_herb: 3, greenhouse_hemp: 1, insects: 1, pump: 2, mixer: 1, excavator: 1 };
+const planDiff = Calc.calculateColonyBuildPlan(robFull, { onlyUpgrade: true, baseCounts: robMini, systemId: 'system_2' });
+assert.ok(planDiff.kits.length > 0 && planDiff.buildTotalCost > 0, 'Upgrade build plan must compute positive kit diff and costs');
+assert.ok(planDiff.t1Materials.length > 0 && planDiff.t2t3Intermediates.length > 0, 'Build plan must separate T1 materials and T2/T3 intermediates');
+
 console.log('ALL TESTS PASSED!');

@@ -662,6 +662,10 @@
         if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
       });
     }
+
+    if (root.SpaceGameColonyExtraUI && typeof root.SpaceGameColonyExtraUI.renderColonyExtras === 'function') {
+      root.SpaceGameColonyExtraUI.renderColonyExtras({ ...ctx, renderColony });
+    }
   }
 
   // ---------- 2. BACKWARD CRAFTING TREE (ZIEL-RECHNER) ----------
@@ -1368,7 +1372,7 @@
     grid.innerHTML = COLONY_UI_FIELDS.map((f) => {
       const cnt = counts[f.key] || 0;
       return `
-        <div class="col-card">
+        <div class="col-card" data-col-tip-kind="building" data-col-tip-id="${esc(f.key)}">
           <div class="col-card-info">
             <strong>${esc(f.label)}</strong>
             <div class="muted">${esc(f.info)}</div>
@@ -1402,11 +1406,12 @@
     const sim = Calc.simulateColony(counts, {
       systemId: state.colonySystem || 'system_1',
       boostActive: Boolean(state.colonyBoost),
-      stockRatio: state.stockRatio
+      stockRatio: state.stockRatio,
+      occupancy: state.colonyOccupancy
     });
 
     const limBadge = document.getElementById('col-limit-badge');
-    limBadge.textContent = `${sim.totalBuildings} / ${sim.maxBuildings} Gebäude`;
+    limBadge.textContent = `${sim.totalBuildings} / ${sim.maxBuildings} Gebäude (ohne Gänge)`;
     limBadge.className = 'badge ' + (sim.totalBuildings <= sim.maxBuildings ? 'green' : 'red');
 
     const effBadge = document.getElementById('col-eff-badge');
@@ -1462,7 +1467,7 @@
         ${balItems.map(([id, name]) => {
           const val = sim.balances[id] || 0;
           const cls = val > 0.05 ? 'pos' : (val < -0.05 ? 'neg' : 'muted');
-          return `<div class="step-line"><span>${esc(name)}</span><span class="${cls}">${val > 0 ? '+' : ''}${val} /h</span></div>`;
+          return `<div class="step-line" data-col-tip-kind="resource" data-col-tip-id="${esc(id)}"><span>${esc(name)}</span><span class="${cls}">${val > 0 ? '+' : ''}${val} /h</span></div>`;
         }).join('')}
       </div>
 
@@ -1485,6 +1490,10 @@
         }
         if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
       });
+    }
+
+    if (root.SpaceGameColonyExtraUI && typeof root.SpaceGameColonyExtraUI.renderColonyExtras === 'function') {
+      root.SpaceGameColonyExtraUI.renderColonyExtras({ ...ctx, renderColony });
     }
   }
 
@@ -1594,6 +1603,10 @@
         }
         if (typeof ctx.switchColonySubtab === 'function') ctx.switchColonySubtab('layout');
       });
+    }
+
+    if (root.SpaceGameColonyExtraUI && typeof root.SpaceGameColonyExtraUI.renderColonyExtras === 'function') {
+      root.SpaceGameColonyExtraUI.renderColonyExtras({ ...ctx, renderColony });
     }
   }
 

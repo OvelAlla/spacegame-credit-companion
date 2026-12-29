@@ -1,0 +1,62 @@
+name: Build Linux (Tauri v2)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install WebKitGTK & Tauri dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Install Tauri CLI dependencies
+        working-directory: linux-tauri
+        run: npm install
+
+      - name: Build AppImage & deb
+        working-directory: linux-tauri
+        run: npm run build
+
+      - name: Upload Linux bundles as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacegame-companion-linux
+          path: |
+            linux-tauri/src-tauri/target/release/bundle/appimage/*.AppImage
+            linux-tauri/src-tauri/target/release/bundle/deb/*.deb
+
+      - name: Attach Linux binaries to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            linux-tauri/src-tauri/target/release/bundle/appimage/*.AppImage
+            linux-tauri/src-tauri/target/release/bundle/deb/*.deb

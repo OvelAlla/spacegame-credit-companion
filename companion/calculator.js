@@ -1812,6 +1812,67 @@
 
   // ---------- 3. Agrarkolonie Simulator ----------
 
+  const COLONY_WORK_SLOT_SPECS = {
+    greenhouse_hemp: 12,
+    greenhouse_wheat: 12,
+    greenhouse_herb: 12,
+    insects: 6,
+    pump: 8,
+    mixer: 4,
+    mixer_slag: 4,
+    mill: 3,
+    excavator: 2,
+    research: 8
+  };
+
+  const COLONY_BUILDING_ITEM_MAP = {
+    admin: 'bld_admin_center',
+    bluedome: 'bld_air_dome',
+    clonecenter: 'bld_clone_center',
+    clonepod: 'bld_clone_pod',
+    greenhouse_hemp: 'bld_greenhouse',
+    greenhouse_wheat: 'bld_greenhouse',
+    greenhouse_herb: 'bld_greenhouse',
+    insects: 'bld_insect_farm',
+    pump: 'bld_water_pump',
+    mixer: 'bld_soil_mixer',
+    mixer_slag: 'bld_soil_mixer',
+    mill: 'bld_mill',
+    excavator: 'bld_excavator',
+    research: 'bld_research_station',
+    solar: 'bld_solar_field',
+    hub: 'bld_corridor_hub',
+    corridor: 'bld_corridor'
+  };
+
+  function resolveColonyOccupancy(counts, occupancy) {
+    const c = counts || {};
+    const occ = occupancy && typeof occupancy === 'object' ? occupancy : {};
+    const slotsByType = {};
+    const instancesByType = {};
+    let activeWorkSlots = 0;
+    let maxWorkSlots = 0;
+
+    for (const [key, maxPer] of Object.entries(COLONY_WORK_SLOT_SPECS)) {
+      const cnt = Math.max(0, Math.floor(Number(c[key] || 0)));
+      const arr = Array.isArray(occ[key]) ? occ[key] : [];
+      const inst = [];
+      let sum = 0;
+      for (let i = 0; i < cnt; i++) {
+        const raw = arr[i];
+        const val = raw == null ? maxPer : clamp(Math.round(Number(raw)), 0, maxPer);
+        inst.push(val);
+        sum += val;
+      }
+      instancesByType[key] = inst;
+      slotsByType[key] = sum;
+      activeWorkSlots += sum;
+      maxWorkSlots += cnt * maxPer;
+    }
+
+    return { slotsByType, instancesByType, activeWorkSlots, maxWorkSlots };
+  }
+
   function simulateColony(counts, options, data) {
     const D = getData(data);
     const opts = options || {};
@@ -1839,7 +1900,9 @@
     const hub = Math.max(0, Number(c.hub || 0));
     const corridor = Math.max(0, Number(c.corridor || 0));
 
-    const totalBuildings = admin + bluedome + clonecenter + clonepod + ghHemp + ghWheat + ghHerb + insects + pump + mixer + mixerSlag + mill + excavator + research + solar + hub + corridor;
+    // Spielregel: Gangknoten und Gangstücke zählen nicht ins 35er-Gebäudelimit
+    const totalBuildings = admin + bluedome + clonecenter + clonepod + ghHemp + ghWheat + ghHerb + insects + pump + mixer + mixerSlag + mill + excavator + research + solar;
+    const corridorCount = hub + corridor;
     const powerGenKw = solar * 135;
     const powerUseKw =
       admin * 8 +
@@ -1855,21 +1918,22 @@
       research * 20;
     const powerNetKw = powerGenKw - powerUseKw;
 
-    const activeWorkSlots =
-      (ghHemp + ghWheat + ghHerb) * 12 +
-      insects * 6 +
-      pump * 8 +
-      (mixer + mixerSlag) * 4 +
-      mill * 3 +
-      excavator * 2 +
-      research * 8;
+    const occRes = resolveColonyOccupancy(c, opts.occupancy);
+    const activeWorkSlots = occRes.activeWorkSlots;
 
     const boostMult = boostActive ? (cfg.boost?.factor || 1.1) : 1.0;
-    const clonesNeededPerHr = activeWorkSlots / (cfg.cloneLifeHours || 3);
+    const cloneLifeHours = cfg.cloneLifeHours || 3;
+    const clonesNeededPerHr = activeWorkSlots / cloneLifeHours;
     const clonesProducedPerHr = clonecenter > 0 ? clonepod * (cfg.clonesPerPodHour || 3.9) * boostMult : 0;
+    const workerCapacity = Math.floor(clonesProducedPerHr * cloneLifeHours);
     const cloneRatio = clonesNeededPerHr > 0 ? Math.min(1.0, clonesProducedPerHr / clonesNeededPerHr) : 1.0;
     const powerFactor = powerNetKw >= 0 ? 1.0 : Math.max(0, powerGenKw / Math.max(1, powerUseKw));
     const effFactor = boostMult * cloneRatio * powerFactor;
+
+    // Protein-Fix (ingame bestätigt): Protein wird erst verbraucht, wenn ein Klon produziert wird -> min(Bedarf, Produktion)
+    const actualClonesConsumedPerHr = (clonecenter > 0 && clonepod > 0)
+      ? Math.min(clonesNeededPerHr, clonesProducedPerHr)
+      : 0;
 
     const bal = {
       bio_raw_soil: 0,
@@ -1877,7 +1941,7 @@
       bio_fertilizer: 0,
       bio_humus: 0,
       bio_plant_waste: 0,
-      bio_protein: -clonesProducedPerHr * (cfg.proteinPerClone || 1),
+      bio_protein: -actualClonesConsumedPerHr * (cfg.proteinPerClone || 1),
       bio_hemp: 0,
       bio_wheat: 0,
       bio_wheat_grist: 0,
@@ -1885,47 +1949,58 @@
       mat_slag: 0
     };
 
-    // Rates per building hour (slots * per-clone-hour rates from agrarkolonie.yaml)
-    bal.bio_raw_soil += excavator * 2 * 33.6 * effFactor;
-    bal.mat_water += pump * 8 * 1.515 * effFactor;
+    const sExcavator = occRes.slotsByType.excavator || 0;
+    const sPump = occRes.slotsByType.pump || 0;
+    const sMixer = occRes.slotsByType.mixer || 0;
+    const sMixerSlag = occRes.slotsByType.mixer_slag || 0;
+    const sGhHemp = occRes.slotsByType.greenhouse_hemp || 0;
+    const sGhWheat = occRes.slotsByType.greenhouse_wheat || 0;
+    const sGhHerb = occRes.slotsByType.greenhouse_herb || 0;
+    const sInsects = occRes.slotsByType.insects || 0;
+    const sMill = occRes.slotsByType.mill || 0;
 
-    bal.bio_raw_soil -= mixer * 4 * 16.8 * effFactor;
-    bal.bio_fertilizer -= mixer * 4 * 4.2 * effFactor;
-    bal.bio_humus += mixer * 4 * 16.8 * effFactor;
+    // Rates per active worker slot hour
+    bal.bio_raw_soil += sExcavator * 33.6 * effFactor;
+    bal.mat_water += sPump * 1.515 * effFactor;
 
-    bal.bio_raw_soil -= mixerSlag * 4 * 16.8 * effFactor;
-    bal.mat_slag -= mixerSlag * 4 * 16.8 * effFactor;
-    bal.bio_humus += mixerSlag * 4 * 16.8 * effFactor;
+    bal.bio_raw_soil -= sMixer * 16.8 * effFactor;
+    bal.bio_fertilizer -= sMixer * 4.2 * effFactor;
+    bal.bio_humus += sMixer * 16.8 * effFactor;
+
+    bal.bio_raw_soil -= sMixerSlag * 16.8 * effFactor;
+    bal.mat_slag -= sMixerSlag * 16.8 * effFactor;
+    bal.bio_humus += sMixerSlag * 16.8 * effFactor;
 
     // Greenhouses
-    bal.bio_humus -= ghHemp * 12 * 1.2 * effFactor;
-    bal.mat_water -= ghHemp * 12 * 0.433 * effFactor;
-    bal.bio_hemp += ghHemp * 12 * 1.2 * effFactor;
-    bal.bio_plant_waste += ghHemp * 12 * 1.2 * effFactor;
+    bal.bio_humus -= sGhHemp * 1.2 * effFactor;
+    bal.mat_water -= sGhHemp * 0.433 * effFactor;
+    bal.bio_hemp += sGhHemp * 1.2 * effFactor;
+    bal.bio_plant_waste += sGhHemp * 1.2 * effFactor;
 
-    bal.bio_humus -= ghWheat * 12 * 1.0 * effFactor;
-    bal.mat_water -= ghWheat * 12 * 0.361 * effFactor;
-    bal.bio_wheat += ghWheat * 12 * 1.0 * effFactor;
-    bal.bio_plant_waste += ghWheat * 12 * 1.0 * effFactor;
+    bal.bio_humus -= sGhWheat * 1.0 * effFactor;
+    bal.mat_water -= sGhWheat * 0.361 * effFactor;
+    bal.bio_wheat += sGhWheat * 1.0 * effFactor;
+    bal.bio_plant_waste += sGhWheat * 1.0 * effFactor;
 
-    bal.bio_humus -= ghHerb * 12 * 0.6 * effFactor;
-    bal.mat_water -= ghHerb * 12 * 0.216 * effFactor;
-    bal.bio_herb += ghHerb * 12 * 0.6 * effFactor;
-    bal.bio_plant_waste += ghHerb * 12 * 0.6 * effFactor;
+    bal.bio_humus -= sGhHerb * 0.6 * effFactor;
+    bal.mat_water -= sGhHerb * 0.216 * effFactor;
+    bal.bio_herb += sGhHerb * 0.6 * effFactor;
+    bal.bio_plant_waste += sGhHerb * 0.6 * effFactor;
 
     // Insects & Mill
-    bal.bio_plant_waste -= insects * 6 * 5.6 * effFactor;
-    bal.bio_protein += insects * 6 * 4.333 * effFactor;
-    bal.bio_fertilizer += insects * 6 * 2.8 * effFactor;
+    bal.bio_plant_waste -= sInsects * 5.6 * effFactor;
+    bal.bio_protein += sInsects * 4.333 * effFactor;
+    bal.bio_fertilizer += sInsects * 2.8 * effFactor;
 
-    bal.bio_wheat -= mill * 3 * 4.0 * effFactor;
-    bal.bio_wheat_grist += mill * 3 * 4.0 * effFactor;
+    bal.bio_wheat -= sMill * 4.0 * effFactor;
+    bal.bio_wheat_grist += sMill * 4.0 * effFactor;
 
     const warnings = [];
-    if (totalBuildings > (cfg.maxBuildings || 35)) warnings.push(`Gebäudelimit überschritten (${totalBuildings} / ${cfg.maxBuildings || 35})!`);
+    if (totalBuildings > (cfg.maxBuildings || 35)) warnings.push(`Gebäudelimit überschritten (${totalBuildings} / ${cfg.maxBuildings || 35} ohne Gänge)!`);
     if (admin === 0) warnings.push('Verwaltungszentrum fehlt');
     if (bluedome === 0) warnings.push('Luftkuppel für Sauerstoffversorgung fehlt');
     if (clonecenter === 0 || clonepod === 0) warnings.push('Klonzentrum / Klonkammer fehlt (0 Arbeitsklone)');
+    if (clonepod > clonecenter * 5) warnings.push(`Zu viele Klonkammern: ${clonepod} an ${clonecenter} Klonzentrum/Zentren (max. 5 je Zentrum!)`);
     if (powerNetKw < 0) warnings.push(`Stromdefizit: ${powerNetKw} kW (mehr Solarfelder bauen)`);
     if (cloneRatio < 0.99) warnings.push(`Klon-Engpass: ${clonesProducedPerHr.toFixed(1)} / ${clonesNeededPerHr.toFixed(1)} Klone/h (Anlage läuft bei ${Math.round(cloneRatio * 100)} %)`);
     if (bal.bio_humus < -0.1) warnings.push(`Humus-Defizit (${bal.bio_humus.toFixed(1)}/h)`);
@@ -1992,10 +2067,15 @@
 
     return {
       totalBuildings,
+      corridorCount,
       maxBuildings: cfg.maxBuildings || 35,
       powerGenKw,
       powerUseKw,
       powerNetKw,
+      activeWorkSlots,
+      maxWorkSlots: occRes.maxWorkSlots,
+      workerCapacity,
+      instanceSlots: occRes.instancesByType,
       clonesNeededPerHr: Number(clonesNeededPerHr.toFixed(1)),
       clonesProducedPerHr: Number(clonesProducedPerHr.toFixed(1)),
       effectivePct: Math.round(effFactor * 100),
@@ -2005,6 +2085,183 @@
       refinedHourly: Math.round(refinedHourly),
       totalBuildingBuyCost,
       monetization
+    };
+  }
+
+  function suggestColonyOccupancy(counts, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const c = counts || {};
+    const cfg = D.colonyConfig || { cloneLifeHours: 3, clonesPerPodHour: 3.9 };
+    const clonecenter = Math.max(0, Number(c.clonecenter || 0));
+    const clonepod = Math.max(0, Number(c.clonepod || 0));
+    const boostMult = opts.boostActive ? (cfg.boost?.factor || 1.1) : 1.0;
+    const cloneLifeHours = cfg.cloneLifeHours || 3;
+    const clonesProducedPerHr = clonecenter > 0 ? clonepod * (cfg.clonesPerPodHour || 3.9) * boostMult : 0;
+    const maxCap = Math.floor(clonesProducedPerHr * cloneLifeHours);
+
+    const occ = {};
+    let totalSlots = 0;
+    const order = ['research', 'insects', 'pump', 'mixer', 'mixer_slag', 'mill', 'excavator', 'greenhouse_hemp', 'greenhouse_wheat', 'greenhouse_herb'];
+    for (const key of order) {
+      const cnt = Math.max(0, Math.floor(Number(c[key] || 0)));
+      const maxPer = COLONY_WORK_SLOT_SPECS[key] || 0;
+      occ[key] = Array(cnt).fill(maxPer);
+      totalSlots += cnt * maxPer;
+    }
+
+    let toTrim = Math.max(0, totalSlots - maxCap);
+    for (const key of order) {
+      if (toTrim <= 0) break;
+      const arr = occ[key];
+      for (let i = arr.length - 1; i >= 0 && toTrim > 0; i--) {
+        const take = Math.min(arr[i], toTrim);
+        arr[i] -= take;
+        toTrim -= take;
+      }
+      // Consolidate partial occupancy per building type so at most 1 instance is partial
+      const maxPer = COLONY_WORK_SLOT_SPECS[key] || 1;
+      const sum = arr.reduce((a, b) => a + b, 0);
+      let rem = sum;
+      for (let i = 0; i < arr.length; i++) {
+        const put = Math.min(maxPer, rem);
+        arr[i] = put;
+        rem -= put;
+      }
+    }
+
+    return {
+      occupancy: occ,
+      activeWorkSlots: Math.min(totalSlots, maxCap),
+      maxClonesCap: maxCap
+    };
+  }
+
+  function calculateColonyBuildPlan(targetCounts, options, data) {
+    const D = getData(data);
+    const opts = options || {};
+    const systemId = opts.systemId === 'system_4a' ? 'system_4a' : (opts.systemId === 'system_2' ? 'system_2' : 'system_1');
+    const stockRatio = opts.stockRatio != null ? opts.stockRatio : 1.0;
+    const target = targetCounts || {};
+    const base = opts.onlyUpgrade && opts.baseCounts ? opts.baseCounts : {};
+    const doneMap = opts.doneCounts && typeof opts.doneCounts === 'object' ? opts.doneCounts : {};
+    const buyFlags = opts.buyMode && typeof opts.buyMode === 'object' ? opts.buyMode : {};
+
+    const kitCounts = {};
+    for (const [colKey, itemId] of Object.entries(COLONY_BUILDING_ITEM_MAP)) {
+      const tVal = Math.max(0, Math.floor(Number(target[colKey] || 0)));
+      const bVal = opts.onlyUpgrade ? Math.max(0, Math.floor(Number(base[colKey] || 0))) : 0;
+      const diff = Math.max(0, tVal - bVal);
+      if (diff > 0) {
+        kitCounts[itemId] = (kitCounts[itemId] || 0) + diff;
+      }
+    }
+
+    const buyUnit = (id) => simulateMarketBuy(id, 1, systemId, stockRatio, null, D).avgUnitPrice;
+    const kits = [];
+    const buildTargets = [];
+    let buyTotalCost = 0;
+
+    for (const [itemId, needed] of Object.entries(kitCounts)) {
+      const it = D.items[itemId];
+      const done = clamp(Math.floor(Number(doneMap[itemId] || 0)), 0, needed);
+      const open = Math.max(0, needed - done);
+      const unitBuy = Math.round(buyUnit(itemId));
+      const isBuy = Boolean(buyFlags[itemId]);
+      if (open > 0) {
+        if (isBuy) {
+          buyTotalCost += open * unitBuy;
+        } else {
+          buildTargets.push({ itemId, qty: open });
+        }
+      }
+      kits.push({
+        itemId,
+        label: it ? it.name : itemId,
+        needed,
+        done,
+        open,
+        isBuy,
+        buyUnitPrice: unitBuy
+      });
+    }
+
+    let buildFeeCost = 0;
+    let buildMatCost = 0;
+    let serialDurationSec = 0;
+    let refineryFeeNote = 0;
+    const t1Materials = [];
+    const t2t3Intermediates = [];
+
+    if (buildTargets.length > 0) {
+      const tree = calculateCraftingTree(buildTargets, {
+        facility: 'factory',
+        systemId,
+        stockRatio,
+        useRefinery: false,
+        valuationMode: 'buy'
+      }, D);
+      if (tree) {
+        buildFeeCost = Math.round(tree.totalCreditFees || 0);
+        serialDurationSec = Math.round(tree.singleDurationSec || 0);
+
+        const steps = Array.isArray(tree.chronologicalSteps) ? tree.chronologicalSteps : [];
+        const interMap = new Map();
+        for (const st of steps) {
+          for (const [outId, outQty] of Object.entries(st.outputs || {})) {
+            if (!kitCounts[outId]) {
+              const prev = interMap.get(outId);
+              const q = Number(outQty || 0);
+              if (prev) prev.qty += q;
+              else interMap.set(outId, {
+                itemId: outId,
+                name: (D.items[outId] && D.items[outId].name) || outId,
+                qty: q,
+                unitPrice: Math.round(buyUnit(outId))
+              });
+            }
+          }
+        }
+        for (const v of interMap.values()) t2t3Intermediates.push(v);
+
+        const rawList = [...(tree.otherRaw || []), ...(tree.rawOres || [])];
+        for (const raw of rawList) {
+          const rid = raw.id || raw.itemId;
+          const unitP = Math.round(buyUnit(rid));
+          const totP = Math.round((raw.qty || 0) * unitP);
+          buildMatCost += totP;
+          t1Materials.push({
+            itemId: rid,
+            name: raw.name || (D.items[rid] && D.items[rid].name) || rid,
+            qty: Number((raw.qty || 0).toFixed(1)),
+            unitPrice: unitP,
+            totalCost: totP
+          });
+        }
+
+        const treeRef = calculateCraftingTree(buildTargets, {
+          facility: 'factory',
+          systemId,
+          stockRatio,
+          useRefinery: true,
+          valuationMode: 'buy'
+        }, D);
+        if (treeRef) {
+          refineryFeeNote = Math.max(0, Math.round(treeRef.totalRefineryFees || 0));
+        }
+      }
+    }
+
+    return {
+      kits,
+      t1Materials: t1Materials.sort((a, b) => b.totalCost - a.totalCost),
+      t2t3Intermediates: t2t3Intermediates.sort((a, b) => b.qty - a.qty),
+      buyTotalCost,
+      buildFeeCost,
+      buildMatCost,
+      buildTotalCost: buildFeeCost + buildMatCost,
+      refineryFeeNote,
+      serialDurationSec
     };
   }
 
@@ -4764,6 +5021,8 @@
     evaluateFitting,
     calculateCraftingTree,
     simulateColony,
+    suggestColonyOccupancy,
+    calculateColonyBuildPlan,
     evaluateCombatSite,
     calculateWarpAndJump,
     getModuleComparisonList,
